@@ -1,0 +1,15 @@
+# Private household data. Never commit, never publish.
+local/
+*.local.*
+*.secret.*
+.env
+.env.*
+
+# Editor and tool settings
+.claude/
+.vscode/
+
+# Operating system clutter
+Thumbs.db
+desktop.ini
+.DS_Store
