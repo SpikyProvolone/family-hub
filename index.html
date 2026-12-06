@@ -871,6 +871,40 @@ ul{list-style:none}
   .toast{font-size:17px;padding:10px 16px 10px 12px;max-width:340px;width:max-content}
   .toast .ic{font-size:26px}
 }
+
+/* ===== Connect screen ===== */
+button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
+#view-setup{place-items:start center;overflow:auto}
+.su{width:min(900px,100%);padding:26px 30px;display:grid;gap:16px;align-content:start}
+.su p{margin:0;font-size:20px;line-height:1.4;color:var(--ink-2)}
+.su-form{display:grid;gap:14px}
+.su-form label{display:grid;gap:6px;font-size:18px;font-weight:800;color:var(--ink)}
+.su-form input,.su-link{height:58px;width:100%;border-radius:16px;border:2px solid var(--line-strong);background:var(--surface);padding:0 16px;font:600 20px var(--font-body);color:var(--ink)}
+.su-form input:focus,.su-link:focus{border-color:var(--brand);outline:3px solid color-mix(in srgb,var(--brand) 25%,transparent);outline-offset:0}
+.su-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.su-back{font-size:18px;font-weight:800;color:var(--brand);padding:12px 6px}
+.su-out{display:grid;gap:10px;font-size:19px;line-height:1.35;color:var(--ink)}
+.su-out:empty{display:none}
+.su-line{display:flex;gap:12px;align-items:flex-start}
+.su-line b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--on-color);font-size:17px;background:var(--brand)}
+.su-line b .ic{width:17px;height:17px}
+.su-line.is-bad b{background:var(--accent)}
+.su-line.is-wait b{background:var(--ink-2)}
+
+/* ===== a crowded day in Up next ===== */
+.tl{overflow:hidden}
+.tl.is-crowded .tl-title,.ev.is-slim .ev-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tl-item.is-dense{padding:5px 0;align-items:center}
+.tl-item.is-dense .tl-time span{display:none}
+.tl-item.is-dense .tl-time{padding-top:0}
+.tl-item.is-dense .tl-dot{width:14px;height:14px;margin:0 auto}
+.tl-item.is-dense .tl-body{display:flex;align-items:center;gap:8px}
+.tl-item.is-dense .tl-title{flex:1;min-width:0;margin:0;font-size:20px;font-weight:700;line-height:1.15}
+.tl-fold{list-style:none;position:relative;z-index:1;font-size:18px;font-weight:700;color:var(--ink-2);padding:3px 0 3px 134px;line-height:28px}
+.tl-fold a{color:var(--brand);display:inline-flex;align-items:center;gap:6px}
+.tl-fold .ic{width:18px;height:18px}
+.wk-events,.wk-allday{overflow:hidden}
+.wk-more{font-size:18px;font-weight:700;color:var(--ink-2);padding:0 4px}
 </style>
 </head>
 <body>
@@ -883,7 +917,7 @@ ul{list-style:none}
     <div class="top-left">
       <h1><span id="ttl">Good afternoon</span><span class="ttl-tail" id="ttlTail"></span></h1>
       <span class="top-sub" id="ttlSub"></span>
-      <span class="top-stamp" id="stampTop"></span>
+      <span class="top-stamp" id="stampTop" data-act="open-setup"></span>
     </div>
     <div class="top-right">
       <span class="chip chip-clock" id="chipClock" hidden></span>
@@ -979,6 +1013,9 @@ ul{list-style:none}
     <!-- DINNER -->
     <section class="view" id="view-dinner" aria-label="Dinner"></section>
 
+    <!-- CONNECT (reached from the Updated stamp) -->
+    <section class="view" id="view-setup" aria-label="Connect this screen"></section>
+
   </main>
 
   <nav class="tabs" aria-label="Main">
@@ -990,7 +1027,7 @@ ul{list-style:none}
     <a class="tab" href="#kids" data-tab="kids"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6L3.3 9.6l6-.9z"></path></svg><span>Kids</span></a>
     <a class="tab" href="#lists" data-tab="lists"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6.5h10.5M10 12h10.5M10 17.5h10.5"></path><path d="M3.5 6.5l1.4 1.4 2.4-2.6M3.5 12l1.4 1.4 2.4-2.6M3.5 17.5l1.4 1.4 2.4-2.6"></path></svg><span>Lists</span></a>
     <a class="tab" href="#dinner" data-tab="dinner"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 12h17.6a8.8 8.8 0 0 1-17.6 0z"></path><path d="M8.5 21h7"></path><path d="M8.6 3.6c-1.1 1.3 1.1 2.1 0 3.6M12 3c-1.1 1.3 1.1 2.1 0 3.6M15.4 3.6c-1.1 1.3 1.1 2.1 0 3.6"></path></svg><span>Dinner</span></a>
-    <div class="stamp" id="stamp">Updated</div>
+    <button type="button" class="stamp" id="stamp" data-act="open-setup" aria-label="Connection and setup">Updated</button>
   </nav>
 
   <div class="demo-panel" id="demoPanel" role="dialog" aria-label="Demo controls" hidden></div>
@@ -1264,10 +1301,42 @@ function isSchoolDay(d){ return d >= 1 && d <= 5; }
 /* =====================================================================
    STATE (localStorage when it is allowed, memory when it is not)
    ===================================================================== */
-var KEY = "familyHub.v1";
+/* LINK: where this device gets the family's own data. It is typed once on
+   the Connect screen (or arrives in a one-time setup link) and is kept on
+   this device only. With no link, the page shows the sample household. */
+var LINK_KEY = "familyHub.link.v1";
+var LOCAL_PAGE = location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+function okUrl(u){
+  u = String(u || "");
+  if (/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u)) return true;
+  return LOCAL_PAGE && /^http:\/\/(localhost|127\.0\.0\.1):\d+\//.test(u);   /* a stand-in server while developing */
+}
+function readLink(){
+  try { var j = JSON.parse(window.localStorage.getItem(LINK_KEY) || "null"); return (j && okUrl(j.url) && j.key) ? { url: j.url, key: String(j.key) } : null; }
+  catch (e) { return null; }
+}
+function writeLink(l){
+  try { if (l) window.localStorage.setItem(LINK_KEY, JSON.stringify(l)); else window.localStorage.removeItem(LINK_KEY); return true; }
+  catch (e) { return false; }
+}
+(function takeSetupLink(){
+  var m = /^#link=([A-Za-z0-9_-]+)$/.exec(location.hash || "");
+  if (!m) return;
+  try {
+    var j = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (j && okUrl(j.u) && j.k) writeLink({ url: j.u, key: String(j.k) });
+  } catch (e) { /* not a setup link after all */ }
+  try { history.replaceState(null, "", location.pathname + location.search + "#home"); } catch (e2) { location.hash = "#home"; }
+})();
+var LINK = readLink();
+var LIVE = { on: false, okAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false };
+
+var KEY = LINK ? "familyHub.live.v1" : "familyHub.v1";
 function weekKey(){ var s = sundayOf(new Date()); return s.getFullYear() + "-" + (s.getMonth() + 1) + "-" + s.getDate(); }
 function fresh(){
   var n = 0;
+  /* Linked to real data: start empty and keep the lists, the Sheet is the truth. */
+  if (LINK) return { v: 1, week: weekKey(), checks: {}, dinner: {}, lists: (state && state.lists) ? state.lists : { grocery: [], todo: [] }, seq: 0 };
   return {
     v: 1, week: weekKey(), checks: {}, dinner: {},
     lists: {
@@ -1290,7 +1359,10 @@ var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocer
 /* =====================================================================
    DERIVED: events, routines, chores, dinner
    ===================================================================== */
+/* d is 0 (Sunday) to 6 (Saturday) of this week. 7 is next Sunday, which only
+   real calendars have: the sample week just wraps around. */
 function eventsOn(d){
+  if (d === 7 && !LIVE.on) d = 0;
   return DATA.events.filter(function(e){ return e.days.indexOf(d) >= 0; }).sort(function(a, b){
     return (a.allDay ? -1 : toMin(a.start)) - (b.allDay ? -1 : toMin(b.start));
   });
@@ -1347,7 +1419,7 @@ function seedDay(d, t){
   return c;
 }
 function dayChecks(d){
-  if (!state.checks[d]){ state.checks[d] = seedDay(d, now()); save(); }
+  if (!state.checks[d]){ state.checks[d] = LINK ? {} : seedDay(d, now()); save(); }
   return state.checks[d];
 }
 function progress(kid, d){
@@ -1441,6 +1513,7 @@ function applyLive(j){
   };
 }
 function loadWeather(){
+  if (!DATA.weather.url){ wxUpdated = now(); return; }
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 8000);
   var done = function(){ clearTimeout(timer); wxUpdated = now(); renderAll(); };
@@ -1484,7 +1557,7 @@ function todayHints(t){
 /* =====================================================================
    RENDER: top bar
    ===================================================================== */
-var TITLES = { week: "This week", kids: "Routines and chores", lists: "Lists", dinner: "Dinner this week" };
+var TITLES = { week: "This week", kids: "Routines and chores", lists: "Lists", dinner: "Dinner this week", setup: "Connect this screen" };
 function daysToChristmas(t){
   var a = new Date(t.getFullYear(), t.getMonth(), t.getDate()), b = new Date(t.getFullYear(), 11, 25);
   return Math.round((b - a) / 86400000);
@@ -1514,12 +1587,21 @@ function renderTop(){
   if (ct) chip.innerHTML = icon("ornament") + "<span>" + esc(ct) + "</span>";
 
   var pill = $("#demoPill");
+  pill.hidden = !!LINK && !demoOK;
   pill.classList.toggle("is-on", isDemo());
   pill.textContent = isDemo() ? "Demo: " + DAY3[d] + " " + fmtMin(minsOf(t)) : "Demo";
   pill.setAttribute("aria-expanded", ui.demoOpen ? "true" : "false");
 
   var st = wxUpdated || t, text = "Updated " + fmtMin(minsOf(st));
   var stale = !isDemo() && wxUpdated && (t - wxUpdated) > 35 * 60000;
+  if (LINK){
+    var seen = LIVE.okAt ? fmtMin(minsOf(new Date(LIVE.okAt))) : "";
+    if (LIVE.err === "passphrase") text = "Passphrase needed";
+    else if (LIVE.err === "setup") text = "Sheet needs setup";
+    else if (LIVE.err) text = seen ? "Offline. Last update " + seen : "Not connected";
+    else text = seen ? "Updated " + seen : "Connecting";
+    stale = !!LIVE.err || (!!LIVE.okAt && Date.now() - LIVE.okAt > 12 * 60000);
+  }
   $("#stamp").textContent = text; $("#stamp").classList.toggle("is-stale", !!stale);
   $("#stampTop").textContent = text;
 
@@ -1579,18 +1661,29 @@ function eventStatus(e, m){
 }
 function upNextHTML(t){
   var d = t.getDay(), m = minsOf(t), evs = eventsOn(d), nextDone = false, left = 0;
+  /* A full day has to fit the card: fold away what is over, keep the next
+     thing big, and give everything else a slim row. fitRows() then trims
+     whatever still does not fit. */
+  var crowded = evs.length > 3, earlier = 0;
   var rows = evs.map(function(e){
     var st = eventStatus(e, m), badge = "";
     if (st === "soon" && !nextDone){ nextDone = true; st = "next"; badge = '<div class="tl-badge">Next, ' + relTime(toMin(e.start) - m) + "</div>"; }
     else if (st === "now") badge = '<div class="tl-badge is-now">Happening now</div>';
     if (st !== "past") left++;
     var note = (e.pack && st !== "past") ? '<div class="tl-note">Pack: ' + esc(e.pack.join(", ").toLowerCase()) + "</div>" : "";
+    if (crowded){
+      if (st === "past"){ earlier++; return ""; }
+      var big = st === "next" || st === "now";
+      if (!big) return '<li class="tl-item is-dense is-' + st + '" style="' + evVars(e) + '"><div class="tl-time">' + eventTimeHTML(e) + '</div><div class="tl-dot"></div>' +
+        '<div class="tl-body"><div class="tl-title">' + esc(e.title) + '</div><span class="avs" aria-label="' + esc(whoNames(e)) + '">' + e.who.map(avatar).join("") + "</span></div></li>";
+    }
     return '<li class="tl-item is-' + st + '" style="' + evVars(e) + '"><div class="tl-time">' + eventTimeHTML(e) + '</div><div class="tl-dot"></div>' +
       '<div class="tl-body">' + badge + '<div class="tl-title">' + esc(e.title) + "</div>" + who(e, true) + note + "</div></li>";
   }).join("");
-  var body = evs.length ? '<ul class="tl">' + rows + "</ul>" : '<p class="tl-empty">Nothing on the calendar today. Enjoy the open day.</p>';
+  if (earlier) rows = '<li class="tl-fold">' + plural(earlier, "thing", "things") + " earlier today</li>" + rows;
+  var body = evs.length ? '<ul class="tl' + (crowded ? " is-crowded" : "") + '">' + rows + "</ul>" : '<p class="tl-empty">Nothing on the calendar today. Enjoy the open day.</p>';
 
-  var tm = (d + 1) % 7, tev = eventsOn(tm), T = WX.days[tm], hints = tomorrowHints(t);
+  var tm = (d + 1) % 7, tev = eventsOn(d + 1), T = WX.days[tm], hints = tomorrowHints(t);
   var first = tev.filter(function(e){ return !e.allDay; })[0] || tev[0];
   var line = first ? DAYS[tm] + ": " + esc(first.title) + (first.allDay ? "" : (first.timeLabel ? ", evening" : " at " + fmtMin(toMin(first.start)))) + (tev.length > 1 ? ", plus " + (tev.length - 1) + " more" : "") : DAYS[tm] + ": nothing planned yet";
   var peek = '<a class="peek" href="#week"><div class="peek-h"><span class="kicker">Tomorrow</span><span class="peek-wx">' + wxIcon(T.code, 1, 30) + T.hi + "°<i>" + T.lo + "°</i></span></div>" +
@@ -1607,7 +1700,7 @@ function packList(d){
   return out;
 }
 function tomorrowHTML(t){
-  var d = t.getDay(), m = minsOf(t), tm = (d + 1) % 7, tev = eventsOn(tm), T = WX.days[tm], hints = tomorrowHints(t);
+  var d = t.getDay(), m = minsOf(t), tm = (d + 1) % 7, tev = eventsOn(d + 1), T = WX.days[tm], hints = tomorrowHints(t);
   var tdate = dateOfDay(t, d + 1);
   var still = eventsOn(d).filter(function(e){ var s = eventStatus(e, m); return s === "now" || s === "soon"; });
   var first = tev.filter(function(e){ return !e.allDay; })[0] || null, rest = tev.filter(function(e){ return e !== first; });
@@ -1618,13 +1711,16 @@ function tomorrowHTML(t){
   } else firstHTML = '<div class="tm-row muted">Nothing timed. A slow morning.</div>';
   var wxHTML = '<div class="tm-wx">' + wxIcon(T.code, 1, 52) + '<div class="big">' + T.lo + '°</div><div class="w"><b>' + esc(wxText(T.code)) + "</b>Warming to " + T.hi + "°" + (T.rain != null && T.rain >= 20 ? ", rain " + T.rain + "%" : "") + "</div></div>" +
     (hints.length ? '<div class="peek-hints">' + hints.map(function(x){ return label(x.e, x.t); }).join("") + "</div>" : "");
-  var packs = packList(tm), packHTML = packs.length ? packs.map(function(p){
+  var packs = packList(d + 1), packHTML = packs.length ? packs.map(function(p){
     return '<div class="tm-row"><span class="avs">' + p.who.map(avatar).join("") + "</span><span>" + esc(packWords(p.items)) + "</span></div>";
   }).join("") : '<div class="tm-row muted">Nothing special to pack.</div>';
   var left = unmade(tm).length;
+  var extra = rest.length > 3 ? rest.length - 2 : 0;
+  if (extra) rest = rest.slice(0, 2);
   var restHTML = rest.map(function(e){
     return '<div class="tm-row"><span class="avs">' + e.who.map(avatar).join("") + "</span><span>" + esc(e.title) + '</span><span class="tm-s">' + (e.allDay ? "all day" : (e.timeLabel ? esc(e.timeLabel.toLowerCase()) : fmtMin(toMin(e.start)))) + "</span></div>";
-  }).join("") + '<div class="tm-row"><span class="avs">' + avatar("household") + "</span><span>Dinner</span><span class=\"tm-s\">" + (left ? plural(left, "dinner", "dinners") + " to pick from" : esc(DATA.noPick.toLowerCase())) + "</span></div>";
+  }).join("") + (extra ? '<div class="tm-row muted"><span>Plus ' + extra + " more on the Week screen</span></div>" : "") +
+    '<div class="tm-row"><span class="avs">' + avatar("household") + "</span><span>Dinner</span><span class=\"tm-s\">" + (left ? plural(left, "dinner", "dinners") + " to pick from" : esc(DATA.noPick.toLowerCase())) + "</span></div>";
   return '<div class="mid-h"><h2 class="h2">Tomorrow</h2><span class="muted">' + DAYS[tm] + ", " + MONTHS[tdate.getMonth()].slice(0, 3) + " " + tdate.getDate() + "</span></div>" +
     '<div class="tm">' +
     (still.length ? '<div class="tm-still">Still tonight: ' + esc(still.map(function(e){ return e.title; }).join(", ")) + "</div>" : "") +
@@ -1700,11 +1796,27 @@ function girlsHTML(t){
       '<div class="gt-b">' + esc(blockLabel(cur, d)) + ": " + (b.complete ? "done" : b.done + " of " + b.total) + '</div><div class="gt-x">' + esc(kidNote(kid, d)) + "</div></a>";
   }).join("") + "</div>";
 }
+/* Trim a list to the room it really has: rows come off the end until it
+   fits, and a last line says how many were left out. Measured rather than
+   guessed, so it holds up if the tablet draws its fonts a little bigger.
+   On a phone the page scrolls, nothing overflows, and nothing is trimmed. */
+function fitRows(box, rowSel, tag, cls, moreHTML){
+  if (!box || !box.clientHeight) return;
+  var rows = $$(rowSel, box), cut = 0, more = null;
+  while (rows.length > 1 && box.scrollHeight > box.clientHeight + 1){
+    var r = rows.pop();
+    r.parentNode.removeChild(r);
+    cut++;
+    if (!more){ more = document.createElement(tag); more.className = cls; box.appendChild(more); }
+    more.innerHTML = moreHTML(cut);
+  }
+}
 function renderHome(){
   var t = now();
   renderHero(t);
   if (!WX) return;
   $("#homeMid").innerHTML = isEvening(t) ? tomorrowHTML(t) : upNextHTML(t);
+  fitRows($("#homeMid .tl"), ".tl-item", "li", "tl-fold", function(n){ return '<a href="#week">Plus ' + n + " more today" + icon("arrow") + "</a>"; });
   $("#homeSide").innerHTML = homeDinnerHTML(t.getDay()) + listsPeekHTML() + girlsHTML(t);
 }
 
@@ -1733,7 +1845,12 @@ function renderWeek(){
       if (e.days.length > 1) cls = i === 0 ? " span-start" : (i === e.days.length - 1 ? " span-end" : " span-start span-end");
       return '<div class="bar' + cls + '" style="--c:' + DATA.people[e.who[0]].color + '" aria-label="' + esc(e.title + ", all day, " + whoNames(e)) + '">' + e.who.map(avatar).join("") + "<span>" + esc(e.title) + "</span></div>";
     }).join("");
-    var timed = evs.filter(function(e){ return !e.allDay; }).map(function(e){
+    /* Two full cards fit a column. A fuller day gets slim cards, today drops
+       what is already over first, and fitRows() counts whatever is left. */
+    var tl = evs.filter(function(e){ return !e.allDay; }), slim = tl.length > 2;
+    if (d === today){ while (tl.length > 3 && eventStatus(tl[0], minsOf(t)) === "past") tl.shift(); }
+    var timed = tl.map(function(e){
+      if (slim) return '<div class="ev is-slim" style="' + evVars(e) + '" aria-label="' + esc(e.title + ", " + whoNames(e)) + '"><div class="ev-time">' + (e.timeLabel ? esc(e.timeLabel) : fmtMin(toMin(e.start))) + '</div><div class="ev-t">' + esc(e.title) + "</div></div>";
       return '<div class="ev" style="' + evVars(e) + '"><div class="ev-time">' + (e.timeLabel ? esc(e.timeLabel) : fmtMin(toMin(e.start))) + '</div><div class="ev-t">' + esc(e.title) + "</div>" + who(e) + "</div>";
     }).join("");
     html += '<div class="wk-col' + (d === today ? " is-today" : (d < today ? " is-past" : "")) + '"' + (d === today ? ' aria-current="date"' : "") + ">" +
@@ -1742,6 +1859,7 @@ function renderWeek(){
       '<div class="wk-allday">' + allday + '</div><div class="wk-events">' + timed + '</div><div class="wk-din">' + weekDinnerHTML(d, today) + "</div></div>";
   }
   $("#view-week").innerHTML = html;
+  $$("#view-week .wk-events").forEach(function(box){ fitRows(box, ".ev", "div", "wk-more", function(n){ return "Plus " + n + " more"; }); });
 }
 
 /* =====================================================================
@@ -1879,7 +1997,8 @@ function renderDemo(){
   p.innerHTML = "<h2>Demo controls</h2><p>Mockup only. These will not be on the wall.</p>" +
     '<div class="demo-l">Day of the week</div><div class="demo-row">' + days + "</div>" +
     '<div class="demo-l">Time of day</div><div class="demo-row is-2">' + times + "</div>" +
-    '<div class="demo-l">Sample data</div><div class="demo-row"><button type="button" class="dbtn" data-act="demo-fill">Lived-in example</button><button type="button" class="dbtn is-warn" data-act="demo-reset">Reset sample data</button><button type="button" class="dbtn is-done" data-act="demo-close">Done</button></div>';
+    '<div class="demo-l">Sample data</div><div class="demo-row"><button type="button" class="dbtn" data-act="demo-fill">Lived-in example</button><button type="button" class="dbtn is-warn" data-act="demo-reset">Reset sample data</button><button type="button" class="dbtn is-done" data-act="demo-close">Done</button></div>' +
+    '<div class="demo-l">Your own family</div><div class="demo-row"><button type="button" class="dbtn" data-act="open-setup">Connect this screen</button></div>';
 }
 
 function renderView(){
@@ -1889,6 +2008,7 @@ function renderView(){
   else if (v === "kids") renderKids();
   else if (v === "lists") renderLists();
   else if (v === "dinner") renderDinner();
+  else if (v === "setup"){ if (!$("#view-setup").firstChild) renderSetup(); }
 }
 function renderAll(){
   if (!WX) useSample();
@@ -1928,8 +2048,9 @@ function addItem(name, text){
   if (!text) return false;
   var list = state.lists[name], hit = list.filter(function(i){ return i.t.toLowerCase() === text.toLowerCase(); })[0];
   if (hit){ hit.done = false; ui.just = { key: hit.id }; }
-  else { var it = { id: "i" + (state.seq++), t: text.charAt(0).toUpperCase() + text.slice(1), done: false }; list.push(it); ui.just = { key: it.id }; }
+  else { var it = { id: LINK ? newId() : "i" + (state.seq++), t: text.charAt(0).toUpperCase() + text.slice(1), done: false }; list.push(it); ui.just = { key: it.id }; }
   save();
+  push({ t: "list-add", list: name, id: (hit || it).id, text: (hit || it).t });
   return true;
 }
 
@@ -1938,6 +2059,7 @@ function toggleCheck(kid, b, id){
   var before = progress(kid, d);
   if (c[k]) delete c[k]; else c[k] = 1;
   save();
+  push({ t: "check", date: isoDay(dateOfDay(t, d)), key: k, on: !!c[k] });
   var after = progress(kid, d);
   var finished = !!c[k] && after.blocks[b].complete && !before.blocks[b].complete;
   ui.just = { key: k, lit: finished ? kid + "|" + b : null };
@@ -1993,16 +2115,18 @@ stage.addEventListener("click", function(ev){
   var act = el.getAttribute("data-act"), d = now().getDay(), id = el.getAttribute("data-id"), name = el.getAttribute("data-list");
   if (act === "check"){ toggleCheck(el.getAttribute("data-kid"), el.getAttribute("data-block"), id); }
   else if (act === "kidtab"){ ui.kidBlock[el.getAttribute("data-kid")] = el.getAttribute("data-block"); renderKids(); }
-  else if (act === "dinner-pin"){ pinDinner(id, d); save(); renderView(); toast(dinnerById(id).short + " is pinned for tonight.", "var(--accent)"); }
-  else if (act === "dinner-made"){ state.dinner[id] = { s: "made", d: d }; save(); renderView(); toast("Dinner is made. Nice work, chef.", "var(--brand)"); }
-  else if (act === "dinner-unpin"){ delete state.dinner[id]; save(); renderView(); }
-  else if (act === "dinner-cycle"){ cycleDinner(id, d); ui.just = { key: id }; renderView(); ui.just = null; }
+  else if (act === "dinner-pin"){ pinDinner(id, d); save(); pushDinner(id); renderView(); toast(dinnerById(id).short + " is pinned for tonight.", "var(--accent)"); }
+  else if (act === "dinner-made"){ state.dinner[id] = { s: "made", d: d }; save(); pushDinner(id); renderView(); toast("Dinner is made. Nice work, chef.", "var(--brand)"); }
+  else if (act === "dinner-unpin"){ delete state.dinner[id]; save(); pushDinner(id); renderView(); }
+  else if (act === "dinner-cycle"){ cycleDinner(id, d); pushDinner(id); ui.just = { key: id }; renderView(); ui.just = null; }
   else if (act === "li-toggle"){
     var it = state.lists[name].filter(function(i){ return i.id === id; })[0];
-    if (it){ it.done = !it.done; save(); ui.just = { key: id }; keepDrafts(); renderLists(); ui.just = null; }
+    if (it){ it.done = !it.done; save(); push({ t: "list-set", list: name, id: id, done: it.done }); ui.just = { key: id }; keepDrafts(); renderLists(); ui.just = null; }
   }
   else if (act === "li-quick"){ keepDrafts(); addItem("grocery", el.getAttribute("data-t")); renderLists(); ui.just = null; }
-  else if (act === "li-clear"){ keepDrafts(); state.lists[name] = state.lists[name].filter(function(i){ return !i.done; }); save(); renderLists(); }
+  else if (act === "li-clear"){ keepDrafts(); state.lists[name] = state.lists[name].filter(function(i){ return !i.done; }); save(); push({ t: "list-clear", list: name }); renderLists(); }
+  else if (act === "open-setup"){ ui.demoOpen = false; location.hash = "#setup"; }
+  else if (act.indexOf("setup-") === 0){ setupAct(act, el); }
   else if (act === "demo-open"){ ui.demoOpen = !ui.demoOpen; renderTop(); renderDemo(); }
   else if (act === "demo-close"){ ui.demoOpen = false; renderTop(); renderDemo(); }
   else if (act === "demo-day"){ var v = el.getAttribute("data-v"); demo.day = v === "" ? null : +v; ui.kidBlock = {}; ui.prevPct = {}; renderAll(); }
@@ -2014,6 +2138,7 @@ function keepDrafts(){
   $$("#view-lists form.lp-add").forEach(function(f){ ui.drafts[f.getAttribute("data-list")] = f.elements.t.value; });
 }
 stage.addEventListener("submit", function(ev){
+  if (ev.target.closest("form.su-form")){ ev.preventDefault(); setupConnect(ev.target.closest("form.su-form")); return; }
   var f = ev.target.closest("form.lp-add");
   if (!f) return;
   ev.preventDefault();
@@ -2029,12 +2154,13 @@ stage.addEventListener("submit", function(ev){
 });
 
 /* ===== routing ===== */
-var VIEWS = ["home", "week", "kids", "lists", "dinner"];
+var VIEWS = ["home", "week", "kids", "lists", "dinner", "setup"];
 function route(){
   var h = (location.hash || "").replace("#", "");
   var v = VIEWS.indexOf(h) >= 0 ? h : "home";
   if (ui.view === "lists" && v !== "lists") keepDrafts();
   ui.view = v;
+  if (v === "setup") $("#view-setup").innerHTML = "";
   ui.prevPct = {};
   $$(".view").forEach(function(s){ s.classList.toggle("is-active", s.id === "view-" + v); });
   $("#main").scrollTop = 0;
@@ -2060,7 +2186,7 @@ function tick(){
   var t = now(), m = t.getDate() * 1440 + minsOf(t);
   if (m === lastMinute) return;
   lastMinute = m;
-  if (state.week !== weekKey()){ state = fresh(); save(); }
+  if (state.week !== weekKey()){ state = fresh(); save(); LIVE.lastFull = 0; }
   renderTop();
   if (ui.view === "home") renderHome();
   else if (ui.view === "week") renderWeek();
@@ -2107,6 +2233,430 @@ function fit(){
 window.addEventListener("resize", fit);
 
 /* =====================================================================
+   LIVE DATA
+   The family's own calendar, chores, lists and dinners come from the
+   Google Sheet behind the Apps Script web app (see apps-script/Code.gs).
+   The Sheet is the truth. This page keeps a copy so it still opens when
+   the internet is down, shows every tap at once, and sends it along in
+   the background.
+   ===================================================================== */
+var BUNDLE_KEY = "familyHub.bundle.v1", OUT_KEY = "familyHub.outbox.v1";
+var outbox = [], flushTimer = null, demoOK = true;
+var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7";
+
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function isoDay(dt){ return dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate()); }
+function slug(s){ return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+function yes(v){ return /^(y|yes|true|x|1)$/i.test(String(v == null ? "" : v).trim()); }
+function cell(r, i){ return String((r && r[i] != null) ? r[i] : "").trim(); }
+function plain(s){ return String(s == null ? "" : s).replace(/[<>]/g, "").trim(); }
+function splitList(s){ return String(s || "").split(",").map(function(x){ return x.trim(); }).filter(Boolean); }
+function newId(){ return "i" + Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36); }
+function has(list, id){ return list.some(function(x){ return x.id === id; }); }
+function parseDay(s){
+  s = String(s || "").trim();
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(s);
+  if (!m) return null;
+  var y = m[3] ? +m[3] : new Date().getFullYear();
+  if (y < 100) y += 2000;
+  return new Date(y, +m[1] - 1, +m[2]);
+}
+function dayDiff(a, b){ return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000); }
+var DAYNUM = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+function daysOf(text){
+  var s = slug(text), out = [];
+  if (!s || /^(every|daily|all)/.test(s)) return [0, 1, 2, 3, 4, 5, 6];
+  if (/^(school|weekday)/.test(s)) return [1, 2, 3, 4, 5];
+  if (/^weekend/.test(s)) return [0, 6];
+  s.split("-").forEach(function(p){ var n = DAYNUM[p.slice(0, 3)]; if (n != null && out.indexOf(n) < 0) out.push(n); });
+  return out;
+}
+
+/* ----- the Sheet's tabs, turned into the same shape as the sample DATA ----- */
+function buildConfig(tabs){
+  var problems = [], S = {}, people = {}, kids = [], byName = {};
+  (tabs["Settings"] || []).forEach(function(r){ S[slug(cell(r, 0))] = cell(r, 1); });
+
+  (tabs["People"] || []).forEach(function(r){
+    var name = plain(cell(r, 0)), id = slug(name);
+    if (!id || people[id] || id === "family" || id === "household") return;
+    var n = Object.keys(people).length, col = cell(r, 2);
+    people[id] = {
+      name: name, initial: plain(cell(r, 1)) || name.charAt(0).toUpperCase(),
+      color: /^#[0-9a-f]{6}$/i.test(col) ? col : "var(--p-" + (n % 4 + 1) + ")",
+      words: [name].concat(splitList(cell(r, 4)))
+    };
+    byName[name.toLowerCase()] = id;
+    if (yes(cell(r, 3))) kids.push(id);
+  });
+  if (!kids.length) return { fatal: "The People tab needs at least one row with yes in the Kid? column.", problems: problems };
+  if (kids.length > 2){ problems.push("The wall shows two kids for now, so it is showing the first two."); kids = kids.slice(0, 2); }
+  people.family = { name: "Everyone", icon: "star", color: "var(--p-family)", words: [] };
+  people.household = { name: "House", icon: "house", color: "var(--p-household)", words: [] };
+
+  function whoOf(text){
+    var out = [];
+    String(text || "").split(/,|&|\band\b/i).forEach(function(part){
+      var k = part.trim().toLowerCase(), id = null;
+      if (!k) return;
+      if (/^(everyone|everybody|family|all|us)$/.test(k)) id = "family";
+      else if (/^(house|household|home)$/.test(k)) id = "household";
+      else id = byName[k] || (people[slug(k)] ? slug(k) : null);
+      if (id && out.indexOf(id) < 0) out.push(id);
+    });
+    return out;
+  }
+  function kidsOf(text){
+    var k = slug(text);
+    if (!k || /^(all|both|every|kids|girls|boys)/.test(k)) return kids.slice();
+    return whoOf(text).filter(function(id){ return kids.indexOf(id) >= 0; });
+  }
+
+  var routines = {
+    morning:   { label: "Morning", emoji: "☀️", items: {} },
+    afternoon: { label: "After school", weekendLabel: "Afternoon", emoji: "🎒", weekendEmoji: "🌳", items: {} },
+    evening:   { label: "Evening", emoji: "🌙", items: {} }
+  }, extras = [], chores = {};
+  kids.forEach(function(k){
+    routines.morning.items[k] = []; routines.afternoon.items[k] = []; routines.evening.items[k] = [];
+    chores[k] = [[], [], [], [], [], [], []];
+  });
+
+  (tabs["Routines"] || []).forEach(function(r){
+    var when = slug(cell(r, 0)), task = plain(cell(r, 3));
+    if (!task) return;
+    var item = { id: slug(task) || newId(), e: esc(cell(r, 2) || "⭐"), t: task }, days = slug(cell(r, 4));
+    if (/^(school|weekday)/.test(days)) item.school = true; else if (/^weekend/.test(days)) item.weekend = true;
+    if (yes(cell(r, 5))) item.jacket = true;
+    if (/^practice/.test(when)){ if (!has(extras, item.id)) extras.push({ id: item.id, e: item.e, t: item.t }); return; }
+    var b = /^morning/.test(when) ? "morning" : (/^after/.test(when) ? "afternoon" : (/^(evening|night|bed)/.test(when) ? "evening" : null));
+    if (!b){ problems.push('Routines tab: "' + plain(cell(r, 0)) + '" is not a time of day the wall knows.'); return; }
+    kidsOf(cell(r, 1)).forEach(function(k){ if (!has(routines[b].items[k], item.id)) routines[b].items[k].push(Object.assign({}, item)); });
+  });
+
+  (tabs["Chores"] || []).forEach(function(r){
+    var task = plain(cell(r, 3));
+    if (!task) return;
+    var item = { id: slug(task) || newId(), e: esc(cell(r, 2) || "🧹"), t: task }, days = daysOf(cell(r, 1));
+    if (yes(cell(r, 4))) item.skipOnPractice = true;
+    if (!days.length){ problems.push('Chores tab: "' + plain(cell(r, 1)) + '" is not a day the wall knows.'); return; }
+    kidsOf(cell(r, 0)).forEach(function(k){
+      days.forEach(function(d){ if (!has(chores[k][d], item.id)) chores[k][d].push(Object.assign({}, item)); });
+    });
+  });
+
+  var sun = sundayOf(new Date()), dinners = [];
+  (tabs["Dinners"] || []).forEach(function(r){
+    var name = plain(cell(r, 1));
+    if (!name) return;
+    if (cell(r, 0)){ var w = parseDay(cell(r, 0)), off = w ? dayDiff(sun, w) : -1; if (off < 0 || off > 6) return; }
+    var id = slug(name) || newId();
+    if (has(dinners, id)) return;
+    dinners.push({ id: id, name: name, short: plain(cell(r, 2)) || name, emoji: esc(cell(r, 3) || "🍽️"), note: plain(cell(r, 4)), easy: yes(cell(r, 5)) });
+  });
+
+  var quick = [];
+  (tabs["Quick add"] || []).forEach(function(r){ var t = plain(cell(r, 1)); if (t && quick.length < 12) quick.push({ e: esc(cell(r, 0) || "🛒"), t: t }); });
+
+  var rules = [];
+  (tabs["Event rules"] || []).forEach(function(r){
+    var match = cell(r, 0).toLowerCase();
+    if (match) rules.push({ match: match, short: plain(cell(r, 1)), practice: yes(cell(r, 2)), pack: splitList(plain(cell(r, 3))), who: whoOf(cell(r, 4)) });
+  });
+
+  var la = parseFloat(S.latitude), lo = parseFloat(S.longitude);
+  var wx = isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
+  if (!wx) problems.push("Settings tab: add Latitude and Longitude to see your own weather.");
+  var od = daysOf(S["grocery-order-day"]);
+
+  return {
+    problems: problems, family: plain(S["family-name"]), people: people, kids: kids, routines: routines, practiceExtras: extras,
+    chores: chores, dinners: dinners, noPick: plain(S["no-dinner-pick-text"]) || "Eating out or leftovers", rules: rules, whoOf: whoOf,
+    lists: { groceryFeeds: plain(S["grocery-note"]) || "Our shared grocery list", orderDay: od.length ? od[0] : 0, quickAdd: quick, grocery: [], todo: [] },
+    place: plain(S.town) || "Weather",
+    /* Two decimals is about a mile: close enough for a forecast, vague enough for privacy. */
+    wxUrl: wx ? WX_URL.replace("{lat}", la.toFixed(2)).replace("{lon}", lo.toFixed(2)) : ""
+  };
+}
+
+/* ----- calendar events, turned into the weekday shape the screens use ----- */
+function adaptEvents(list, cfg){
+  var sun = sundayOf(new Date()), out = [], kidWords = [];
+  cfg.kids.forEach(function(k){
+    cfg.people[k].words.forEach(function(w){
+      var clean = String(w).toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+      if (clean) kidWords.push({ id: k, re: new RegExp("(^|[^a-z0-9])" + clean + "([^a-z0-9]|$)") });
+    });
+  });
+  (list || []).forEach(function(ev, n){
+    if (!ev) return;
+    var start = parseDay(ev.date), end = parseDay(ev.endDate) || start;
+    if (!start) return;
+    var i0 = dayDiff(sun, start), i1 = ev.allDay ? dayDiff(sun, end) : i0, days = [];
+    if (!ev.allDay && (i0 < 0 || i0 > 7)) return;
+    for (var i = Math.max(0, i0); i <= Math.min(7, i1); i++) days.push(i);
+    if (!days.length) return;
+    var title = plain(ev.title) || "Busy", low = title.toLowerCase();
+    var e = { id: "ev" + n, days: days, title: title, allDay: !!ev.allDay };
+    if (!ev.allDay){
+      if (!/^\d{2}:\d{2}$/.test(ev.start || "")) return;
+      e.start = ev.start;
+      if (/^\d{2}:\d{2}$/.test(ev.end || "") && ev.endDate === ev.date && ev.end > ev.start) e.end = ev.end;
+    }
+    var rule = null;
+    for (var r = 0; r < cfg.rules.length; r++){ if (low.indexOf(cfg.rules[r].match) >= 0){ rule = cfg.rules[r]; break; } }
+    /* Who it is for: a rule wins, then a kid named in the title, then whoever owns the calendar. */
+    var who = (rule && rule.who.length) ? rule.who.slice() : [];
+    if (!who.length) kidWords.forEach(function(k){ if (k.re.test(low) && who.indexOf(k.id) < 0) who.push(k.id); });
+    if (!who.length) (ev.who || []).forEach(function(w){ cfg.whoOf(w).forEach(function(id){ if (who.indexOf(id) < 0) who.push(id); }); });
+    if (!who.length) who = ["family"];
+    e.who = who.slice(0, 4);
+    if (rule){
+      if (rule.short) e.short = rule.short;
+      if (rule.pack.length) e.pack = rule.pack;
+      if (rule.practice && !ev.allDay) e.practice = true;
+    }
+    out.push(e);
+  });
+  return out;
+}
+
+function applyBundle(b, fromSavedCopy){
+  var cfg = buildConfig((b && b.tabs) || {});
+  LIVE.problems = ((b && b.problems) || []).concat(cfg.problems);
+  if (cfg.fatal){ LIVE.problems.unshift(cfg.fatal); return false; }
+  if (DATA.kids.join() !== cfg.kids.join()) ui.kidBlock = {};
+  DATA.family = cfg.family; DATA.people = cfg.people; DATA.kids = cfg.kids;
+  DATA.routines = cfg.routines; DATA.practiceExtras = cfg.practiceExtras; DATA.chores = cfg.chores;
+  DATA.dinners = cfg.dinners; DATA.noPick = cfg.noPick; DATA.lists = cfg.lists;
+  DATA.events = adaptEvents(b.events, cfg);
+  var urlWas = DATA.weather.url;
+  DATA.weather.place = cfg.place; DATA.weather.url = cfg.wxUrl;
+  LIVE.on = true; LIVE.dirty = true;
+  applyFamilyName();
+  if (!fromSavedCopy) applyShared(b, true);
+  if (cfg.wxUrl && cfg.wxUrl !== urlWas) loadWeather();
+  return true;
+}
+
+/* Check-offs, dinner picks and lists as the Sheet has them. Skipped while
+   this screen still has taps waiting to be sent, so nothing jumps back. */
+function applyShared(b, force){
+  if (!b || isDemo() || outbox.length) return;
+  var t = new Date(), st = b.state || {};
+  var next = { v: 1, week: weekKey(), checks: {}, dinner: {}, lists: { grocery: [], todo: [] }, seq: 0 };
+  for (var d = 0; d < 7; d++){
+    var c = st["checks:" + isoDay(dateOfDay(t, d))];
+    next.checks[d] = (c && typeof c === "object") ? c : {};
+  }
+  var din = st["dinner:" + isoDay(sundayOf(t))];
+  if (din && typeof din === "object") next.dinner = din;
+  (b.lists || []).forEach(function(x){
+    if (x && next.lists[x.list] && x.t && x.id) next.lists[x.list].push({ id: String(x.id), t: plain(x.t), done: !!x.done });
+  });
+  if (!force && JSON.stringify(next) === JSON.stringify(state)) return;
+  state = next; save(); LIVE.dirty = true;
+}
+
+/* ----- talking to the script ----- */
+function api(payload, ms, link){
+  link = link || LINK;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, ms || 25000);
+  payload.key = link.key;
+  /* text/plain keeps this a "simple" request, which is the only kind an
+     Apps Script web app can answer from another site. */
+  var opt = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" };
+  if (ctrl) opt.signal = ctrl.signal;
+  return fetch(link.url, opt)
+    .then(function(r){ if (!r.ok) throw new Error("status " + r.status); return r.json(); })
+    .then(function(j){ clearTimeout(timer); if (!j || !j.ok) throw new Error((j && j.error) || "bad answer"); return j; },
+          function(e){ clearTimeout(timer); throw e; });
+}
+function good(){ LIVE.okAt = Date.now(); LIVE.err = ""; }
+function bad(e){ LIVE.err = (e && e.message === "passphrase") ? "passphrase" : "offline"; }
+function refresh(){
+  var a = document.activeElement, typing = a && a.tagName === "INPUT" && stage.contains(a);
+  if (LIVE.dirty && !typing){ LIVE.dirty = false; if (ui.view === "lists") keepDrafts(); renderAll(); }
+  else renderTop();
+  var head = $("#suHead");
+  if (head) head.innerHTML = setupHead();
+}
+function syncAll(){
+  if (!LINK || LIVE.busy) return;
+  LIVE.busy = true;
+  api({ action: "all", from: isoDay(sundayOf(new Date())), days: 8 }, 40000)
+    .then(function(b){
+      LIVE.lastFull = Date.now(); good();
+      try { window.localStorage.setItem(BUNDLE_KEY, JSON.stringify(b)); } catch (e) { /* no saved copy, still fine */ }
+      if (!applyBundle(b)) LIVE.err = "setup";
+    })
+    .catch(bad)
+    .then(function(){ LIVE.busy = false; refresh(); if (outbox.length && !LIVE.err) flush(); });
+}
+function syncShared(){
+  if (!LINK || LIVE.busy) return;
+  LIVE.busy = true;
+  api({ action: "state" })
+    .then(function(b){ good(); applyShared(b); })
+    .catch(bad)
+    .then(function(){ LIVE.busy = false; refresh(); });
+}
+function saveOutbox(){ try { window.localStorage.setItem(OUT_KEY, JSON.stringify(outbox)); } catch (e) { /* kept in memory */ } }
+function flush(){
+  clearTimeout(flushTimer); flushTimer = null;
+  if (!LINK || !outbox.length) return;
+  if (LIVE.busy){ flushTimer = setTimeout(flush, 1500); return; }
+  LIVE.busy = true;
+  var n = outbox.length;
+  api({ action: "op", ops: outbox.slice(0, n) })
+    .then(function(b){ outbox = outbox.slice(n); saveOutbox(); good(); applyShared(b); })
+    .catch(bad)
+    .then(function(){ LIVE.busy = false; refresh(); if (outbox.length && !LIVE.err) flush(); });
+}
+/* Every tap that changes something shared goes through here. */
+function push(op){
+  if (!LINK || isDemo()) return;
+  outbox.push(op);
+  if (outbox.length > 200) outbox.shift();
+  saveOutbox();
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(flush, 600);
+}
+function pushDinner(id){
+  var x = state.dinner[id];
+  push({ t: "dinner", week: isoDay(sundayOf(new Date())), id: id, s: x ? x.s : "", d: x ? x.d : now().getDay() });
+}
+function poll(full){
+  if (!LINK) return;
+  if (outbox.length){ flush(); return; }
+  if (full || Date.now() - LIVE.lastFull > 5 * 60000) syncAll(); else syncShared();
+}
+function startLive(){
+  if (!LINK) return;
+  try { outbox = JSON.parse(window.localStorage.getItem(OUT_KEY) || "[]"); } catch (e) { outbox = []; }
+  if (!(outbox instanceof Array)) outbox = [];
+  DATA.weather.url = ""; DATA.weather.place = "";
+  try {
+    var b = JSON.parse(window.localStorage.getItem(BUNDLE_KEY) || "null");
+    if (b && b.tabs) applyBundle(b, true);
+  } catch (e2) { /* no saved copy yet */ }
+}
+stage.addEventListener("focusout", function(){ if (LIVE.dirty) setTimeout(refresh, 80); });
+
+/* ----- the Connect screen ----- */
+function suLine(kind, text){
+  var mark = kind === "ok" ? icon("check") : (kind === "bad" ? "!" : "…");
+  return '<div class="su-line is-' + kind + '"><b aria-hidden="true">' + mark + "</b><span>" + esc(text) + "</span></div>";
+}
+function setupHead(){
+  var seen = LIVE.okAt ? fmtMin(minsOf(new Date(LIVE.okAt))) : "";
+  var head = LIVE.err === "passphrase" ? suLine("bad", "The passphrase on this screen no longer matches the sheet. Disconnect, then connect again with the new one.")
+    : LIVE.err === "setup" ? suLine("bad", "Connected, but the sheet is not filled in yet.")
+    : LIVE.err ? suLine("bad", seen ? "Cannot reach Google right now. Showing what was saved at " + seen + "." : "Cannot reach Google right now.")
+    : suLine(seen ? "ok" : "wait", seen ? "Connected. Last update " + seen + "." : "Connecting.");
+  return head + LIVE.problems.map(function(p){ return suLine("bad", p); }).join("");
+}
+function renderSetup(){
+  var v = $("#view-setup"), html;
+  if (!LINK){
+    html = '<section class="su card"><h2 class="h2">Show your own family here</h2>' +
+      "<p>Right now this screen shows a made-up sample family. To show yours, enter the two things from your Family Hub sheet. They are kept on this device only.</p>" +
+      '<form class="su-form" autocomplete="off">' +
+      '<label><span>Web app address</span><input type="url" name="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" required></label>' +
+      '<label><span>Passphrase</span><input type="password" name="key" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="From the Family Hub menu in the sheet" required></label>' +
+      '<div class="su-row"><button type="submit" class="btn">Connect</button><a class="su-back" href="#home">Back to the sample</a></div></form>' +
+      '<div class="su-out" id="suOut" role="status"></div></section>';
+  } else {
+    html = '<section class="su card"><h2 class="h2">This screen is connected</h2>' +
+      '<div class="su-out" id="suHead">' + setupHead() + "</div>" +
+      '<div class="su-row"><button type="button" class="btn" data-act="setup-test">Check the connection</button>' +
+      '<button type="button" class="dbtn" data-act="setup-link">Setup link for another screen</button>' +
+      '<button type="button" class="dbtn is-warn" data-act="setup-off">Disconnect this screen</button>' +
+      '<a class="su-back" href="#home">Back to Home</a></div>' +
+      '<div class="su-out" id="suOut" role="status"></div></section>';
+  }
+  v.innerHTML = html;
+}
+/* Proves the whole path: reach the script, send the passphrase, read the sheet and calendars. */
+function runCheck(link, done){
+  var lines = [];
+  fetch(link.url + "?action=ping", { redirect: "follow" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (!j || !j.ok) throw new Error("ping"); lines.push(suLine("ok", "Reached your Google script (version " + (j.version || "?") + ").")); })
+    .then(function(){ return api({ action: "all", from: isoDay(sundayOf(new Date())), days: 8, fresh: true }, 40000, link); })
+    .then(function(b){
+      lines.push(suLine("ok", "The passphrase matches, and sending works."));
+      var cfg = buildConfig(b.tabs || {});
+      if (cfg.fatal) lines.push(suLine("bad", cfg.fatal));
+      else {
+        var names = Object.keys(cfg.people).filter(function(k){ return k !== "family" && k !== "household"; }).map(function(k){ return cfg.people[k].name; });
+        lines.push(suLine("ok", "People: " + listWords(names) + "."));
+        lines.push(suLine("ok", plural((b.events || []).length, "calendar event", "calendar events") + " found for this week."));
+        lines.push(suLine("ok", plural(cfg.dinners.length, "dinner", "dinners") + " planned, and " + plural((b.lists || []).length, "list item", "list items") + "."));
+      }
+      (b.problems || []).concat(cfg.problems || []).forEach(function(p){ lines.push(suLine("bad", p)); });
+      done(!cfg.fatal, lines.join(""), b);
+    })
+    .catch(function(e){
+      var msg = e && e.message === "passphrase" ? "Reached the script, but the passphrase does not match. Check it in the sheet: Family Hub menu, Show the passphrase."
+        : lines.length ? "Reached the script, but it could not finish: " + ((e && e.message) || "no details") + "."
+        : "Could not reach that address. Check that it ends in /exec, and that the web app is shared with Anyone.";
+      lines.push(suLine("bad", msg));
+      done(false, lines.join(""), null);
+    });
+}
+function setupConnect(f){
+  var link = { url: f.elements.url.value.trim(), key: f.elements.key.value.trim() }, out = $("#suOut");
+  if (!okUrl(link.url)){ out.innerHTML = suLine("bad", "That address does not look right. It starts with https://script.google.com/macros/s/ and ends with /exec."); return; }
+  if (!link.key){ out.innerHTML = suLine("bad", "Type the passphrase from the sheet."); return; }
+  out.innerHTML = suLine("wait", "Checking. This can take a few seconds.");
+  runCheck(link, function(ok, html){
+    if (!$("#suOut")) return;
+    if (!ok){ $("#suOut").innerHTML = html; return; }
+    if (!writeLink(link)){ $("#suOut").innerHTML = html + suLine("bad", "This browser would not save the connection. Turn off private browsing and try again."); return; }
+    $("#suOut").innerHTML = html + suLine("ok", "All set. Loading your family.");
+    setTimeout(function(){ location.hash = "#home"; location.reload(); }, 1400);
+  });
+}
+function setupAct(act){
+  var out = $("#suOut");
+  if (!out || !LINK) return;
+  if (act === "setup-test"){
+    out.innerHTML = suLine("wait", "Checking. This can take a few seconds.");
+    runCheck(LINK, function(ok, html, b){
+      if (b){ good(); LIVE.lastFull = Date.now(); if (!applyBundle(b)) LIVE.err = "setup"; refresh(); }
+      if ($("#suOut")) $("#suOut").innerHTML = html;
+    });
+  } else if (act === "setup-link"){
+    var url = "";
+    try { url = location.origin + location.pathname + "#link=" + btoa(JSON.stringify({ u: LINK.url, k: LINK.key })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); } catch (e) { url = ""; }
+    out.innerHTML = url
+      ? "<p>Open this link once on the other screen and it connects itself. It carries the passphrase, so send it only to yourself.</p>" +
+        '<input class="su-link" type="text" readonly aria-label="Setup link" value="' + esc(url) + '"><div class="su-row"><button type="button" class="dbtn" data-act="setup-copy">Copy the link</button></div>'
+      : suLine("bad", "Could not build a link on this screen. Type the address and passphrase on the other screen instead.");
+  } else if (act === "setup-copy"){
+    var box = $(".su-link", out);
+    if (!box) return;
+    box.focus(); box.select();
+    var copied = false;
+    try { copied = document.execCommand("copy"); } catch (e2) { copied = false; }
+    toast(copied ? "Link copied." : "Press and hold the link to copy it.", "var(--brand)");
+  } else if (act === "setup-off"){
+    out.innerHTML = "<p>Disconnect this screen? It goes back to the sample family. Nothing in your sheet is deleted.</p>" +
+      '<div class="su-row"><button type="button" class="dbtn is-warn" data-act="setup-off-yes">Yes, disconnect</button><button type="button" class="dbtn" data-act="setup-off-no">Keep it connected</button></div>';
+  } else if (act === "setup-off-no"){
+    out.innerHTML = "";
+  } else if (act === "setup-off-yes"){
+    writeLink(null);
+    try { window.localStorage.removeItem(BUNDLE_KEY); window.localStorage.removeItem(OUT_KEY); window.localStorage.removeItem("familyHub.live.v1"); } catch (e3) { /* nothing saved */ }
+    location.hash = "#home"; location.reload();
+  }
+}
+
+/* =====================================================================
    BOOT
    ===================================================================== */
 function applyFamilyName(){
@@ -2117,12 +2667,14 @@ function applyFamilyName(){
 (function boot(){
   try {
     var q = new URLSearchParams(location.search);
+    demoOK = !LINK || q.get("demo") === "1";
     var dd = q.get("demoDay");
-    if (dd !== null && /^[0-6]$/.test(dd)) demo.day = +dd;
+    if (demoOK && dd !== null && /^[0-6]$/.test(dd)) demo.day = +dd;
     var dt = q.get("demoTime");
-    if (dt) setDemoTime(dt);
-    if (q.get("demoFill") === "1"){ useSample(); fillExample(); }
+    if (demoOK && dt) setDemoTime(dt);
+    if (!LINK && q.get("demoFill") === "1"){ useSample(); fillExample(); }
   } catch (e) { /* no query support, no demo overrides */ }
+  startLive();
   applyFamilyName();
   useSample();
   wxUpdated = now();
@@ -2134,6 +2686,12 @@ function applyFamilyName(){
   loadWeather();
   setInterval(tick, 1000);
   setInterval(loadWeather, 15 * 60000);
+  if (LINK){
+    syncAll();
+    setInterval(function(){ poll(false); }, 45000);
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) poll(true); });
+    window.addEventListener("online", function(){ poll(true); });
+  }
 })();
 
 })();
