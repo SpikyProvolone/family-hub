@@ -998,6 +998,9 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .gt-n.is-long{font-size:18px}
   .dn-empty{font-size:16px}
   .kid-body{flex:none;overflow:visible;margin:0;padding:0}
+  /* The Connect screen with its setup link help still fits a phone. */
+  .su{padding:18px;gap:12px}
+  .su p{font-size:17px}
 }
 /* Narrow phones: a Kids tile gives its words more of the row, so a word
    like Homework stays in one piece. */
@@ -1429,13 +1432,20 @@ function writeLink(l){
   try { if (l) window.localStorage.setItem(LINK_KEY, JSON.stringify(l)); else window.localStorage.removeItem(LINK_KEY); return true; }
   catch (e) { return false; }
 }
-(function takeSetupLink(){
-  var m = /^#link=([A-Za-z0-9_-]+)$/.exec(location.hash || "");
-  if (!m) return;
+/* The one decoder for a setup link, wherever the text comes from: the page
+   address, a paste into the Connect screen, or the clipboard. */
+function linkFrom(text){
+  var m = /#link=([A-Za-z0-9_-]+)/.exec(String(text || ""));
+  if (!m) return null;
   try {
     var j = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
-    if (j && okUrl(j.u) && j.k) writeLink({ url: j.u, key: String(j.k) });
-  } catch (e) { /* not a setup link after all */ }
+    return (j && okUrl(j.u) && typeof j.k === "string" && j.k) ? { url: String(j.u), key: j.k } : null;
+  } catch (e) { return null; }   /* not a setup link after all */
+}
+(function takeSetupLink(){
+  if ((location.hash || "").indexOf("#link=") !== 0) return;
+  var l = linkFrom(location.hash);
+  if (l) writeLink(l);
   try { history.replaceState(null, "", location.pathname + location.search + "#home"); } catch (e2) { location.hash = "#home"; }
 })();
 var LINK = readLink();
@@ -2507,6 +2517,13 @@ stage.addEventListener("scroll", function(ev){
   var b = ev.target;
   if (b && b.classList && b.classList.contains("kid-body")) kidMore(b);
 }, true);
+/* A setup link pasted into the first Connect box connects straight away. */
+stage.addEventListener("paste", function(ev){
+  var box = ev.target, text = "";
+  if (LINK || !box || box.name !== "url" || !box.form || !box.form.classList.contains("su-form")) return;
+  try { text = ev.clipboardData.getData("text/plain") || ""; } catch (e) { text = ""; }
+  if (text.indexOf("#link=") >= 0) setupConnect(box.form, text);
+});
 stage.addEventListener("submit", function(ev){
   if (ev.target.closest("form.su-form")){ ev.preventDefault(); setupConnect(ev.target.closest("form.su-form")); return; }
   var f = ev.target.closest("form.lp-add");
@@ -2992,12 +3009,14 @@ function setupHead(){
 function renderSetup(){
   var v = $("#view-setup"), html;
   if (!LINK){
+    var paste = (navigator.clipboard && navigator.clipboard.readText) ? '<button type="button" class="dbtn" data-act="setup-paste">Paste a setup link</button>' : "";
     html = '<section class="su card"><h2 class="h2">Show your own family here</h2>' +
       "<p>Right now this screen shows a made-up sample family. To show yours, enter the two things from your Family Hub sheet. They are kept on this device only.</p>" +
-      '<form class="su-form" autocomplete="off">' +
+      "<p>Have a setup link from another screen? Paste it into the first box.</p>" +
+      '<form class="su-form" autocomplete="off" novalidate>' +
       '<label><span>Web app address</span><input type="url" name="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" required></label>' +
       '<label><span>Passphrase</span><input type="password" name="key" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="From the Family Hub menu in the sheet" required></label>' +
-      '<div class="su-row"><button type="submit" class="btn">Connect</button><a class="su-back" href="#home">Back to the sample</a></div></form>' +
+      '<div class="su-row"><button type="submit" class="btn">Connect</button>' + paste + '<a class="su-back" href="#home">Back to the sample</a></div></form>' +
       '<div class="su-out" id="suOut" role="status"></div></section>';
   } else {
     html = '<section class="su card"><h2 class="h2">This screen is connected</h2>' +
@@ -3038,8 +3057,12 @@ function runCheck(link, done){
       done(false, lines.join(""), null);
     });
 }
-function setupConnect(f){
-  var link = { url: f.elements.url.value.trim(), key: f.elements.key.value.trim() }, out = $("#suOut");
+/* text is a setup link that was pasted or read from the clipboard. Without
+   it the form is read, and its first box may hold a setup link as well. */
+function setupConnect(f, text){
+  var first = text == null ? f.elements.url.value.trim() : String(text), out = $("#suOut");
+  var link = first.indexOf("#link=") >= 0 ? linkFrom(first) : { url: first, key: f.elements.key.value.trim() };
+  if (!link){ out.innerHTML = suLine("bad", "That setup link did not work. Copy it again from the other screen."); return; }
   if (!okUrl(link.url)){ out.innerHTML = suLine("bad", "That address does not look right. It starts with https://script.google.com/macros/s/ and ends with /exec."); return; }
   if (!link.key){ out.innerHTML = suLine("bad", "Type the passphrase from the sheet."); return; }
   out.innerHTML = suLine("wait", "Checking. This can take a few seconds.");
@@ -3053,6 +3076,17 @@ function setupConnect(f){
 }
 function setupAct(act){
   var out = $("#suOut");
+  if (out && !LINK && act === "setup-paste"){
+    var hold = function(){ if ($("#suOut")) $("#suOut").innerHTML = suLine("bad", "Could not get a setup link that way. Tap and hold the first box, then choose Paste."); };
+    try {
+      navigator.clipboard.readText().then(function(t){
+        var f = $("form.su-form");
+        if (!f) return;
+        if (String(t || "").indexOf("#link=") < 0) hold(); else setupConnect(f, t);
+      }, hold);
+    } catch (e0) { hold(); }
+    return;
+  }
   if (!out || !LINK) return;
   if (act === "setup-test"){
     out.innerHTML = suLine("wait", "Checking. This can take a few seconds.");
@@ -3064,7 +3098,7 @@ function setupAct(act){
     var url = "";
     try { url = location.origin + location.pathname + "#link=" + btoa(JSON.stringify({ u: LINK.url, k: LINK.key })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); } catch (e) { url = ""; }
     out.innerHTML = url
-      ? "<p>Open this link once on the other screen and it connects itself. It carries the passphrase, so send it only to yourself.</p>" +
+      ? "<p>Open this link once on the other screen and it connects itself. It carries the passphrase, so send it only to yourself. For a Home Screen icon on an iPhone, open the icon, tap Updated, and paste the link there.</p>" +
         '<input class="su-link" type="text" readonly aria-label="Setup link" value="' + esc(url) + '"><div class="su-row"><button type="button" class="dbtn" data-act="setup-copy">Copy the link</button></div>'
       : suLine("bad", "Could not build a link on this screen. Type the address and passphrase on the other screen instead.");
   } else if (act === "setup-copy"){
