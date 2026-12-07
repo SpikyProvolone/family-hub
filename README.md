@@ -36,6 +36,7 @@ Then open `http://localhost:8766`. Useful switches on the end of the address:
 - `?sample=1` shows the sample household, exactly as the public site does
 - `?demoDay=0` through `?demoDay=6` pretends it is Sunday through Saturday
 - `?demoTime=morning`, `afternoon`, `evening`, or a time like `?demoTime=18:45`
+- `?decor=off` stops the falling snow and holds the string lights still, to rest a screen that is always on (this one also works on the wall itself)
 
 ## Target device
 
@@ -43,4 +44,4 @@ The wall screen is a Fire HD 10 (2021) running a kiosk browser on the system Web
 
 ## Seasons
 
-Colors and decorations come from a token pack chosen by the `data-season` attribute on the `<html>` tag. The first pack is `christmas`.
+Colors and decorations come from a token pack chosen by the `data-season` attribute on the `<html>` tag. The first pack is `christmas`. The snow, the string lights and the countdown to Christmas only show with that pack.

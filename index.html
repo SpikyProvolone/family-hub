@@ -210,6 +210,9 @@ ul{list-style:none}
 .lights .c3{fill:var(--light-3)}
 .lights .c4{fill:var(--light-4);stroke:var(--label-line);stroke-width:1}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.5}}
+/* ?decor=off in the address: nothing moves, so the screen can rest. */
+html[data-decor="off"] .snow{display:none}
+html[data-decor="off"] .lights .glass{animation:none}
 
 /* ===== top bar ===== */
 .top{position:relative;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:0 24px 4px;min-width:0}
@@ -366,7 +369,8 @@ ul{list-style:none}
 .wx-meta span b{font-weight:800}
 .wx-meta.is-soft{color:var(--ink-2);margin-top:3px}
 .wx-place{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
-.wx-place .tag-s{text-transform:none;letter-spacing:0}
+.wx-place .tag-s{text-transform:none;letter-spacing:0;flex:none;white-space:nowrap}
+.wx-place > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero-hints{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .fc{position:absolute;z-index:2;left:18px;right:18px;bottom:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .fc-d{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
@@ -418,7 +422,7 @@ ul{list-style:none}
 .tm-wx .w b{display:block;color:var(--ink);font-weight:800}
 .tm-row{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;line-height:1.2;padding:2px 0}
 .tm-row .tm-s{font-size:19px;color:var(--ink-2);font-weight:600;white-space:nowrap}
-.tm-still{font-size:19px;font-weight:700;color:var(--accent)}
+.tm-k.tm-still{color:var(--accent)}
 
 .side{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
 .hd{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:14px 16px 14px;position:relative;overflow:hidden;flex:none}
@@ -762,7 +766,7 @@ ul{list-style:none}
   .tm-first .tm-t small{font-size:13px}
   .tm-first .tl-title{font-size:19px}
   .tm-wx .big{font-size:36px}
-  .tm-wx .w,.tm-row .tm-s,.tm-still{font-size:15px}
+  .tm-wx .w,.tm-row .tm-s{font-size:15px}
   .tm-row{font-size:16px}
   .hd-q{font-size:23px}
   .dchip{font-size:15px;min-height:52px}
@@ -903,7 +907,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 
 /* ===== a crowded day in Up next ===== */
 .tl,.tm{overflow:hidden}
-.tl.is-crowded .tl-title,.ev.is-slim .ev-t,.tm-first .tl-title,.tm-row.is-also > span:nth-child(2),.bar > span:last-child,
+.tl.is-crowded .tl-title,.ev.is-slim .ev-t,.tm-first .tl-title,.tm-row.is-also > span:nth-child(2),.tm-row.is-still > span:nth-child(2),.bar > span:last-child,
 .hd-name,.dchip > span:last-child,.tn-name,.dc-name,.nt span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tl-item.is-dense{padding:5px 0;align-items:center}
 .tl-item.is-dense .tl-time span{display:none}
@@ -926,7 +930,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 .bar.is-gap{visibility:hidden}
 .ev-t,.li-t,.ck-t{overflow-wrap:anywhere}
 .tm-row .avs,.tm-row .tm-s{flex:none}
-.tm-row.is-also > span:nth-child(2){min-width:0}
+.tm-row.is-also > span:nth-child(2),.tm-row.is-still > span:nth-child(2){min-width:0}
 .hd-foot .label{flex:none}
 .hd-foot > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gt-n{max-width:100%;min-width:0}
@@ -999,7 +1003,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 
   <header class="top">
     <div class="top-left">
-      <h1><span id="ttl">Good afternoon</span><span class="ttl-tail" id="ttlTail"></span></h1>
+      <h1><span id="ttl">Family Hub</span><span class="ttl-tail" id="ttlTail"></span></h1>
       <span class="top-sub" id="ttlSub"></span>
       <span class="top-stamp" id="stampTop" data-act="open-setup"></span>
     </div>
@@ -1074,8 +1078,8 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
         </svg>
         <div class="snow" id="snowHero" aria-hidden="true"></div>
         <div class="hero-in">
-          <div class="clock"><span id="clockHM">2:04</span><span class="ampm" id="clockAP">PM</span></div>
-          <div class="hero-date" id="heroDate">Sunday, December 6</div>
+          <div class="clock"><span id="clockHM"></span><span class="ampm" id="clockAP"></span></div>
+          <div class="hero-date" id="heroDate"></div>
           <div class="hero-count" id="heroCount"></div>
           <div class="wx" id="heroWx"></div>
         </div>
@@ -1187,14 +1191,14 @@ var DATA = {
       items: {
         riley: [
           { id: "bed", e: "🛏️", t: "Make bed" },
-          { id: "dressed", e: "👕", t: "Get dressed" },
+          { id: "dressed", e: "👕", t: "Get dressed", jacket: true },
           { id: "breakfast", e: "🥣", t: "Breakfast" },
           { id: "teeth", e: "🦷", t: "Brush teeth" },
           { id: "backpack", e: "🎒", t: "Backpack by the door", school: true }
         ],
         wren: [
           { id: "bed", e: "🛏️", t: "Make bed" },
-          { id: "dressed", e: "👕", t: "Get dressed" },
+          { id: "dressed", e: "👕", t: "Get dressed", jacket: true },
           { id: "breakfast", e: "🥣", t: "Breakfast" },
           { id: "teeth", e: "🦷", t: "Brush teeth" },
           { id: "backpack", e: "🎒", t: "Backpack by the door", school: true }
@@ -1235,7 +1239,8 @@ var DATA = {
       }
     }
   },
-  /* Added to a kid's evening on a day they have practice. */
+  /* Added on a day a kid has practice, to the part of the day that is open
+     an hour before it starts, so the bag is packed before it is time to go. */
   practiceExtras: [
     { id: "bag", e: "🎀", t: "Pack practice bag" },
     { id: "water", e: "💧", t: "Fill water bottle" }
@@ -1335,18 +1340,21 @@ var ICON = {
 };
 function icon(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
 
+/* An id nobody on the People list has falls back to Everyone, so one odd
+   record can never stop a screen from drawing. */
+function person(id){ return DATA.people[id] || DATA.people.family; }
 function avatar(pid){
-  var p = DATA.people[pid];
+  var p = person(pid);
   return '<span class="av" style="--c:' + p.color + '" aria-hidden="true">' + (p.icon ? icon(p.icon) : esc(p.initial)) + "</span>";
 }
-function whoNames(e){ return listWords(e.who.map(function(p){ return DATA.people[p].name; })); }
+function whoNames(e){ return listWords(e.who.map(function(p){ return person(p).name; })); }
 function who(e, namesAlways){
   var names = whoNames(e);
   var showNames = namesAlways || e.who.length === 1;
   return '<span class="who" aria-label="' + esc(names) + '"><span class="avs">' + e.who.map(avatar).join("") + "</span>" + (showNames ? "<span>" + esc(names) + "</span>" : "") + "</span>";
 }
 function evVars(e){
-  var c = DATA.people[e.who[0]].color, c2 = e.who.length === 2 ? DATA.people[e.who[1]].color : c;
+  var c = person(e.who[0]).color, c2 = e.who.length === 2 ? person(e.who[1]).color : c;
   return "--c:" + c + ";--c2:" + c2;
 }
 function label(em, text){ return '<span class="label"><span class="em">' + em + "</span>" + esc(text) + "</span>"; }
@@ -1433,9 +1441,16 @@ function fresh(){
 function loadState(){
   var s = null;
   try { var raw = window.localStorage.getItem(KEY); if (raw) s = JSON.parse(raw); } catch (e) { s = null; }
-  if (!s || s.v !== 1 || s.week !== weekKey() || !s.lists || !s.lists.grocery || !s.lists.todo) s = fresh();
+  if (!s || s.v !== 1 || !s.lists || !Array.isArray(s.lists.grocery) || !Array.isArray(s.lists.todo)) return fresh();
+  /* A new week starts the check-offs and the dinner picks over. The lists
+     are the family's own and stay, whatever the calendar says. */
+  if (s.week !== weekKey()) newWeek(s);
+  if (!s.checks || typeof s.checks !== "object") s.checks = {};
+  if (!s.dinner || typeof s.dinner !== "object") s.dinner = {};
+  if (typeof s.seq !== "number" || !isFinite(s.seq)) s.seq = Date.now();
   return s;
 }
+function newWeek(s){ s.week = weekKey(); s.checks = {}; s.dinner = {}; }
 function save(){ try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* works without it */ } }
 var state = loadState();
 var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false };
@@ -1454,8 +1469,13 @@ function eventsOn(d){
 function practiceOn(d, kid){
   return DATA.events.filter(function(e){ return e.practice && e.days.indexOf(d) >= 0 && e.who.indexOf(kid) >= 0; })[0] || null;
 }
-function anyPractice(d){
-  for (var i = 0; i < DATA.kids.length; i++){ var p = practiceOn(d, DATA.kids[i]); if (p) return { kid: DATA.kids[i], ev: p }; }
+/* m (minutes into the day) is optional: with it, a practice that is already
+   over no longer counts. */
+function anyPractice(d, m){
+  for (var i = 0; i < DATA.kids.length; i++){
+    var p = practiceOn(d, DATA.kids[i]);
+    if (p && !(m != null && m >= (p.end ? toMin(p.end) : toMin(p.start) + 60))) return { kid: DATA.kids[i], ev: p };
+  }
   return null;
 }
 function blockLabel(b, d){
@@ -1473,9 +1493,12 @@ function blockItems(kid, b, d){
     if (it.weekend && isSchoolDay(d)) return false;
     return true;
   });
-  if (b === "evening"){
-    var p = practiceOn(d, kid);
-    if (p) items = DATA.practiceExtras.map(function(x){ return { id: x.id, e: x.e, t: x.t, extra: true, beforeMin: toMin(p.start) }; }).concat(items);
+  /* Packing for practice belongs to the part of the day that is open an hour
+     before practice starts (same cut-offs as blockNow), not to bedtime. */
+  var p = practiceOn(d, kid);
+  if (p){
+    var pm = toMin(p.start) - 60, pb = pm < 720 ? "morning" : (pm < 1020 ? "afternoon" : "evening");
+    if (b === pb) items = DATA.practiceExtras.filter(function(x){ return !has(items, x.id); }).map(function(x){ return { id: x.id, e: x.e, t: x.t, extra: true, beforeMin: toMin(p.start) }; }).concat(items);
   }
   return items;
 }
@@ -1571,7 +1594,9 @@ function wxIcon(code, isDay, size){
   return '<svg class="wxi" width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' + g + "</svg>";
 }
 
-var WX = null, wxUpdated = null;
+/* wxOkAt is the real time of the last fetch that worked. A fetch that fails
+   leaves it alone, so old weather shows as old. */
+var WX = null, wxUpdated = null, wxOkAt = 0, wxFails = 0, wxRetry = null;
 function useSample(){
   var s = DATA.weather.sample;
   WX = { live: false, now: s.now, days: s.days.map(function(x){ return { hi: x.hi, lo: x.lo, code: x.code, rain: x.rain, sunrise: s.sunrise, sunset: s.sunset }; }) };
@@ -1590,24 +1615,37 @@ function applyLive(j){
     };
   });
   for (var k = 0; k < 7; k++){ if (!days[k] || isNaN(days[k].hi) || isNaN(days[k].lo)) throw new Error("gap in forecast"); }
-  WX = {
-    live: true,
-    now: { temp: Math.round(c.temperature_2m), feels: Math.round(c.apparent_temperature), wind: Math.round(c.wind_speed_10m), code: c.weather_code, isDay: c.is_day },
-    days: days
-  };
+  var cur = { temp: Math.round(c.temperature_2m), feels: Math.round(c.apparent_temperature), wind: Math.round(c.wind_speed_10m), code: c.weather_code, isDay: c.is_day };
+  if (isNaN(cur.temp) || isNaN(cur.feels) || isNaN(cur.wind)) throw new Error("gap in current weather");
+  WX = { live: true, now: cur, days: days };
 }
 function loadWeather(){
-  if (!DATA.weather.url){ wxUpdated = now(); return; }
+  if (!DATA.weather.url) return;
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 8000);
-  var done = function(){ clearTimeout(timer); wxUpdated = now(); LIVE.dirty = true; refresh(); };
+  var done = function(){ clearTimeout(timer); LIVE.dirty = true; refresh(); };
+  /* A miss keeps whatever we had (the sample, or the last good fetch) and
+     tries again after 1, 2 and 5 minutes before going back to the usual wait. */
+  var miss = function(){
+    clearTimeout(wxRetry);
+    if (++wxFails <= 3) wxRetry = setTimeout(loadWeather, [1, 2, 5][wxFails - 1] * 60000);
+  };
   try {
     fetch(DATA.weather.url, ctrl ? { signal: ctrl.signal } : undefined)
       .then(function(r){ if (!r.ok) throw new Error("bad status"); return r.json(); })
-      .then(applyLive)
-      .catch(function(){ /* keep whatever we had: the sample, or the last good fetch */ })
+      .then(function(j){ applyLive(j); wxOkAt = Date.now(); wxUpdated = now(); wxFails = 0; clearTimeout(wxRetry); })
+      .catch(miss)
       .then(done);
-  } catch (e) { done(); }
+  } catch (e) { miss(); done(); }
+}
+/* How old the weather is, and whether the jacket and umbrella notes may
+   still lean on it. The made-up sample only counts on the sample page. */
+function wxAge(){ return wxOkAt ? Date.now() - wxOkAt : Infinity; }
+function wxTrust(){ return isDemo() || (WX.live ? wxAge() < 6 * 3600000 : !LINK); }
+function wxFrom(){
+  var a = new Date(wxOkAt);
+  if (a.toDateString() === new Date().toDateString()) return "from " + fmtMin(minsOf(a));
+  return wxAge() < 6 * 86400000 ? "from " + DAY3[a.getDay()] : "from days ago";
 }
 /* What "right now" looks like. With a demo day or time, the reading is
    estimated from that day's high and low so the hero still makes sense. */
@@ -1622,19 +1660,24 @@ function wxNow(t){
   return { temp: temp, feels: temp - (temp < 60 ? 4 : 1), wind: Math.max(4, Math.round(WX.now.wind * .6)), code: d.code, isDay: (m >= sr - 30 && m < ss + 30) ? 1 : 0, est: true };
 }
 function wxTag(est){
-  if (!WX.live) return '<span class="tag-s">sample</span>';
-  return est ? '<span class="tag-s">demo estimate</span>' : "";
+  if (!WX.live) return '<span class="tag-s">' + (LINK && DATA.weather.url ? "not live yet" : "sample") + "</span>";
+  if (est) return '<span class="tag-s">demo estimate</span>';
+  return wxAge() > 35 * 60000 ? '<span class="tag-s">' + wxFrom() + "</span>" : "";
 }
 /* Weather to routines */
 function tomorrowHints(t){
+  if (!wxTrust()) return [];
   var T = WX.days[(t.getDay() + 1) % 7], out = [];
   if (T.lo < 45) out.push({ k: "jacket", e: "🧥", t: "Jackets tomorrow", s: T.lo + "° in the morning" });
   if (T.rain != null && T.rain >= 40) out.push({ k: "umbrella", e: "☂️", t: "Umbrellas tomorrow", s: T.rain + "% chance of rain" });
   return out;
 }
 function todayHints(t){
+  if (!wxTrust()) return [];
   var D = WX.days[t.getDay()], out = [];
-  if (D.rain != null && D.rain >= 40) out.push({ k: "umbrella", e: "☂️", t: "Umbrella weather today" });
+  if (t.getHours() < 12 && D.lo < 45) out.push({ k: "jacket", e: "🧥", t: "Jackets this morning" });
+  /* Beside the jacket label the umbrella one goes short, so both share one line of the hero. */
+  if (D.rain != null && D.rain >= 40) out.push({ k: "umbrella", e: "☂️", t: out.length ? "Umbrellas" : "Umbrella weather today" });
   return out;
 }
 
@@ -1646,8 +1689,12 @@ function daysToChristmas(t){
   var a = new Date(t.getFullYear(), t.getMonth(), t.getDate()), b = new Date(t.getFullYear(), 11, 25);
   return Math.round((b - a) / 86400000);
 }
+/* Snow, lights and the countdown belong to the Christmas season only. */
+var XMAS = document.documentElement.getAttribute("data-season") === "christmas";
 function countdownText(t){
+  if (!XMAS) return "";
   var n = daysToChristmas(t);
+  if (n > 60) return "";
   if (n > 0) return plural(n, "day", "days") + " until Christmas";
   if (n === 0) return "Merry Christmas";
   return "";
@@ -1677,7 +1724,8 @@ function renderTop(){
   pill.setAttribute("aria-expanded", ui.demoOpen ? "true" : "false");
 
   var st = wxUpdated || t, text = "Updated " + fmtMin(minsOf(st));
-  var stale = !isDemo() && wxUpdated && (t - wxUpdated) > 35 * 60000;
+  var stale = !isDemo() && !!WX && WX.live && wxAge() > 35 * 60000;
+  if (stale) text = "Weather " + wxFrom();
   if (LINK){
     var seen = LIVE.okAt ? fmtMin(minsOf(new Date(LIVE.okAt))) : "";
     if (LIVE.err === "passphrase") text = "Passphrase needed";
@@ -1704,11 +1752,15 @@ function relTime(mins){
   var h = Math.floor(mins / 60), m = mins % 60;
   return "in " + h + " hr" + (m ? " " + m + " min" : "");
 }
-function renderHero(t){
-  var d = t.getDay(), m = minsOf(t), h12 = t.getHours() % 12 || 12;
+function showClock(t){
+  var h12 = t.getHours() % 12 || 12;
   $("#clockHM").textContent = h12 + ":" + (t.getMinutes() < 10 ? "0" : "") + t.getMinutes();
   $("#clockAP").textContent = t.getHours() >= 12 ? "PM" : "AM";
-  $("#heroDate").textContent = DAYS[d] + ", " + MONTHS[t.getMonth()] + " " + t.getDate();
+  $("#heroDate").textContent = DAYS[t.getDay()] + ", " + MONTHS[t.getMonth()] + " " + t.getDate();
+}
+function renderHero(t){
+  var d = t.getDay(), m = minsOf(t);
+  showClock(t);
   var ct = countdownText(t);
   $("#heroCount").innerHTML = ct ? icon("ornament") + "<span>" + esc(ct) + "</span>" : "";
   $("#heroCount").hidden = !ct;
@@ -1720,7 +1772,7 @@ function renderHero(t){
   var sun = (day.sunrise && day.sunset) ? '<div class="wx-meta is-soft"><span>Sunrise ' + day.sunrise + "</span><span>Sunset " + day.sunset + "</span></div>" : "";
   var hints = todayHints(t).map(function(x){ return label(x.e, x.t); }).join("");
   $("#heroWx").innerHTML =
-    '<div class="wx-place">' + esc(DATA.weather.place) + " " + wxTag(w.est) + "</div>" +
+    '<div class="wx-place"><span>' + esc(DATA.weather.place) + "</span>" + wxTag(w.est) + "</div>" +
     '<div class="wx-now' + (String(w.temp).length > 2 ? " is-wide" : "") + '">' + wxIcon(w.code, w.isDay, 76) + '<div class="wx-temp">' + w.temp + "°</div>" +
     '<div class="wx-words"><b>' + esc(wxText(w.code)) + "</b><span>Feels like " + w.feels + "°</span><span>Wind " + w.wind + " mph</span></div></div>" +
     '<div class="wx-meta">' + meta.join("") + "</div>" + sun +
@@ -1758,7 +1810,8 @@ function upNextHTML(t, force){
     if (st === "soon" && !nextDone){ nextDone = true; st = "next"; badge = '<div class="tl-badge">Next, ' + relTime(toMin(e.start) - m) + "</div>"; }
     else if (st === "now") badge = '<div class="tl-badge is-now">Happening now</div>';
     if (st !== "past") left++;
-    var note = (e.pack && st !== "past") ? '<div class="tl-note">Pack: ' + esc(e.pack.join(", ").toLowerCase()) + "</div>" : "";
+    /* A packing note for an all-day thing is for the morning rush only. */
+    var note = (e.pack && st !== "past" && !(e.allDay && m >= 12 * 60)) ? '<div class="tl-note">Pack: ' + esc(e.pack.join(", ").toLowerCase()) + "</div>" : "";
     if (crowded){
       if (st === "past"){ earlier++; return ""; }
       var big = st === "next" || (st === "now" && force !== 3);
@@ -1810,22 +1863,30 @@ function tomorrowHTML(t){
     return '<div class="tm-row is-also"><span class="avs">' + e.who.map(avatar).join("") + "</span><span>" + esc(e.title) + '</span><span class="tm-s">' + (e.allDay ? "all day" : (e.timeLabel ? esc(e.timeLabel.toLowerCase()) : fmtMin(toMin(e.start)))) + "</span></div>";
   }).join("") +
     '<div class="tm-row is-din"><span class="avs">' + avatar("household") + "</span><span>Dinner</span><span class=\"tm-s\">" + (left ? plural(left, "dinner", "dinners") + " to pick from" : esc(DATA.noPick.toLowerCase())) + "</span></div>";
-  return '<div class="mid-h"><h2 class="h2">Tomorrow</h2><span class="muted">' + DAYS[tm] + ", " + MONTHS[tdate.getMonth()].slice(0, 3) + " " + tdate.getDate() + "</span></div>" +
-    '<div class="tm">' +
-    (still.length ? '<div class="tm-still">Still tonight: ' + esc(still.map(function(e){ return e.title; }).join(", ")) + "</div>" : "") +
+  /* Tonight is not over just because the card has moved on: whatever is
+     still on, or still to come, keeps a row with who it is for and when. */
+  var stillHTML = still.slice(0, 2).map(function(e){
+    var when = e.timeLabel ? esc(e.timeLabel.toLowerCase()) : (eventStatus(e, m) === "soon" ? fmtMin(toMin(e.start)) : (e.end ? "now, until " + fmtMin(toMin(e.end)) : "now"));
+    return '<div class="tm-row is-still"><span class="avs" aria-label="' + esc(whoNames(e)) + '">' + e.who.map(avatar).join("") + "</span><span>" + esc(e.title) + '</span><span class="tm-s">' + when + "</span></div>";
+  }).join("") + (still.length > 2 ? '<div class="tm-row muted"><span>Plus ' + (still.length - 2) + " more tonight</span></div>" : "");
+  /* The weekday is part of the heading, so the card cannot be read as
+     today's. The heading fills the line, so the date is said, not shown. */
+  return '<div class="mid-h"><h2 class="h2" aria-label="Tomorrow, ' + DAYS[tm] + ", " + MONTHS[tdate.getMonth()] + " " + tdate.getDate() + '">Tomorrow, ' + DAYS[tm] + "</h2></div>" +
+    '<div class="tm" data-still="' + still.length + '">' +
+    (still.length ? '<div class="tm-sec"><div class="tm-k tm-still">Still tonight</div>' + stillHTML + "</div>" : "") +
     '<div class="tm-sec"><div class="tm-k">First up</div>' + firstHTML + "</div>" +
     '<div class="tm-sec"><div class="tm-k">Morning weather</div>' + wxHTML + "</div>" +
     '<div class="tm-sec"><div class="tm-k">Pack tonight</div>' + packHTML + "</div>" +
     '<div class="tm-sec"><div class="tm-k">Also planned</div>' + restHTML + "</div></div>";
 }
-function quickHint(d){
-  var p = anyPractice(d);
+function quickHint(d, m){
+  var p = anyPractice(d, m);
   if (!p) return null;
   var at = fmtMin(toMin(p.ev.start)).replace(/ (AM|PM)$/, "");
   return { kid: p.kid, text: "Quick dinner night", sub: DATA.people[p.kid].name + " has " + p.ev.title.toLowerCase() + " at " + at, brief: (p.ev.short || p.ev.title) + " at " + at };
 }
-function homeDinnerHTML(d){
-  var tn = tonightDinner(d), made = madeOn(d), q = quickHint(d), left = unmade(d);
+function homeDinnerHTML(d, m){
+  var tn = tonightDinner(d), made = madeOn(d), q = quickHint(d, m), left = unmade(d);
   var qLabel = q ? label("⏱️", q.text) : "";
   if (tn){
     return '<div class="hd"><div class="hd-top"><span class="kicker">Tonight\'s dinner</span>' + qLabel + "</div>" +
@@ -1943,16 +2004,27 @@ function renderHome(){
   if (tm){
     /* Evening card: the Dinner row gives way first, then "Also planned"
        rows from the end, and only then anything from "Pack tonight". */
-    var din = $(".tm-row.is-din", tm);
+    var din = $(".tm-row.is-din", tm), sec = din && din.parentNode;
     if (din && over(tm)){
-      var sec = din.parentNode;
       sec.removeChild(din);
-      if (!$(".tm-row", sec)) sec.parentNode.removeChild(sec);
+      if (!$(".tm-row", sec)){ tm.removeChild(sec); sec = null; }
     }
     fitRows(tm, ".tm-row.is-also", "div", "tm-row muted", function(n){ return "<span>Plus " + n + " more on the Week screen</span>"; }, null, 0);
+    /* "Still tonight" takes room on a busy evening. What is left of "Also
+       planned" by now is one line about tomorrow, and it goes before any
+       packing row does. Last of all, the second thing still on tonight
+       folds into a count. */
+    if (sec && over(tm)) tm.removeChild(sec);
     fitRows(tm, ".tm-row.is-pack", "div", "tm-row muted", function(n){ return "<span>Plus " + n + " more to pack</span>"; });
+    var st = $$(".tm-row.is-still", tm);
+    if (st.length > 1 && over(tm)){
+      var more = st[1].nextSibling || document.createElement("div");
+      more.className = "tm-row muted";
+      more.innerHTML = "<span>Plus " + (+tm.getAttribute("data-still") - 1) + " more tonight</span>";
+      st[1].parentNode.replaceChild(more, st[1]);
+    }
   }
-  $("#homeSide").innerHTML = homeDinnerHTML(t.getDay()) + listsPeekHTML() + girlsHTML(t);
+  $("#homeSide").innerHTML = homeDinnerHTML(t.getDay(), minsOf(t)) + listsPeekHTML() + girlsHTML(t);
   /* Girl tiles: a long name gets a smaller size and a two-digit count drops
      the part of the day. Both tiles change together so they still match. */
   var names = $$("#homeSide .gt-n > span:last-child"), counts = $$("#homeSide .gt-b");
@@ -1963,8 +2035,8 @@ function renderHome(){
 /* =====================================================================
    RENDER: Week
    ===================================================================== */
-function weekDinnerHTML(d, today){
-  var q = quickHint(d), made = madeOn(d), tn = d === today ? tonightDinner(d) : null;
+function weekDinnerHTML(d, today, m){
+  var q = quickHint(d, d === today ? m : null), made = madeOn(d), tn = d === today ? tonightDinner(d) : null;
   var k = q ? '<div class="wk-din-k is-quick">Quick night</div>' : '<div class="wk-din-k">' + icon("bowl") + "Dinner</div>";
   if (made.length) return k + '<div class="wk-din-v">' + made[made.length - 1].emoji + " " + esc(made[made.length - 1].short) + '</div><div class="wk-din-s">Made</div>';
   if (tn) return k + '<div class="wk-din-v">' + tn.emoji + " " + esc(tn.short) + '</div><div class="wk-din-s is-tonight">Tonight</div>';
@@ -2004,7 +2076,7 @@ function renderWeek(){
       if (!e){ allday += '<div class="bar is-gap" aria-hidden="true"></div>'; continue; }
       var i = e.days.indexOf(d), cls = "";
       if (e.days.length > 1) cls = i === 0 ? " span-start" : (i === e.days.length - 1 ? " span-end" : " span-start span-end");
-      allday += '<div class="bar' + cls + '" style="--c:' + DATA.people[e.who[0]].color + '" aria-label="' + esc(e.title + ", all day, " + whoNames(e)) + '">' + e.who.map(avatar).join("") + "<span>" + esc(e.title) + "</span></div>";
+      allday += '<div class="bar' + cls + '" style="--c:' + person(e.who[0]).color + '" aria-label="' + esc(e.title + ", all day, " + whoNames(e)) + '">' + e.who.map(avatar).join("") + "<span>" + esc(e.title) + "</span></div>";
     }
     if (extra.length) allday += '<div class="wk-more">Plus ' + extra.length + " more</div>";
     /* Two full cards fit a column. A fuller day gets slim cards, today drops
@@ -2017,8 +2089,10 @@ function renderWeek(){
     }).join("");
     html += '<div class="wk-col' + (d === today ? " is-today" : (d < today ? " is-past" : "")) + '"' + (d === today ? ' aria-current="date"' : "") + ">" +
       '<div class="wk-head"><div class="wk-day"><span class="wk-dow">' + ((d === today && (String(w.hi) + w.lo).length < 5) ? "Today" : DAY3[d]) + '</span><span class="wk-num">' + date.getDate() + "</span></div>" +
-      '<div class="wk-wx" aria-label="' + esc(wxText(w.code) + ", high " + w.hi + ", low " + w.lo) + '">' + wxIcon(w.code, 1, 40) + "<b>" + w.hi + "°<i>" + w.lo + "°</i></b>" + (w.rain != null && w.rain >= 15 ? "<small>" + icon("drop") + w.rain + "%</small>" : "") + "</div></div>" +
-      '<div class="wk-allday">' + allday + '</div><div class="wk-events">' + timed + '</div><div class="wk-din">' + weekDinnerHTML(d, today) + "</div></div>";
+      /* The forecast runs forward from today, so a day that is over shows none
+         (its weekday slot already holds next week's numbers). */
+      (d < today ? "" : '<div class="wk-wx" aria-label="' + esc(wxText(w.code) + ", high " + w.hi + ", low " + w.lo) + '">' + wxIcon(w.code, 1, 40) + "<b>" + w.hi + "°<i>" + w.lo + "°</i></b>" + (w.rain != null && w.rain >= 15 ? "<small>" + icon("drop") + w.rain + "%</small>" : "") + "</div>") + "</div>" +
+      '<div class="wk-allday">' + allday + '</div><div class="wk-events">' + timed + '</div><div class="wk-din">' + weekDinnerHTML(d, today, minsOf(t)) + "</div></div>";
   }
   $("#view-week").innerHTML = html;
   /* An all-day title with a word too long for its bar goes a size down in
@@ -2043,6 +2117,8 @@ function renderKids(){
   if (!WX) return;
   var t = now(), d = t.getDay(), c = dayChecks(d), hints = tomorrowHints(t);
   var jacket = hints.some(function(x){ return x.k === "jacket"; });
+  /* On a cold morning the note sits on getting dressed. Later in the day it is about tomorrow. */
+  var jacketNow = todayHints(t).some(function(x){ return x.k === "jacket"; });
   /* Both girls always get the same row size, whatever each one is looking at. */
   var ri = Math.max.apply(null, DATA.kids.map(function(kid){ return Math.ceil(blockItems(kid, ui.kidBlock[kid] || blockNow(t), d).length / 2); }));
   var rc = Math.max.apply(null, DATA.kids.map(function(kid){ return Math.ceil((blockItems(kid, "chores", d).length + skippedChores(kid, d).length) / 2); }));
@@ -2069,7 +2145,7 @@ function renderKids(){
       return '<button type="button" class="ktab' + (b === sel ? " is-sel" : "") + (bp.complete ? " is-full" : "") + '" data-act="kidtab" data-kid="' + kid + '" data-block="' + b + '" aria-pressed="' + (b === sel ? "true" : "false") + '">' +
         '<span class="em" aria-hidden="true">' + ((!isSchoolDay(d) && DATA.routines[b].weekendEmoji) || DATA.routines[b].emoji) + "</span><span><b>" + esc(blockLabel(b, d)) + "</b><small>" + (bp.complete ? "All done" : bp.done + " of " + bp.total) + "</small></span></button>";
     }).join("");
-    var items = blockItems(kid, sel, d).map(function(it){ return checkHTML(kid, sel, it, c, jacket); }).join("");
+    var items = blockItems(kid, sel, d).map(function(it){ return checkHTML(kid, sel, it, c, sel === "morning" ? jacketNow : jacket); }).join("");
     var chores = blockItems(kid, "chores", d).map(function(it){ return checkHTML(kid, "chores", it, c, false); }).join("") +
       skipped.map(function(it){ return '<div class="ck is-skip"><span class="ck-e" aria-hidden="true">' + it.e + '</span><span class="ck-t">' + esc(it.t) + "<small>Skipped for practice</small></span></div>"; }).join("");
     return '<article class="kid' + (tight ? " is-tight" + (kh < 64 ? " is-small" : "") : "") + '" style="--c:' + p.color + fitVars + '" aria-label="' + esc(p.name) + '">' +
@@ -2092,7 +2168,7 @@ function kidMore(b){ b.parentNode.classList.toggle("is-more", b.scrollHeight - b
 function listItemsHTML(name){
   return state.lists[name].map(function(i){
     var just = ui.just && ui.just.key === i.id;
-    return '<button type="button" class="li' + (i.done ? " is-done" : "") + (just ? " just" : "") + '" data-act="li-toggle" data-list="' + name + '" data-id="' + i.id + '" aria-pressed="' + (i.done ? "true" : "false") + '"><span class="li-b">' + icon("check") + '</span><span class="li-t">' + esc(i.t) + "</span></button>";
+    return '<button type="button" class="li' + (i.done ? " is-done" : "") + (just ? " just" : "") + '" data-act="li-toggle" data-list="' + name + '" data-id="' + esc(i.id) + '" aria-pressed="' + (i.done ? "true" : "false") + '"><span class="li-b">' + icon("check") + '</span><span class="li-t">' + esc(i.t) + "</span></button>";
   }).join("");
 }
 /* The button in a list's header: "Clear 3" while rows are checked, and for
@@ -2141,7 +2217,7 @@ function renderLists(){
    RENDER: Dinner
    ===================================================================== */
 function renderDinner(){
-  var t = now(), d = t.getDay(), tn = tonightDinner(d), made = madeOn(d), q = quickHint(d), left = unmade(d);
+  var t = now(), d = t.getDay(), tn = tonightDinner(d), made = madeOn(d), q = quickHint(d, minsOf(t)), left = unmade(d);
   var hint = q ? '<div class="tn-hint"><span class="em" aria-hidden="true">⏱️</span><span><b>' + esc(q.text) + "</b>" + esc(q.sub) + ". One pot or slow cooker is easiest.</span></div>" : "";
   var tonight;
   if (tn){
@@ -2298,7 +2374,7 @@ function toggleCheck(kid, b, id){
   ui.just = { key: k, lit: finished ? kid + "|" + b : null };
   renderKids();
   ui.just = null;
-  if (finished) celebrate(kid, b, $('[data-ck="' + k + '"]'), after.done === after.total);
+  if (finished) celebrate(kid, b, $$("#view-kids .ck").filter(function(x){ return x.getAttribute("data-ck") === k; })[0], after.done === after.total);
 }
 
 var toastTimer = null;
@@ -2415,6 +2491,9 @@ function route(){
   if (ui.view === "lists" && v !== "lists") keepDrafts();
   var came = ui.view !== v;
   ui.view = v;
+  /* A tab a girl picked on Kids lasts for that visit. Next time each panel
+     opens on the part of the day it is now. */
+  if (v !== "kids") ui.kidBlock = {};
   if (v === "setup") $("#view-setup").innerHTML = "";
   ui.prevPct = {};
   $$(".view").forEach(function(s){ s.classList.toggle("is-active", s.id === "view-" + v); });
@@ -2430,8 +2509,9 @@ var idleTimer = null;
 function armIdle(){
   clearTimeout(idleTimer);
   idleTimer = setTimeout(function(){
-    /* Only the wall goes back to Home by itself. A phone stays where it was left. */
-    if (ui.demoOpen || phoneMQ.matches){ armIdle(); return; }
+    /* Only the wall goes back to Home by itself. A phone stays where it was
+       left, and so does the Connect form while it is being filled in. */
+    if (ui.demoOpen || phoneMQ.matches || (ui.view === "setup" && !LINK)){ armIdle(); return; }
     if (ui.view !== "home") location.hash = "#home";
     armIdle();
   }, 120000);
@@ -2439,16 +2519,46 @@ function armIdle(){
 ["pointerdown", "touchstart", "keydown", "input"].forEach(function(n){ document.addEventListener(n, armIdle, { passive: true }); });
 
 /* ===== the minute tick ===== */
-var lastMinute = -1;
+var lastMinute = -1, lastBlock = "", tickFails = 0, HEAL_KEY = "familyHub.healed";
 function tick(){
   var t = now(), m = t.getDate() * 1440 + minsOf(t);
   if (m === lastMinute) return;
   lastMinute = m;
-  if (state.week !== weekKey()){ state = fresh(); save(); LIVE.lastFull = 0; }
-  renderTop();
-  if (ui.view === "home") renderHome();
-  else if (ui.view === "week") renderWeek();
-  else if (ui.view === "kids" && t.getMinutes() === 0) renderKids();
+  try {
+    if (state.week !== weekKey()){
+      newWeek(state); save(); LIVE.lastFull = 0;
+      /* Linked: line the saved calendar and dinners up with the new Sunday
+         now, so the days are right even before the next full sync lands. */
+      if (LIVE.on){
+        try { var b = JSON.parse(window.localStorage.getItem(BUNDLE_KEY) || "null"); if (b && b.tabs) applyBundle(b, true); } catch (e) { /* the sync will bring it */ }
+      }
+    }
+    /* A new part of the day, or a new day: both Kids panels go back to it. */
+    var bn = t.getDay() + ":" + blockNow(t), turned = !!lastBlock && bn !== lastBlock;
+    lastBlock = bn;
+    if (turned) ui.kidBlock = {};
+    renderTop();
+    if (ui.view === "home") renderHome();
+    else if (ui.view === "week") renderWeek();
+    else if (ui.view === "kids" && (turned || t.getMinutes() === 0)) renderKids();
+    tickFails = 0;
+  } catch (err) {
+    /* Whatever went wrong, the clock must never stand still. After three
+       bad minutes in a row the saved copies are dropped (the link and any
+       taps still waiting to be sent are kept) and the page starts over,
+       at most once a day so it cannot go round in circles. */
+    try { showClock(t); } catch (e2) { /* nothing left to try */ }
+    if (++tickFails >= 3) heal();
+  }
+}
+function heal(){
+  try {
+    var last = +window.sessionStorage.getItem(HEAL_KEY) || 0;
+    if (Math.abs(Date.now() - last) < 86400000) return;
+    window.sessionStorage.setItem(HEAL_KEY, String(Date.now()));
+    window.localStorage.removeItem(KEY); window.localStorage.removeItem(BUNDLE_KEY);
+  } catch (e) { return; }
+  location.reload();
 }
 
 /* =====================================================================
@@ -2494,7 +2604,7 @@ function fit(){
     if (Math.abs(fitK - 1) < .004) fitK = 1;
     stage.style.setProperty("--fit", String(fitK));
   }
-  drawLights();
+  if (XMAS) drawLights();
 }
 window.addEventListener("resize", fit);
 /* Typing is over: once the keyboard has had time to close, size the wall
@@ -2696,11 +2806,14 @@ function applyBundle(b, fromSavedCopy){
   var cfg = buildConfig((b && b.tabs) || {});
   LIVE.problems = ((b && b.problems) || []).concat(cfg.problems);
   if (cfg.fatal){ LIVE.problems.unshift(cfg.fatal); return false; }
+  /* Worked out before anything is swapped in: if the calendar cannot be
+     read, the screen keeps the people and the events that go together. */
+  var evs = adaptEvents(b.events, cfg);
   if (DATA.kids.join() !== cfg.kids.join()) ui.kidBlock = {};
   DATA.family = cfg.family; DATA.people = cfg.people; DATA.kids = cfg.kids;
   DATA.routines = cfg.routines; DATA.practiceExtras = cfg.practiceExtras; DATA.chores = cfg.chores;
   DATA.dinners = cfg.dinners; DATA.noPick = cfg.noPick; DATA.lists = cfg.lists;
-  DATA.events = adaptEvents(b.events, cfg);
+  DATA.events = evs;
   var urlWas = DATA.weather.url;
   DATA.weather.place = cfg.place; DATA.weather.url = cfg.wxUrl;
   LIVE.on = true; LIVE.dirty = true;
@@ -2944,19 +3057,26 @@ function applyFamilyName(){
     var dt = q.get("demoTime");
     if (demoOK && dt) setDemoTime(dt);
     if (!LINK && q.get("demoFill") === "1"){ useSample(); fillExample(); }
+    /* ?decor=off rests the screen: no falling snow, and the lights stay lit but still. */
+    if (q.get("decor") === "off") document.documentElement.setAttribute("data-decor", "off");
   } catch (e) { /* no query support, no demo overrides */ }
   startLive();
   applyFamilyName();
   useSample();
   wxUpdated = now();
   fit();
-  makeSnow($("#snowGlobal"), 20, 7, 8);
-  makeSnow($("#snowHero"), 16, 23, 9);
-  route();
+  if (XMAS && document.documentElement.getAttribute("data-decor") !== "off"){
+    makeSnow($("#snowGlobal"), 20, 7, 8);
+    makeSnow($("#snowHero"), 16, 23, 9);
+  }
+  /* If the first drawing fails, everything below still starts, and the
+     minute tick tries again (see tick). */
+  try { route(); } catch (e2) { /* tick retries */ }
   armIdle();
   loadWeather();
   setInterval(tick, 1000);
   setInterval(loadWeather, 15 * 60000);
+  window.addEventListener("online", loadWeather);
   if (LINK){
     syncAll();
     setInterval(function(){ poll(false); }, 45000);
