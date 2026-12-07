@@ -618,7 +618,7 @@ ul{list-style:none}
 .tn-acts .btn{flex:1;min-height:64px;font-size:21px;padding:0 10px}
 .tn-acts .btn.is-ghost{flex:.8}
 .dn-right{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0;min-width:0}
-.dn-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;min-height:0}
+.dn-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px;min-height:0}
 .dc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:14px 16px 12px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line),var(--shadow);position:relative;min-height:0;min-width:0;overflow:hidden}
 .dc:active{transform:scale(.98)}
 .dc-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
@@ -691,7 +691,7 @@ ul{list-style:none}
 /* =====================================================================
    PHONE: 390 wide, portrait, scrolling is fine
    ===================================================================== */
-@media (max-width:760px){
+@media (max-width:760px), (max-width:960px) and (max-height:500px){
   body{font-size:16px}
   .stage{position:relative;left:auto;top:auto;width:100%;height:100%;margin:0;transform:none;grid-template-rows:auto minmax(0,1fr) auto}
   .snow{--fall:900px}
@@ -892,8 +892,9 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 .su-line.is-wait b{background:var(--ink-2)}
 
 /* ===== a crowded day in Up next ===== */
-.tl{overflow:hidden}
-.tl.is-crowded .tl-title,.ev.is-slim .ev-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tl,.tm{overflow:hidden}
+.tl.is-crowded .tl-title,.ev.is-slim .ev-t,.tm-first .tl-title,.tm-row.is-also > span:nth-child(2),.bar > span:last-child,
+.hd-name,.dchip > span:last-child,.tn-name,.dc-name,.nt span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tl-item.is-dense{padding:5px 0;align-items:center}
 .tl-item.is-dense .tl-time span{display:none}
 .tl-item.is-dense .tl-time{padding-top:0}
@@ -903,8 +904,74 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 .tl-fold{list-style:none;position:relative;z-index:1;font-size:18px;font-weight:700;color:var(--ink-2);padding:3px 0 3px 134px;line-height:28px}
 .tl-fold a{color:var(--brand);display:inline-flex;align-items:center;gap:6px}
 .tl-fold .ic{width:18px;height:18px}
-.wk-events,.wk-allday{overflow:hidden}
+.wk-events{overflow:hidden}
 .wk-more{font-size:18px;font-weight:700;color:var(--ink-2);padding:0 4px}
+
+/* ===== room for whatever a family's own data holds =====
+   Long names, long titles and long lists wrap, clamp or give way in a
+   set order, so no card ever prints past its own edge. */
+.ev{flex:none}
+.bar > span:last-child{min-width:0}
+.bar.is-long > span:last-child{overflow-wrap:anywhere}
+.bar.is-gap{visibility:hidden}
+.ev-t,.li-t,.ck-t{overflow-wrap:anywhere}
+.tm-row .avs,.tm-row .tm-s{flex:none}
+.tm-row.is-also > span:nth-child(2){min-width:0}
+.hd-foot .label{flex:none}
+.hd-foot > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gt-n{max-width:100%;min-width:0}
+.gt-n > span:last-child{min-width:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tn-name,.tn-note,.tn-acts,.tn-week,.dc-top,.dc-name,.dc-act{flex:none}
+.dc-note{min-height:0;overflow:hidden}
+.tn-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.tn-hint{min-height:0;overflow:hidden}
+.dn-empty{grid-column:1 / -1;font-size:22px;color:var(--ink-2);padding:18px 4px;line-height:1.3}
+.kid-head,.kid-notes,.kid-tabs{flex:none}
+.kid-body{flex:1;min-height:0;overflow-y:auto;margin:0 -6px -6px;padding:0 6px 6px}
+.kid.is-more::after{content:"More below";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:2;pointer-events:none;
+  background:var(--c);color:var(--on-color);font-size:18px;font-weight:800;line-height:1;padding:7px 16px 8px;border-radius:16px;white-space:nowrap;box-shadow:var(--shadow)}
+
+/* The wall only: tighter sizes for a fuller day. */
+@media (min-width:960.01px), (min-width:760.01px) and (min-height:500.01px){
+  .wx-now.is-wide .wx-temp{font-size:58px}
+  .wx-now.is-wide .wx-words b{font-size:24px}
+  .gt-n.is-long{font-size:21px}
+  .bar.is-long{gap:4px;padding-right:4px;font-size:15px}
+  .tn.has-hint .tn-plate{width:120px;height:120px;font-size:56px;box-shadow:inset 0 0 0 3px var(--line),inset 0 0 0 16px var(--bg),inset 0 0 0 17.5px var(--line),0 10px 22px -14px var(--scrim)}
+  .tn.is-tight .tn-plate{width:84px;height:84px;font-size:40px;box-shadow:inset 0 0 0 3px var(--line),inset 0 0 0 11px var(--bg),inset 0 0 0 12.5px var(--line),0 10px 22px -14px var(--scrim)}
+  .tn.is-tight .tn-note{-webkit-line-clamp:1}
+  .dn-grid.is-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dn-grid.is-3 .dc{padding:12px 16px 10px}
+  .dn-grid.is-compact{grid-template-rows:none;grid-auto-rows:minmax(150px,1fr)}
+  .dn-grid.is-compact .dc{padding:8px 14px;gap:3px}
+  .dn-grid.is-compact .plate{width:52px;height:52px;font-size:28px}
+  .dn-grid.is-compact .dc-name{font-size:22px}
+  .dn-grid.is-compact .dc-note{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dn-grid.is-compact .dc-act,.dn-grid.is-compact .dc-easy{display:none}
+  .dn-grid.is-many{overflow-y:auto}
+  /* Kids: more than six routine items or more than two chores. Both
+     panels get the same row height, worked out in renderKids(). */
+  .kid.is-tight .kid-items,.kid.is-tight .kid-chores{grid-auto-rows:var(--kh);gap:6px}
+  .kid.is-tight .kid-items{height:var(--kih,auto)}
+  .kid.is-tight .ck{height:var(--kh);min-height:0}
+  .kid.is-small .ck{padding:3px 10px 3px 8px;border-radius:16px}
+  .kid.is-small .ck-e{width:38px;height:38px;font-size:24px}
+  .kid.is-small .ck-t{font-size:18px;line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .kid.is-small .ck-t small{display:none}
+  .kid.is-small .ck-b{width:34px;height:34px;font-size:22px}
+}
+@media (max-width:760px), (max-width:960px) and (max-height:500px){
+  .tl-fold{font-size:13px;padding-left:102px;line-height:22px}
+  .tl-item.is-dense .tl-title{font-size:16px}
+  .wk-more{font-size:14px}
+  .bar.is-gap{display:none}
+  .wx-now.is-wide .wx-temp{font-size:46px}
+  .wx-now.is-wide .wx-words b{font-size:18px}
+  .gt-n.is-long{font-size:18px}
+  .dn-empty{font-size:16px}
+  .kid-body{flex:none;overflow:visible;margin:0;padding:0}
+}
 </style>
 </head>
 <body>
@@ -1637,7 +1704,7 @@ function renderHero(t){
   var hints = todayHints(t).map(function(x){ return label(x.e, x.t); }).join("");
   $("#heroWx").innerHTML =
     '<div class="wx-place">' + esc(DATA.weather.place) + " " + wxTag(w.est) + "</div>" +
-    '<div class="wx-now">' + wxIcon(w.code, w.isDay, 76) + '<div class="wx-temp">' + w.temp + "°</div>" +
+    '<div class="wx-now' + (String(w.temp).length > 2 ? " is-wide" : "") + '">' + wxIcon(w.code, w.isDay, 76) + '<div class="wx-temp">' + w.temp + "°</div>" +
     '<div class="wx-words"><b>' + esc(wxText(w.code)) + "</b><span>Feels like " + w.feels + "°</span><span>Wind " + w.wind + " mph</span></div></div>" +
     '<div class="wx-meta">' + meta.join("") + "</div>" + sun +
     (hints ? '<div class="hero-hints">' + hints + "</div>" : "");
@@ -1659,12 +1726,16 @@ function eventStatus(e, m){
   if (e.timeLabel) en = 24 * 60;
   return m >= en ? "past" : (m >= s ? "now" : "soon");
 }
-function upNextHTML(t){
+function upNextHTML(t, force){
   var d = t.getDay(), m = minsOf(t), evs = eventsOn(d), nextDone = false, left = 0;
   /* A full day has to fit the card: fold away what is over, keep the next
      thing big, and give everything else a slim row. fitRows() then trims
-     whatever still does not fit. */
-  var crowded = evs.length > 3, earlier = 0;
+     whatever still does not fit. renderHome() asks for the same on a
+     shorter day whose rows turn out too tall for the card (force 1), then
+     for two-line titles too (force 2), and last for a slim "Now" row when
+     that is what it takes to show what is happening now beside what is
+     next (force 3). */
+  var crowded = force || evs.length > 3, clamp = force > 1 || evs.length > 3, earlier = 0, school = isSchoolDay(d);
   var rows = evs.map(function(e){
     var st = eventStatus(e, m), badge = "";
     if (st === "soon" && !nextDone){ nextDone = true; st = "next"; badge = '<div class="tl-badge">Next, ' + relTime(toMin(e.start) - m) + "</div>"; }
@@ -1673,15 +1744,15 @@ function upNextHTML(t){
     var note = (e.pack && st !== "past") ? '<div class="tl-note">Pack: ' + esc(e.pack.join(", ").toLowerCase()) + "</div>" : "";
     if (crowded){
       if (st === "past"){ earlier++; return ""; }
-      var big = st === "next" || st === "now";
-      if (!big) return '<li class="tl-item is-dense is-' + st + '" style="' + evVars(e) + '"><div class="tl-time">' + eventTimeHTML(e) + '</div><div class="tl-dot"></div>' +
+      var big = st === "next" || (st === "now" && force !== 3);
+      if (!big) return '<li class="tl-item is-dense is-' + st + '" style="' + evVars(e) + '"><div class="tl-time">' + (st === "now" ? "<b>Now</b>" : eventTimeHTML(e)) + '</div><div class="tl-dot"></div>' +
         '<div class="tl-body"><div class="tl-title">' + esc(e.title) + '</div><span class="avs" aria-label="' + esc(whoNames(e)) + '">' + e.who.map(avatar).join("") + "</span></div></li>";
     }
     return '<li class="tl-item is-' + st + '" style="' + evVars(e) + '"><div class="tl-time">' + eventTimeHTML(e) + '</div><div class="tl-dot"></div>' +
       '<div class="tl-body">' + badge + '<div class="tl-title">' + esc(e.title) + "</div>" + who(e, true) + note + "</div></li>";
   }).join("");
   if (earlier) rows = '<li class="tl-fold">' + plural(earlier, "thing", "things") + " earlier today</li>" + rows;
-  var body = evs.length ? '<ul class="tl' + (crowded ? " is-crowded" : "") + '">' + rows + "</ul>" : '<p class="tl-empty">Nothing on the calendar today. Enjoy the open day.</p>';
+  var body = evs.length ? '<ul class="tl' + (clamp ? " is-crowded" : "") + '">' + rows + "</ul>" : '<p class="tl-empty">' + (school ? "Nothing extra on the calendar today." : "Nothing on the calendar today. Enjoy the open day.") + "</p>";
 
   var tm = (d + 1) % 7, tev = eventsOn(d + 1), T = WX.days[tm], hints = tomorrowHints(t);
   var first = tev.filter(function(e){ return !e.allDay; })[0] || tev[0];
@@ -1690,7 +1761,7 @@ function upNextHTML(t){
     '<div class="peek-b">' + line + "</div>" +
     (hints.length ? '<div class="peek-hints">' + hints.map(function(x){ return label(x.e, x.t); }).join("") + "</div>" : "") + "</a>";
 
-  return '<div class="mid-h"><h2 class="h2">Up next</h2><span class="muted">' + (evs.length ? (left ? plural(left, "thing", "things") + " left today" : "All done for today") : "Open day") + "</span></div>" + body + peek;
+  return '<div class="mid-h"><h2 class="h2">Up next</h2><span class="muted">' + (evs.length ? (left ? plural(left, "thing", "things") + " left today" : "All done for today") : (school ? "Nothing extra" : "Open day")) + "</span></div>" + body + peek;
 }
 function packWords(items){ return items.map(function(x, i){ return i ? x.toLowerCase() : x; }).join(", "); }
 function packList(d){
@@ -1708,19 +1779,20 @@ function tomorrowHTML(t){
   if (first){
     var ft = first.timeLabel ? esc(first.timeLabel) : fmtMin(toMin(first.start)).replace(/ (AM|PM)$/, "<small>$1</small>");
     firstHTML = '<div class="tm-first"><div class="tm-t">' + ft + '</div><div><div class="tl-title">' + esc(first.title) + "</div>" + who(first, true) + "</div></div>";
-  } else firstHTML = '<div class="tm-row muted">Nothing timed. A slow morning.</div>';
+  } else firstHTML = '<div class="tm-row muted">' + (isSchoolDay(tm) ? "Nothing extra in the morning." : "Nothing timed. A slow morning.") + "</div>";
+  /* The card is headed Tomorrow, so the hint labels can drop the word and share one line. */
   var wxHTML = '<div class="tm-wx">' + wxIcon(T.code, 1, 52) + '<div class="big">' + T.lo + '°</div><div class="w"><b>' + esc(wxText(T.code)) + "</b>Warming to " + T.hi + "°" + (T.rain != null && T.rain >= 20 ? ", rain " + T.rain + "%" : "") + "</div></div>" +
-    (hints.length ? '<div class="peek-hints">' + hints.map(function(x){ return label(x.e, x.t); }).join("") + "</div>" : "");
+    (hints.length ? '<div class="peek-hints">' + hints.map(function(x){ return label(x.e, x.t.replace(" tomorrow", "")); }).join("") + "</div>" : "");
   var packs = packList(d + 1), packHTML = packs.length ? packs.map(function(p){
-    return '<div class="tm-row"><span class="avs">' + p.who.map(avatar).join("") + "</span><span>" + esc(packWords(p.items)) + "</span></div>";
+    return '<div class="tm-row is-pack"><span class="avs">' + p.who.map(avatar).join("") + "</span><span>" + esc(packWords(p.items)) + "</span></div>";
   }).join("") : '<div class="tm-row muted">Nothing special to pack.</div>';
   var left = unmade(tm).length;
-  var extra = rest.length > 3 ? rest.length - 2 : 0;
-  if (extra) rest = rest.slice(0, 2);
+  /* Every other event gets a row here. renderHome() measures the card and
+     takes rows off the end until it fits. */
   var restHTML = rest.map(function(e){
-    return '<div class="tm-row"><span class="avs">' + e.who.map(avatar).join("") + "</span><span>" + esc(e.title) + '</span><span class="tm-s">' + (e.allDay ? "all day" : (e.timeLabel ? esc(e.timeLabel.toLowerCase()) : fmtMin(toMin(e.start)))) + "</span></div>";
-  }).join("") + (extra ? '<div class="tm-row muted"><span>Plus ' + extra + " more on the Week screen</span></div>" : "") +
-    '<div class="tm-row"><span class="avs">' + avatar("household") + "</span><span>Dinner</span><span class=\"tm-s\">" + (left ? plural(left, "dinner", "dinners") + " to pick from" : esc(DATA.noPick.toLowerCase())) + "</span></div>";
+    return '<div class="tm-row is-also"><span class="avs">' + e.who.map(avatar).join("") + "</span><span>" + esc(e.title) + '</span><span class="tm-s">' + (e.allDay ? "all day" : (e.timeLabel ? esc(e.timeLabel.toLowerCase()) : fmtMin(toMin(e.start)))) + "</span></div>";
+  }).join("") +
+    '<div class="tm-row is-din"><span class="avs">' + avatar("household") + "</span><span>Dinner</span><span class=\"tm-s\">" + (left ? plural(left, "dinner", "dinners") + " to pick from" : esc(DATA.noPick.toLowerCase())) + "</span></div>";
   return '<div class="mid-h"><h2 class="h2">Tomorrow</h2><span class="muted">' + DAYS[tm] + ", " + MONTHS[tdate.getMonth()].slice(0, 3) + " " + tdate.getDate() + "</span></div>" +
     '<div class="tm">' +
     (still.length ? '<div class="tm-still">Still tonight: ' + esc(still.map(function(e){ return e.title; }).join(", ")) + "</div>" : "") +
@@ -1751,11 +1823,19 @@ function homeDinnerHTML(d){
   }
   if (!left.length){
     return '<div class="hd"><div class="hd-top"><span class="kicker">Tonight\'s dinner</span></div>' +
-      '<div class="hd-q">' + esc(DATA.noPick) + '</div><div class="hd-foot">All four dinners are made. Nice week.</div></div>';
+      '<div class="hd-q">' + esc(DATA.noPick) + '</div><div class="hd-foot"><span>' + (DATA.dinners.length ? "Every dinner is made. Nice week." : "No dinners planned yet.") + "</span></div></div>";
   }
-  var chips = left.map(function(mn){
+  /* The card holds four chips. With more dinners left, three show (the easy
+     ones first on a quick night) and the fourth chip opens the Dinner screen. */
+  var pick = left;
+  if (left.length > 4){
+    pick = left.slice();
+    if (q) pick.sort(function(a, b){ return (b.easy ? 1 : 0) - (a.easy ? 1 : 0); });
+    pick = pick.slice(0, 3);
+  }
+  var chips = pick.map(function(mn){
     return '<button type="button" class="dchip' + (q && mn.easy ? " is-easy" : "") + '" data-act="dinner-pin" data-id="' + mn.id + '" aria-label="Pin ' + esc(mn.name) + ' for tonight"><span class="em">' + mn.emoji + "</span><span>" + esc(mn.short) + "</span></button>";
-  }).join("");
+  }).join("") + (left.length > 4 ? '<a class="dchip" href="#dinner" aria-label="See all ' + left.length + ' dinners"><span class="em" aria-hidden="true">🍽️</span><span>' + (left.length - 3) + " more</span></a>" : "");
   var foot = q ? qLabel + "<span>" + esc(q.brief) + "</span>" : "<span>No pick means eating out or leftovers.</span>";
   return '<div class="hd"><div class="hd-q">What\'s for dinner?</div>' +
     '<div class="hd-chips">' + chips + '</div><div class="hd-foot">' + foot + "</div></div>";
@@ -1791,33 +1871,76 @@ function girlsHTML(t){
   var d = t.getDay(), cur = blockNow(t);
   return '<div class="girls">' + DATA.kids.map(function(kid){
     var p = DATA.people[kid], pr = progress(kid, d), b = pr.blocks[cur];
-    return '<a class="gt" href="#kids" style="--c:' + p.color + '" aria-label="' + esc(p.name) + ", " + pr.done + " of " + pr.total + ' done"><div class="gt-n">' + avatar(kid) + esc(p.name) + "</div>" +
+    return '<a class="gt" href="#kids" style="--c:' + p.color + '" aria-label="' + esc(p.name) + ", " + pr.done + " of " + pr.total + ' done"><div class="gt-n">' + avatar(kid) + "<span>" + esc(p.name) + "</span></div>" +
       ringHTML(kid, pr, 88, 11) +
-      '<div class="gt-b">' + esc(blockLabel(cur, d)) + ": " + (b.complete ? "done" : b.done + " of " + b.total) + '</div><div class="gt-x">' + esc(kidNote(kid, d)) + "</div></a>";
+      '<div class="gt-b" data-short="' + (b.complete ? "All done" : b.done + " of " + b.total) + '">' + esc(blockLabel(cur, d)) + ": " + (b.complete ? "done" : b.done + " of " + b.total) + '</div><div class="gt-x">' + esc(kidNote(kid, d)) + "</div></a>";
   }).join("") + "</div>";
 }
+function over(el){ return el.scrollHeight > el.clientHeight + 1; }
+function wide(el){ return el.scrollWidth > el.clientWidth + 1; }
 /* Trim a list to the room it really has: rows come off the end until it
    fits, and a last line says how many were left out. Measured rather than
    guessed, so it holds up if the tablet draws its fonts a little bigger.
-   On a phone the page scrolls, nothing overflows, and nothing is trimmed. */
-function fitRows(box, rowSel, tag, cls, moreHTML){
+   On a phone the page scrolls, nothing overflows, and nothing is trimmed.
+   keep: selectors for the rows that matter most, most important first.
+   They are the last to go. min: how many rows must stay (1 if not given). */
+function fitRows(box, rowSel, tag, cls, moreHTML, keep, min){
   if (!box || !box.clientHeight) return;
   var rows = $$(rowSel, box), cut = 0, more = null;
-  while (rows.length > 1 && box.scrollHeight > box.clientHeight + 1){
+  if (!rows.length) return;
+  var last = rows[rows.length - 1], home = last.parentNode, after = last.nextSibling;
+  var rank = function(r){ for (var i = 0; i < keep.length; i++){ if (r.matches(keep[i])) return i; } return keep.length; };
+  if (keep) rows.sort(function(a, b){ return rank(a) - rank(b); });
+  while (rows.length > (min == null ? 1 : min) && over(box)){
     var r = rows.pop();
     r.parentNode.removeChild(r);
     cut++;
-    if (!more){ more = document.createElement(tag); more.className = cls; box.appendChild(more); }
+    if (!more){ more = document.createElement(tag); more.className = cls; home.insertBefore(more, after); }
     more.innerHTML = moreHTML(cut);
   }
 }
 function renderHome(){
-  var t = now();
+  var t = now(), mid = $("#homeMid");
   renderHero(t);
   if (!WX) return;
-  $("#homeMid").innerHTML = isEvening(t) ? tomorrowHTML(t) : upNextHTML(t);
-  fitRows($("#homeMid .tl"), ".tl-item", "li", "tl-fold", function(n){ return '<a href="#week">Plus ' + n + " more today" + icon("arrow") + "</a>"; });
+  mid.innerHTML = isEvening(t) ? tomorrowHTML(t) : upNextHTML(t);
+  var tl = $(".tl", mid), tm = $(".tm", mid);
+  if (tl && over(tl)){
+    /* Too tall for the card. Step by step, stopping as soon as it fits:
+       what is over folds away and the other rows go slim (1), titles keep
+       to two lines (2), then rows come off the end. The next thing is the
+       last to go and what is happening now the one before it: if that one
+       would have to go, it gets a slim row instead (3). At every step the
+       "earlier today" line gives way before any row does. */
+    var drawn = tl.classList.contains("is-crowded");
+    for (var lvl = drawn ? 2 : 1; lvl <= 3; lvl++, drawn = false){
+      if (!drawn){ mid.innerHTML = upNextHTML(t, lvl); tl = $(".tl", mid); }
+      var fold = $(".tl-fold", tl), nowN = $$(".tl-item.is-now", tl).length;
+      if (fold && over(tl)) tl.removeChild(fold);
+      if (!over(tl)) break;
+      if (lvl === 1) continue;
+      fitRows(tl, ".tl-item", "li", "tl-fold", function(n){ return '<a href="#week">Plus ' + n + " more today" + icon("arrow") + "</a>"; }, [".is-next", ".is-now"]);
+      if ($$(".tl-item.is-now", tl).length === nowN) break;
+    }
+  }
+  if (tm){
+    /* Evening card: the Dinner row gives way first, then "Also planned"
+       rows from the end, and only then anything from "Pack tonight". */
+    var din = $(".tm-row.is-din", tm);
+    if (din && over(tm)){
+      var sec = din.parentNode;
+      sec.removeChild(din);
+      if (!$(".tm-row", sec)) sec.parentNode.removeChild(sec);
+    }
+    fitRows(tm, ".tm-row.is-also", "div", "tm-row muted", function(n){ return "<span>Plus " + n + " more on the Week screen</span>"; }, null, 0);
+    fitRows(tm, ".tm-row.is-pack", "div", "tm-row muted", function(n){ return "<span>Plus " + n + " more to pack</span>"; });
+  }
   $("#homeSide").innerHTML = homeDinnerHTML(t.getDay()) + listsPeekHTML() + girlsHTML(t);
+  /* Girl tiles: a long name gets a smaller size and a two-digit count drops
+     the part of the day. Both tiles change together so they still match. */
+  var names = $$("#homeSide .gt-n > span:last-child"), counts = $$("#homeSide .gt-b");
+  if (names.some(wide)) $$("#homeSide .gt-n").forEach(function(n){ n.classList.add("is-long"); });
+  if (counts.some(wide)) counts.forEach(function(b){ b.textContent = b.getAttribute("data-short"); });
 }
 
 /* =====================================================================
@@ -1838,13 +1961,35 @@ function weekDinnerHTML(d, today){
 function renderWeek(){
   if (!WX) return;
   var t = now(), today = t.getDay(), html = "";
+  /* Every all-day event keeps one lane for the whole week, so a bar that
+     runs over several days stays on one line and joins up across columns. */
+  var lanes = [[], [], [], [], [], [], []];
+  DATA.events.filter(function(e){ return e.allDay; }).map(function(e){
+    return { e: e, days: e.days.filter(function(x){ return x >= 0 && x <= 6; }) };
+  }).filter(function(x){ return x.days.length; }).sort(function(a, b){
+    return (a.days[0] - b.days[0]) || (b.days.length - a.days.length);
+  }).forEach(function(x){
+    var n = 0;
+    while (x.days.some(function(dd){ return lanes[dd][n]; })) n++;
+    x.days.forEach(function(dd){ lanes[dd][n] = x.e; });
+  });
   for (var d = 0; d < 7; d++){
     var date = dateOfDay(t, d), w = WX.days[d], evs = eventsOn(d);
-    var allday = evs.filter(function(e){ return e.allDay; }).map(function(e){
+    /* Three lanes show on the wall (a phone has room for them all). An event
+       from a lower lane moves up into a lane that is free that day, and
+       whatever is left is counted. */
+    var cap = phoneMQ.matches ? lanes[d].length : 3;
+    var row = lanes[d].slice(0, cap), extra = lanes[d].slice(cap).filter(Boolean), allday = "";
+    for (var g = 0; g < cap && extra.length; g++){ if (!row[g]) row[g] = extra.shift(); }
+    while (row.length && !row[row.length - 1]) row.pop();
+    for (var n = 0; n < row.length; n++){
+      var e = row[n];
+      if (!e){ allday += '<div class="bar is-gap" aria-hidden="true"></div>'; continue; }
       var i = e.days.indexOf(d), cls = "";
       if (e.days.length > 1) cls = i === 0 ? " span-start" : (i === e.days.length - 1 ? " span-end" : " span-start span-end");
-      return '<div class="bar' + cls + '" style="--c:' + DATA.people[e.who[0]].color + '" aria-label="' + esc(e.title + ", all day, " + whoNames(e)) + '">' + e.who.map(avatar).join("") + "<span>" + esc(e.title) + "</span></div>";
-    }).join("");
+      allday += '<div class="bar' + cls + '" style="--c:' + DATA.people[e.who[0]].color + '" aria-label="' + esc(e.title + ", all day, " + whoNames(e)) + '">' + e.who.map(avatar).join("") + "<span>" + esc(e.title) + "</span></div>";
+    }
+    if (extra.length) allday += '<div class="wk-more">Plus ' + extra.length + " more</div>";
     /* Two full cards fit a column. A fuller day gets slim cards, today drops
        what is already over first, and fitRows() counts whatever is left. */
     var tl = evs.filter(function(e){ return !e.allDay; }), slim = tl.length > 2;
@@ -1854,11 +1999,15 @@ function renderWeek(){
       return '<div class="ev" style="' + evVars(e) + '"><div class="ev-time">' + (e.timeLabel ? esc(e.timeLabel) : fmtMin(toMin(e.start))) + '</div><div class="ev-t">' + esc(e.title) + "</div>" + who(e) + "</div>";
     }).join("");
     html += '<div class="wk-col' + (d === today ? " is-today" : (d < today ? " is-past" : "")) + '"' + (d === today ? ' aria-current="date"' : "") + ">" +
-      '<div class="wk-head"><div class="wk-day"><span class="wk-dow">' + (d === today ? "Today" : DAY3[d]) + '</span><span class="wk-num">' + date.getDate() + "</span></div>" +
+      '<div class="wk-head"><div class="wk-day"><span class="wk-dow">' + ((d === today && (String(w.hi) + w.lo).length < 5) ? "Today" : DAY3[d]) + '</span><span class="wk-num">' + date.getDate() + "</span></div>" +
       '<div class="wk-wx" aria-label="' + esc(wxText(w.code) + ", high " + w.hi + ", low " + w.lo) + '">' + wxIcon(w.code, 1, 40) + "<b>" + w.hi + "°<i>" + w.lo + "°</i></b>" + (w.rain != null && w.rain >= 15 ? "<small>" + icon("drop") + w.rain + "%</small>" : "") + "</div></div>" +
       '<div class="wk-allday">' + allday + '</div><div class="wk-events">' + timed + '</div><div class="wk-din">' + weekDinnerHTML(d, today) + "</div></div>";
   }
   $("#view-week").innerHTML = html;
+  /* An all-day title with a word too long for its bar goes a size down in
+     every column it shows in, and only after that is the word broken. */
+  var bars = $$("#view-week .bar > span:last-child"), tooWide = bars.filter(wide).map(function(s){ return s.textContent; });
+  bars.forEach(function(s){ if (tooWide.indexOf(s.textContent) >= 0) s.parentNode.classList.add("is-long"); });
   $$("#view-week .wk-events").forEach(function(box){ fitRows(box, ".ev", "div", "wk-more", function(n){ return "Plus " + n + " more"; }); });
 }
 
@@ -1878,7 +2027,22 @@ function renderKids(){
   var t = now(), d = t.getDay(), c = dayChecks(d), hints = tomorrowHints(t);
   var jacket = hints.some(function(x){ return x.k === "jacket"; });
   /* Both girls always get the same row size, whatever each one is looking at. */
-  var rowsN = Math.max.apply(null, DATA.kids.map(function(kid){ return Math.min(3, Math.ceil(blockItems(kid, ui.kidBlock[kid] || blockNow(t), d).length / 2)); }));
+  var ri = Math.max.apply(null, DATA.kids.map(function(kid){ return Math.ceil(blockItems(kid, ui.kidBlock[kid] || blockNow(t), d).length / 2); }));
+  var rc = Math.max.apply(null, DATA.kids.map(function(kid){ return Math.ceil((blockItems(kid, "chores", d).length + skippedChores(kid, d).length) / 2); }));
+  var rowsN = Math.min(3, ri), tight = ri > 3 || rc > 1, kh = 72, fitVars = "";
+  if (tight){
+    /* More than three rows of routine or more than one row of chores: both
+       panels share one smaller row height. 312 is the room the two grids
+       have between them: the 590 panel less the head (100), notes (50),
+       tabs (74) and 54 of margins and the Chores heading. Rows never go
+       under 48. Past that a panel slides with a "More below" tag, and the
+       routine grids stop matching in height so a short list stays in view. */
+    ri = Math.max(1, ri); rc = Math.max(1, rc); rowsN = 3;
+    var raw = Math.floor((312 - 6 * (ri + rc - 2)) / (ri + rc));
+    kh = Math.max(48, Math.min(72, raw));
+    fitVars = ";--kh:" + kh + "px" + (raw >= 48 ? ";--kih:" + (ri * kh + (ri - 1) * 6) + "px" : "");
+  }
+  var slid = $$("#view-kids .kid-body").map(function(b){ return b.scrollTop; });
   $("#view-kids").innerHTML = DATA.kids.map(function(kid){
     var p = DATA.people[kid], pr = progress(kid, d), sel = ui.kidBlock[kid] || blockNow(t);
     var practice = practiceOn(d, kid), skipped = skippedChores(kid, d);
@@ -1891,16 +2055,19 @@ function renderKids(){
     var items = blockItems(kid, sel, d).map(function(it){ return checkHTML(kid, sel, it, c, jacket); }).join("");
     var chores = blockItems(kid, "chores", d).map(function(it){ return checkHTML(kid, "chores", it, c, false); }).join("") +
       skipped.map(function(it){ return '<div class="ck is-skip"><span class="ck-e" aria-hidden="true">' + it.e + '</span><span class="ck-t">' + esc(it.t) + "<small>Skipped for practice</small></span></div>"; }).join("");
-    return '<article class="kid" style="--c:' + p.color + '" aria-label="' + esc(p.name) + '">' +
+    return '<article class="kid' + (tight ? " is-tight" + (kh < 64 ? " is-small" : "") : "") + '" style="--c:' + p.color + fitVars + '" aria-label="' + esc(p.name) + '">' +
       '<header class="kid-head">' + avatar(kid) + '<div class="kid-name"><h2>' + esc(p.name) + "</h2><p>" + (pr.done === pr.total ? "All done for today" : (pr.total - pr.done) + " to go today") + "</p></div>" + ringHTML(kid, pr, 98, 12) + "</header>" +
       '<div class="kid-notes">' + notes + bulbsHTML(kid, pr) + "</div>" +
       '<div class="kid-tabs">' + tabs + "</div>" +
-      '<div class="kid-items rows-' + rowsN + '">' + items + "</div>" +
+      '<div class="kid-body"><div class="kid-items rows-' + rowsN + '">' + items + "</div>" +
       '<div class="kid-ch"><h3>Chores today</h3>' + (practice ? "<span>Light day for practice</span>" : "") + "</div>" +
-      '<div class="kid-chores">' + chores + "</div></article>";
+      '<div class="kid-chores">' + chores + "</div></div></article>";
   }).join("");
+  $$("#view-kids .kid-body").forEach(function(b, i){ if (slid[i]) b.scrollTop = slid[i]; kidMore(b); });
   DATA.kids.forEach(function(kid){ var pr = progress(kid, d); ui.prevPct[kid] = pr.total ? pr.done / pr.total : 0; });
 }
+/* A panel that holds more than fits slides up and down, and says so. */
+function kidMore(b){ b.parentNode.classList.toggle("is-more", b.scrollHeight - b.scrollTop - b.clientHeight > 8); }
 
 /* =====================================================================
    RENDER: Lists
@@ -1952,13 +2119,16 @@ function renderDinner(){
       '<div class="tn-acts"><button type="button" class="btn is-ghost" data-act="dinner-cycle" data-id="' + mm.id + '">Undo</button></div>';
   } else {
     tonight = '<div class="tn-plate is-empty" aria-hidden="true">?</div><div class="tn-name">' + (left.length ? "Nothing pinned yet" : esc(DATA.noPick)) + '</div><div class="tn-note">' +
-      (left.length ? "Tap a dinner to pin it for tonight. No pick means eating out or leftovers." : "All four dinners are made. Nice week.") + "</div>" + hint;
+      (left.length ? "Tap a dinner to pin it for tonight. No pick means eating out or leftovers." : (DATA.dinners.length ? "Every dinner is made. Nice week." : "No dinners planned yet.")) + "</div>" + hint;
   }
+  /* The plan can hold any number of dinners: up to four keep the two by two
+     grid, five and up get three columns, seven and up get smaller cards. */
+  var total = DATA.dinners.length, cols3 = total > 4;
   var madeN = DATA.dinners.filter(function(m){ return dStatus(m.id, d) === "made"; }).length;
-  var tally = '<div class="tn-week" aria-label="' + madeN + " of " + DATA.dinners.length + ' dinners made this week"><span class="tn-dots">' + DATA.dinners.map(function(m){ return '<i class="' + (dStatus(m.id, d) === "made" ? "on" : "") + '"></i>'; }).join("") + "</span><span>" + madeN + " of " + DATA.dinners.length + " made this week</span></div>";
+  var tally = !total ? "" : '<div class="tn-week" aria-label="' + madeN + " of " + total + ' dinners made this week">' + (total > 6 ? "" : '<span class="tn-dots">' + DATA.dinners.map(function(m){ return '<i class="' + (dStatus(m.id, d) === "made" ? "on" : "") + '"></i>'; }).join("") + "</span>") + "<span>" + madeN + " of " + total + " made this week</span></div>";
   var cards = DATA.dinners.map(function(m){
     var s = dStatus(m.id, d), x = state.dinner[m.id], just = ui.just && ui.just.key === m.id;
-    var st = s === "tonight" ? "Tonight" : (s === "made" ? icon("check") + "Made " + (x.d === d ? "today" : DAYS[x.d]) : "Planned");
+    var st = s === "tonight" ? "Tonight" : (s === "made" ? icon("check") + "Made " + (x.d === d ? "today" : (cols3 ? DAY3 : DAYS)[x.d]) : "Planned");
     var act = s === "tonight" ? "Tap again when it is made" : (s === "made" ? "Tap to put it back" : "Tap to pin for tonight");
     var easy = (q && m.easy && s === "planned") ? '<span class="dc-easy">Good for practice night</span>' : "";
     return '<button type="button" class="dc is-' + s + (just ? " just" : "") + '" data-act="dinner-cycle" data-id="' + m.id + '" aria-label="' + esc(m.name + ", " + (s === "made" ? "made" : s) + ". " + act) + '">' +
@@ -1976,8 +2146,12 @@ function renderDinner(){
     nights += '<div class="nt' + cls + '"><b>' + (i === d ? "Tonight" : DAY3[i]) + "</b>" + body + "</div>";
   }
   $("#view-dinner").innerHTML =
-    '<section class="tn card" aria-label="Tonight"><h2 class="tn-h">Tonight</h2><div class="tn-d">' + DAYS[d] + ", " + MONTHS[t.getMonth()] + " " + t.getDate() + "</div>" + tonight + tally + "</section>" +
-    '<div class="dn-right"><div class="dn-grid">' + cards + '</div><div class="nights" aria-label="Dinner by night">' + nights + "</div></div>";
+    '<section class="tn card' + (hint ? " has-hint" : "") + '" aria-label="Tonight"><h2 class="tn-h">Tonight</h2><div class="tn-d">' + DAYS[d] + ", " + MONTHS[t.getMonth()] + " " + t.getDate() + "</div>" + tonight + tally + "</section>" +
+    '<div class="dn-right"><div class="dn-grid' + (cols3 ? " is-3" : "") + (total > 6 ? " is-compact" : "") + (total > 9 ? " is-many" : "") + '">' + (total ? cards : '<p class="dn-empty">The dinners for this week will show up here.</p>') + '</div><div class="nights" aria-label="Dinner by night">' + nights + "</div></div>";
+  /* Still too tall (a long name, note and hint at once): a smaller plate
+     and a one-line note, so the buttons and the tally are never cut. */
+  var card = $("#view-dinner .tn");
+  if (over(card)) card.classList.add("is-tight");
 }
 
 /* =====================================================================
@@ -2020,7 +2194,7 @@ function renderAll(){
 /* =====================================================================
    ACTIONS
    ===================================================================== */
-var stage = $("#stage"), fitK = 1, phoneMQ = window.matchMedia("(max-width: 760px)");
+var stage = $("#stage"), fitK = 1, phoneMQ = window.matchMedia("(max-width:760px), (max-width:960px) and (max-height:500px)");
 var reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function fillExample(){
@@ -2137,6 +2311,10 @@ stage.addEventListener("click", function(ev){
 function keepDrafts(){
   $$("#view-lists form.lp-add").forEach(function(f){ ui.drafts[f.getAttribute("data-list")] = f.elements.t.value; });
 }
+stage.addEventListener("scroll", function(ev){
+  var b = ev.target;
+  if (b && b.classList && b.classList.contains("kid-body")) kidMore(b);
+}, true);
 stage.addEventListener("submit", function(ev){
   if (ev.target.closest("form.su-form")){ ev.preventDefault(); setupConnect(ev.target.closest("form.su-form")); return; }
   var f = ev.target.closest("form.lp-add");
