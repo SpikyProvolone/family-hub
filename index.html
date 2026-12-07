@@ -1435,12 +1435,14 @@ function writeLink(l){
 /* The one decoder for a setup link, wherever the text comes from: the page
    address, a paste into the Connect screen, or the clipboard. */
 function linkFrom(text){
-  var m = /#link=([A-Za-z0-9_-]+)/.exec(String(text || ""));
-  if (!m) return null;
-  try {
-    var j = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return (j && okUrl(j.u) && typeof j.k === "string" && j.k) ? { url: String(j.u), key: j.k } : null;
-  } catch (e) { return null; }   /* not a setup link after all */
+  var s = String(text || ""), re = /#link=([A-Za-z0-9_-]+)/g, m, j;
+  while ((m = re.exec(s))){   /* a box can hold a broken link and then a good one */
+    try {
+      j = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (j && okUrl(j.u) && typeof j.k === "string" && j.k) return { url: String(j.u), key: j.k };
+    } catch (e) { /* not a setup link after all */ }
+  }
+  return null;
 }
 (function takeSetupLink(){
   if ((location.hash || "").indexOf("#link=") !== 0) return;
@@ -2522,7 +2524,9 @@ stage.addEventListener("paste", function(ev){
   var box = ev.target, text = "";
   if (LINK || !box || box.name !== "url" || !box.form || !box.form.classList.contains("su-form")) return;
   try { text = ev.clipboardData.getData("text/plain") || ""; } catch (e) { text = ""; }
-  if (text.indexOf("#link=") >= 0) setupConnect(box.form, text);
+  if (text.indexOf("#link=") < 0) return;
+  setupConnect(box.form, text);
+  setTimeout(function(){ box.blur(); }, 0);   /* the phone keyboard goes away, it would cover the result */
 });
 stage.addEventListener("submit", function(ev){
   if (ev.target.closest("form.su-form")){ ev.preventDefault(); setupConnect(ev.target.closest("form.su-form")); return; }
@@ -3012,7 +3016,7 @@ function renderSetup(){
     var paste = (navigator.clipboard && navigator.clipboard.readText) ? '<button type="button" class="dbtn" data-act="setup-paste">Paste a setup link</button>' : "";
     html = '<section class="su card"><h2 class="h2">Show your own family here</h2>' +
       "<p>Right now this screen shows a made-up sample family. To show yours, enter the two things from your Family Hub sheet. They are kept on this device only.</p>" +
-      "<p>Have a setup link from another screen? Paste it into the first box.</p>" +
+      "<p>Setup link from another screen? Paste it in the first box, then tap Connect.</p>" +
       '<form class="su-form" autocomplete="off" novalidate>' +
       '<label><span>Web app address</span><input type="url" name="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" required></label>' +
       '<label><span>Passphrase</span><input type="password" name="key" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="From the Family Hub menu in the sheet" required></label>' +
@@ -3030,7 +3034,7 @@ function renderSetup(){
   v.innerHTML = html;
 }
 /* Proves the whole path: reach the script, send the passphrase, read the sheet and calendars. */
-function runCheck(link, done){
+function runCheck(link, done, byLink){
   var lines = [];
   fetch(link.url + "?action=ping", { redirect: "follow" })
     .then(function(r){ return r.json(); })
@@ -3052,6 +3056,7 @@ function runCheck(link, done){
     .catch(function(e){
       var msg = e && e.message === "passphrase" ? "Reached the script, but the passphrase does not match. Check it in the sheet: Family Hub menu, Show the passphrase."
         : lines.length ? "Reached the script, but it could not finish: " + ((e && e.message) || "no details") + "."
+        : byLink ? "Could not reach your Google script. Check the internet on this device, then paste the link again."
         : "Could not reach that address. Check that it ends in /exec, and that the web app is shared with Anyone.";
       lines.push(suLine("bad", msg));
       done(false, lines.join(""), null);
@@ -3060,24 +3065,33 @@ function runCheck(link, done){
 /* text is a setup link that was pasted or read from the clipboard. Without
    it the form is read, and its first box may hold a setup link as well. */
 function setupConnect(f, text){
-  var first = text == null ? f.elements.url.value.trim() : String(text), out = $("#suOut");
-  var link = first.indexOf("#link=") >= 0 ? linkFrom(first) : { url: first, key: f.elements.key.value.trim() };
-  if (!link){ out.innerHTML = suLine("bad", "That setup link did not work. Copy it again from the other screen."); return; }
-  if (!okUrl(link.url)){ out.innerHTML = suLine("bad", "That address does not look right. It starts with https://script.google.com/macros/s/ and ends with /exec."); return; }
-  if (!link.key){ out.innerHTML = suLine("bad", "Type the passphrase from the sheet."); return; }
-  out.innerHTML = suLine("wait", "Checking. This can take a few seconds.");
+  var first = text == null ? f.elements.url.value.trim() : String(text), byLink = first.indexOf("#link=") >= 0;
+  var link = byLink ? linkFrom(first) : { url: first, key: f.elements.key.value.trim() };
+  if (!link){ suSay(suLine("bad", "That setup link did not work. Copy it again from the other screen.")); return; }
+  if (!okUrl(link.url)){ suSay(suLine("bad", "That address does not look right. It starts with https://script.google.com/macros/s/ and ends with /exec.")); return; }
+  if (!link.key){ suSay(suLine("bad", "Type the passphrase from the sheet.")); return; }
+  suSay(suLine("wait", "Checking. This can take a few seconds."));
   runCheck(link, function(ok, html){
     if (!$("#suOut")) return;
-    if (!ok){ $("#suOut").innerHTML = html; return; }
-    if (!writeLink(link)){ $("#suOut").innerHTML = html + suLine("bad", "This browser would not save the connection. Turn off private browsing and try again."); return; }
-    $("#suOut").innerHTML = html + suLine("ok", "All set. Loading your family.");
+    if (!ok){ suSay(html); return; }
+    if (!writeLink(link)){ suSay(html + suLine("bad", "This browser would not save the connection. Turn off private browsing and try again.")); return; }
+    suSay(html + suLine("ok", "All set. Loading your family."));
     setTimeout(function(){ location.hash = "#home"; location.reload(); }, 1400);
-  });
+  }, byLink);
+}
+/* Result lines on the unlinked Connect screen, with the end of the card
+   brought into view: the lines can land under the phone's tab bar, or below
+   the fold on the wall. */
+function suSay(html){
+  var out = $("#suOut"), box = phoneMQ.matches ? $("#main") : $("#view-setup");
+  if (!out) return;
+  out.innerHTML = html;
+  box.scrollTop = box.scrollHeight;
 }
 function setupAct(act){
   var out = $("#suOut");
   if (out && !LINK && act === "setup-paste"){
-    var hold = function(){ if ($("#suOut")) $("#suOut").innerHTML = suLine("bad", "Could not get a setup link that way. Tap and hold the first box, then choose Paste."); };
+    var hold = function(){ suSay(suLine("bad", "Could not get a setup link that way. Tap and hold the first box, then choose Paste.")); };
     try {
       navigator.clipboard.readText().then(function(t){
         var f = $("form.su-form");
