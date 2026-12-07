@@ -938,11 +938,16 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 .gt-b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tn-name,.tn-note,.tn-acts,.tn-week,.dc-top,.dc-name,.dc-act{flex:none}
 .dc-note{min-height:0;overflow:hidden}
+.dc-nt{min-width:0}
+.dc-nt.is-cut{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 .tn-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .tn-hint{min-height:0;overflow:hidden}
 .dn-empty{grid-column:1 / -1;font-size:22px;color:var(--ink-2);padding:18px 4px;line-height:1.3}
 .kid-head,.kid-notes,.kid-tabs{flex:none}
 .kid-body{flex:1;min-height:0;overflow-y:auto;margin:0 -6px -6px;padding:0 6px 6px}
+/* A box that is redrawn while it is slid stays exactly where it was: the
+   browser must not nudge it to follow a row that has just been replaced. */
+.lp-items,.kid-body,.dn-grid.is-many{overflow-anchor:none}
 .kid.is-more::after{content:"More below";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:2;pointer-events:none;
   background:var(--c);color:var(--on-color);font-size:18px;font-weight:800;line-height:1;padding:7px 16px 8px;border-radius:16px;white-space:nowrap;box-shadow:var(--shadow)}
 
@@ -974,6 +979,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .kid.is-small .ck-t{font-size:18px;line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .kid.is-small .ck-t small{display:none}
   .kid.is-small .ck-b{width:34px;height:34px;font-size:22px}
+  .kid.is-slide .kid-body{margin-bottom:28px}
   /* Little hands on the glass: no pinching the wall bigger and no dragging
      it about. Only the boxes that slide still slide, up and down. */
   .stage{touch-action:none}
@@ -992,6 +998,17 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .gt-n.is-long{font-size:18px}
   .dn-empty{font-size:16px}
   .kid-body{flex:none;overflow:visible;margin:0;padding:0}
+}
+/* Narrow phones: a Kids tile gives its words more of the row, so a word
+   like Homework stays in one piece. */
+@media (max-width:410px){
+  .kid .ck{padding:6px 6px 6px 5px;gap:4px}
+  .kid .ck .ck-e{width:30px;height:30px;font-size:19px}
+  .kid .ck .ck-t{font-size:14px}
+  .kid .ck .ck-b{width:26px;height:26px;font-size:18px}
+}
+@media (max-width:359px){
+  .kid-items,.kid-chores{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -1307,6 +1324,7 @@ var DATA = {
   var L = window.HUB_LOCAL;
   if (!L || typeof L !== "object") return;
   Object.keys(L).forEach(function(k){ DATA[k] = L[k]; });
+  (DATA.dinners || []).forEach(function(m){ if (m && !m.short) m.short = m.name; });
 })();
 
 /* =====================================================================
@@ -1448,6 +1466,8 @@ function loadState(){
   if (!s.checks || typeof s.checks !== "object") s.checks = {};
   if (!s.dinner || typeof s.dinner !== "object") s.dinner = {};
   if (typeof s.seq !== "number" || !isFinite(s.seq)) s.seq = Date.now();
+  /* One damaged row is dropped quietly. It must not blank a whole screen. */
+  ["grocery", "todo"].forEach(function(k){ s.lists[k] = s.lists[k].filter(function(x){ return x && x.id && x.t && typeof x.t === "string"; }); });
   return s;
 }
 function newWeek(s){ s.week = weekKey(); s.checks = {}; s.dinner = {}; }
@@ -1661,7 +1681,7 @@ function wxNow(t){
 }
 function wxTag(est){
   if (!WX.live) return '<span class="tag-s">' + (LINK && DATA.weather.url ? "not live yet" : "sample") + "</span>";
-  if (est) return '<span class="tag-s">demo estimate</span>';
+  if (est) return '<span class="tag-s">estimate</span>';
   return wxAge() > 35 * 60000 ? '<span class="tag-s">' + wxFrom() + "</span>" : "";
 }
 /* Weather to routines */
@@ -1720,7 +1740,8 @@ function renderTop(){
   var pill = $("#demoPill");
   pill.hidden = !!LINK && !demoOK;
   pill.classList.toggle("is-on", isDemo());
-  pill.textContent = isDemo() ? "Demo: " + DAY3[d] + " " + fmtMin(minsOf(t)) : "Demo";
+  /* The clock on screen already shows the pretend time, so the pill stays short. */
+  pill.textContent = (isDemo() && !phoneMQ.matches) ? "Demo: " + DAY3[d] : "Demo";
   pill.setAttribute("aria-expanded", ui.demoOpen ? "true" : "false");
 
   var st = wxUpdated || t, text = "Updated " + fmtMin(minsOf(st));
@@ -2009,12 +2030,17 @@ function renderHome(){
       sec.removeChild(din);
       if (!$(".tm-row", sec)){ tm.removeChild(sec); sec = null; }
     }
+    var also = $$(".tm-row.is-also", tm).length, fk = $(".tm-k:not(.tm-still)", tm);
     fitRows(tm, ".tm-row.is-also", "div", "tm-row muted", function(n){ return "<span>Plus " + n + " more on the Week screen</span>"; }, null, 0);
     /* "Still tonight" takes room on a busy evening. What is left of "Also
        planned" by now is one line about tomorrow, and it goes before any
-       packing row does. Last of all, the second thing still on tonight
-       folds into a count. */
-    if (sec && over(tm)) tm.removeChild(sec);
+       packing row does: its count moves up beside "First up", so the rest
+       of tomorrow is never dropped without a word. Last of all, the second
+       thing still on tonight folds into a count. */
+    if (sec && over(tm)){
+      tm.removeChild(sec);
+      if (also && fk) fk.textContent = $(".tm-first", tm) ? "First up, plus " + also + " more" : plural(also, "thing", "things") + " all day";
+    }
     fitRows(tm, ".tm-row.is-pack", "div", "tm-row muted", function(n){ return "<span>Plus " + n + " more to pack</span>"; });
     var st = $$(".tm-row.is-still", tm);
     if (st.length > 1 && over(tm)){
@@ -2135,7 +2161,8 @@ function renderKids(){
     kh = Math.max(48, Math.min(72, raw));
     fitVars = ";--kh:" + kh + "px" + (raw >= 48 ? ";--kih:" + (ri * kh + (ri - 1) * 6) + "px" : "");
   }
-  var slid = $$("#view-kids .kid-body").map(function(b){ return b.scrollTop; });
+  /* A slid panel keeps its place only while it shows the same part of the day. */
+  var slid = $$("#view-kids .kid-body").map(function(b){ return { b: b.getAttribute("data-b"), top: b.scrollTop }; });
   $("#view-kids").innerHTML = DATA.kids.map(function(kid){
     var p = DATA.people[kid], pr = progress(kid, d), sel = ui.kidBlock[kid] || blockNow(t);
     var practice = practiceOn(d, kid), skipped = skippedChores(kid, d);
@@ -2152,11 +2179,16 @@ function renderKids(){
       '<header class="kid-head">' + avatar(kid) + '<div class="kid-name"><h2>' + esc(p.name) + "</h2><p>" + (pr.done === pr.total ? "All done for today" : (pr.total - pr.done) + " to go today") + "</p></div>" + ringHTML(kid, pr, 98, 12) + "</header>" +
       '<div class="kid-notes">' + notes + bulbsHTML(kid, pr) + "</div>" +
       '<div class="kid-tabs">' + tabs + "</div>" +
-      '<div class="kid-body"><div class="kid-items rows-' + rowsN + '">' + items + "</div>" +
+      '<div class="kid-body" data-b="' + sel + '"><div class="kid-items rows-' + rowsN + '">' + items + "</div>" +
       '<div class="kid-ch"><h3>Chores today</h3>' + (practice ? "<span>Light day for practice</span>" : "") + "</div>" +
       '<div class="kid-chores">' + chores + "</div></div></article>";
   }).join("");
-  $$("#view-kids .kid-body").forEach(function(b, i){ if (slid[i]) b.scrollTop = slid[i]; kidMore(b); });
+  $$("#view-kids .kid-body").forEach(function(b, i){
+    /* A panel that slides ends a little higher, so its "More below" tag has a strip of its own and never sits on a tile. */
+    b.parentNode.classList.toggle("is-slide", over(b));
+    if (slid[i] && slid[i].top && slid[i].b === b.getAttribute("data-b")) b.scrollTop = slid[i].top;
+    kidMore(b);
+  });
   DATA.kids.forEach(function(kid){ var pr = progress(kid, d); ui.prevPct[kid] = pr.total ? pr.done / pr.total : 0; });
 }
 /* A panel that holds more than fits slides up and down, and says so. */
@@ -2218,7 +2250,8 @@ function renderLists(){
    ===================================================================== */
 function renderDinner(){
   var t = now(), d = t.getDay(), tn = tonightDinner(d), made = madeOn(d), q = quickHint(d, minsOf(t)), left = unmade(d);
-  var hint = q ? '<div class="tn-hint"><span class="em" aria-hidden="true">⏱️</span><span><b>' + esc(q.text) + "</b>" + esc(q.sub) + ". One pot or slow cooker is easiest.</span></div>" : "";
+  /* The quick night hint is about choosing, so it needs a dinner to choose. */
+  var hint = (q && (tn || left.length)) ? '<div class="tn-hint"><span class="em" aria-hidden="true">⏱️</span><span><b>' + esc(q.text) + "</b>" + esc(q.sub) + ". One pot or slow cooker is easiest.</span></div>" : "";
   var tonight;
   if (tn){
     tonight = '<div class="tn-plate" aria-hidden="true">' + tn.emoji + '</div><div class="tn-name">' + esc(tn.name) + '</div><div class="tn-note">' + esc(tn.note) + "</div>" + hint +
@@ -2243,7 +2276,7 @@ function renderDinner(){
     var easy = (q && m.easy && s === "planned") ? '<span class="dc-easy">Good for practice night</span>' : "";
     return '<button type="button" class="dc is-' + s + (just ? " just" : "") + '" data-act="dinner-cycle" data-id="' + m.id + '" aria-label="' + esc(m.name + ", " + (s === "made" ? "made" : s) + ". " + act) + '">' +
       '<span class="dc-top"><span class="plate" aria-hidden="true">' + m.emoji + '</span><span class="dc-st">' + st + "</span></span>" +
-      '<span class="dc-name">' + esc(m.name) + '</span><span class="dc-note">' + esc(m.note) + easy + '</span><span class="dc-act">' + act + "</span></button>";
+      '<span class="dc-name">' + esc(m.name) + '</span><span class="dc-note"><span class="dc-nt">' + esc(m.note) + "</span>" + easy + '</span><span class="dc-act">' + act + "</span></button>";
   }).join("");
   var nights = "";
   for (var i = 0; i < 7; i++){
@@ -2255,13 +2288,26 @@ function renderDinner(){
     else { cls += " is-open"; body = "<span>Open</span>"; }
     nights += '<div class="nt' + cls + '"><b>' + (i === d ? "Tonight" : DAY3[i]) + "</b>" + body + "</div>";
   }
+  /* A grid that slides (ten dinners or more) stays where it was slid to. */
+  var grid = $("#view-dinner .dn-grid"), slid = grid ? grid.scrollTop : 0;
   $("#view-dinner").innerHTML =
     '<section class="tn card' + (hint ? " has-hint" : "") + '" aria-label="Tonight"><h2 class="tn-h">Tonight</h2><div class="tn-d">' + DAYS[d] + ", " + MONTHS[t.getMonth()] + " " + t.getDate() + "</div>" + tonight + tally + "</section>" +
     '<div class="dn-right"><div class="dn-grid' + (cols3 ? " is-3" : "") + (total > 6 ? " is-compact" : "") + (total > 9 ? " is-many" : "") + '">' + (total ? cards : '<p class="dn-empty">The dinners for this week will show up here.</p>') + '</div><div class="nights" aria-label="Dinner by night">' + nights + "</div></div>";
+  grid = $("#view-dinner .dn-grid");
+  if (slid) grid.scrollTop = slid;
   /* Still too tall (a long name, note and hint at once): a smaller plate
-     and a one-line note, so the buttons and the tally are never cut. */
-  var card = $("#view-dinner .tn");
-  if (over(card)) card.classList.add("is-tight");
+     and a one-line note, so the buttons, the tally and the hint are never cut. */
+  var card = $("#view-dinner .tn"), th = $(".tn-hint", card);
+  if (over(card) || (th && over(th))) card.classList.add("is-tight");
+  /* A card's note keeps whole lines only. When it cannot all fit, the words
+     end in an ellipsis and the practice tag stays whole below them. */
+  $$(".dc-note", grid).forEach(function(n){
+    var tx = n.firstElementChild, tag = $(".dc-easy", n), tagH = tag ? tag.offsetHeight : 0;
+    if (!tx || !over(n)) return;
+    var keep = Math.floor((n.clientHeight + 1 - (tagH ? tagH + 8 : 0)) / (parseFloat(getComputedStyle(tx).lineHeight) || 25));
+    if (keep > 0){ tx.classList.add("is-cut"); tx.style.webkitLineClamp = keep; } else tx.style.display = "none";
+    if (over(n)) n.style.display = "none";
+  });
 }
 
 /* =====================================================================
