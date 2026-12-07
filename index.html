@@ -176,7 +176,7 @@ body{
 }
 [hidden]{display:none !important}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;margin:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-a{color:inherit;text-decoration:none}
+a{color:inherit;text-decoration:none;-webkit-user-drag:none;-webkit-touch-callout:none}
 input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 h1,h2,h3,p,ul{margin:0;padding:0}
 ul{list-style:none}
@@ -438,6 +438,7 @@ ul{list-style:none}
 .hd-acts .btn{flex:1;min-height:54px;padding:0 12px}
 .hd-done{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:20px;font-weight:800;color:var(--brand)}
 .hd-done .ic{font-size:26px;background:var(--brand);color:var(--on-brand);border-radius:50%;padding:4px}
+.hd-done .btn{margin-left:auto;min-height:48px;padding:0 16px;font-size:18px}
 
 .pl{display:block;border-radius:6px 6px 22px 22px;padding:12px 16px 6px;overflow:hidden;background:var(--label-bg);color:var(--label-ink);position:relative;flex:1;min-height:0;
   box-shadow:inset 0 9px 0 0 color-mix(in srgb,var(--label-ink) 16%,var(--label-bg)),var(--shadow)}
@@ -563,7 +564,7 @@ ul{list-style:none}
 .lp-h h2{font:600 34px/1 var(--font-display);font-variation-settings:"SOFT" 100;color:var(--brand-deep)}
 .lp-h .lp-n{margin-left:auto;font-size:20px;font-weight:800;color:var(--ink-2);white-space:nowrap}
 .lp-sub{font-size:19px;font-weight:600;color:var(--ink-2);margin-top:6px}
-.lp-items{flex:1;min-height:0;overflow-y:auto;margin:10px -6px 0;padding:2px 6px;display:grid;gap:8px;align-content:start}
+.lp-items{flex:1;min-height:0;overflow-y:auto;margin:10px -6px 0;padding:2px 6px;display:grid;gap:8px;align-content:start;grid-auto-rows:max-content}
 .lp-items.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .li{display:flex;align-items:center;gap:10px;min-height:58px;width:100%;padding:6px 12px 6px 10px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);text-align:left}
 .li-b{flex:none;width:34px;height:34px;border-radius:10px;box-shadow:inset 0 0 0 3px var(--line-strong);background:var(--surface);display:grid;place-items:center;color:transparent;font-size:24px}
@@ -586,6 +587,11 @@ ul{list-style:none}
 .qchip.is-on{background:var(--brand-soft);box-shadow:inset 0 0 0 2px var(--brand);color:var(--brand-deep)}
 .lp-clear{min-height:48px;padding:0 14px;border-radius:14px;font-size:18px;font-weight:800;color:var(--ink-2);box-shadow:inset 0 0 0 2px var(--line-strong);background:var(--surface)}
 .lp-clear:active{transform:scale(.96);background:var(--bg-deep)}
+.lp-h .lp-clear{flex:none;margin:-2px 0;white-space:nowrap}
+.lp-clear.is-off{visibility:hidden}
+.lp-clear.is-undo{background:var(--brand-soft);box-shadow:inset 0 0 0 2px var(--brand);color:var(--brand-deep)}
+.lp-empty{grid-column:1 / -1;font-size:21px;font-weight:600;color:var(--ink-2);padding:10px 4px}
+.lp-todo .lp-empty{color:var(--label-ink)}
 .lp-todo{background:var(--label-bg);border-radius:8px 8px 26px 26px;box-shadow:inset 0 12px 0 0 color-mix(in srgb,var(--label-ink) 16%,var(--label-bg)),var(--shadow);padding-top:26px}
 .lp-todo .lp-h h2{color:var(--label-ink)}
 .lp-todo .lp-n{color:var(--label-ink)}
@@ -763,6 +769,7 @@ ul{list-style:none}
   .hd-foot{font-size:14px;min-height:0}
   .hd-name{font-size:21px}
   .hd-done{font-size:16px}
+  .hd-done .btn{font-size:15px;min-height:44px;padding:0 14px}
   .pl-row b{font-size:17px}
   .pl-row em{font-size:14px}
   .pl-row small{font-size:14px}
@@ -827,7 +834,7 @@ ul{list-style:none}
   .lp{padding:14px 14px 16px}
   .lp-h h2{font-size:27px}
   .lp-h .lp-n,.lp-sub{font-size:14px}
-  .lp-items{overflow:visible;flex:none}
+  .lp-items{overflow:visible;flex:none;order:1}
   .lp-items.g3{grid-template-columns:1fr 1fr}
   .li{min-height:52px;padding:6px 8px;gap:8px}
   .li-b{width:28px;height:28px;font-size:20px}
@@ -838,6 +845,9 @@ ul{list-style:none}
   .qchip{font-size:15px;min-height:44px;padding:0 12px 0 8px}
   .qchip .em{font-size:18px}
   .lp-clear{font-size:14px;min-height:44px}
+  .lp-h h2{order:-2}
+  .lp:not(.lp-todo) .lp-h .lp-clear{order:-1;margin-left:auto}
+  .lp-empty{font-size:16px}
   .lp-todo{padding-top:24px}
 
   #view-dinner > * + *{margin-top:14px}
@@ -960,6 +970,13 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .kid.is-small .ck-t{font-size:18px;line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .kid.is-small .ck-t small{display:none}
   .kid.is-small .ck-b{width:34px;height:34px;font-size:22px}
+  /* Little hands on the glass: no pinching the wall bigger and no dragging
+     it about. Only the boxes that slide still slide, up and down. */
+  .stage{touch-action:none}
+  .lp-items,.kid-body,.dn-grid.is-many,#view-setup{touch-action:pan-y}
+  /* The keyboard is up and has made the window shorter: the wall keeps its
+     size and shows its top part, where both Add rows are (see fit()). */
+  .stage.is-typing{top:0;margin-top:0;transform-origin:50% 0}
 }
 @media (max-width:760px), (max-width:960px) and (max-height:500px){
   .tl-fold{font-size:13px;padding-left:102px;line-height:22px}
@@ -1421,7 +1438,7 @@ function loadState(){
 }
 function save(){ try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* works without it */ } }
 var state = loadState();
-var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, demoOpen: false };
+var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false };
 
 /* =====================================================================
    DERIVED: events, routines, chores, dinner
@@ -1583,7 +1600,7 @@ function loadWeather(){
   if (!DATA.weather.url){ wxUpdated = now(); return; }
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 8000);
-  var done = function(){ clearTimeout(timer); wxUpdated = now(); renderAll(); };
+  var done = function(){ clearTimeout(timer); wxUpdated = now(); LIVE.dirty = true; refresh(); };
   try {
     fetch(DATA.weather.url, ctrl ? { signal: ctrl.signal } : undefined)
       .then(function(r){ if (!r.ok) throw new Error("bad status"); return r.json(); })
@@ -1819,7 +1836,7 @@ function homeDinnerHTML(d){
     var mm = made[made.length - 1];
     return '<div class="hd"><div class="hd-top"><span class="kicker">Tonight\'s dinner</span></div>' +
       '<div class="hd-meal"><span class="plate">' + mm.emoji + '</span><div class="hd-name">' + esc(mm.name) + "</div></div>" +
-      '<div class="hd-done">' + icon("check") + "<span>Made. Dinner is done.</span></div></div>";
+      '<div class="hd-done">' + icon("check") + '<span>Made. Dinner is done.</span><button type="button" class="btn is-ghost" data-act="dinner-cycle" data-id="' + mm.id + '">Undo</button></div></div>';
   }
   if (!left.length){
     return '<div class="hd"><div class="hd-top"><span class="kicker">Tonight\'s dinner</span></div>' +
@@ -2078,8 +2095,18 @@ function listItemsHTML(name){
     return '<button type="button" class="li' + (i.done ? " is-done" : "") + (just ? " just" : "") + '" data-act="li-toggle" data-list="' + name + '" data-id="' + i.id + '" aria-pressed="' + (i.done ? "true" : "false") + '"><span class="li-b">' + icon("check") + '</span><span class="li-t">' + esc(i.t) + "</span></button>";
   }).join("");
 }
+/* The button in a list's header: "Clear 3" while rows are checked, and for
+   a few seconds after a clear, "Put back" in the same spot. With nothing
+   checked it is only hidden, so it keeps its place and the header never
+   changes shape under a finger. */
+function clearHTML(name, done){
+  var u = ui.undo[name];
+  if (u) return '<button type="button" class="lp-clear is-undo" data-act="li-undo" data-list="' + name + '" aria-label="Put ' + plural(u.rows.length, "item", "items") + ' back">Put back</button>';
+  return '<button type="button" class="lp-clear' + (done ? "" : " is-off") + '" data-act="li-clear" data-list="' + name + '"' +
+    (done ? ' aria-label="Clear ' + plural(done, "checked item", "checked items") + '"' : ' disabled aria-hidden="true"') + ">Clear " + done + "</button>";
+}
 function renderLists(){
-  var t = now(), d = t.getDay();
+  var t = now(), d = t.getDay(), v = $("#view-lists");
   var g = state.lists.grocery, td = state.lists.todo;
   var gOpen = g.filter(function(i){ return !i.done; }).length, tOpen = td.filter(function(i){ return !i.done; }).length;
   var until = (DATA.lists.orderDay - d + 7) % 7;
@@ -2089,18 +2116,25 @@ function renderLists(){
     return '<button type="button" class="qchip' + (on ? " is-on" : "") + '" data-act="li-quick" data-t="' + esc(q.t) + '" aria-pressed="' + (on ? "true" : "false") + '"><span class="em" aria-hidden="true">' + q.e + "</span>" + esc(q.t) + "</button>";
   }).join("");
   var gDone = g.length - gOpen, tDone = td.length - tOpen;
-  $("#view-lists").innerHTML =
-    '<section class="lp card" aria-label="Grocery list"><div class="lp-h"><h2>Grocery</h2>' + '<span class="label">' + icon("cart") + esc(DATA.lists.groceryFeeds) + "</span>" +
-    '<span class="lp-n">' + gOpen + " to get</span></div>" +
-    '<div class="lp-sub">' + when + ". Anything added here rides along." + "</div>" +
-    '<div class="lp-items g3">' + listItemsHTML("grocery") + "</div>" +
-    '<form class="lp-add" data-list="grocery"><input type="text" name="t" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Add to the grocery list" aria-label="Add a grocery item" value="' + esc(ui.drafts.grocery) + '"><button type="submit" class="btn">Add</button>' +
-    (gDone ? '<button type="button" class="lp-clear" data-act="li-clear" data-list="grocery">Clear ' + gDone + " checked</button>" : "") + "</form>" +
-    '<div class="lp-quick"><span>Quick add</span>' + quick + "</div></section>" +
-    '<section class="lp lp-todo" aria-label="Family to-do list"><div class="lp-h"><h2>Family to-do</h2><span class="lp-n">' + tOpen + " open</span></div>" +
-    '<div class="lp-items">' + listItemsHTML("todo") + "</div>" +
-    '<form class="lp-add" data-list="todo"><input type="text" name="t" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Add a to-do" aria-label="Add a to-do" value="' + esc(ui.drafts.todo) + '"><button type="submit" class="btn">Add</button>' +
-    (tDone ? '<button type="button" class="lp-clear" data-act="li-clear" data-list="todo">Clear ' + tDone + "</button>" : "") + "</form></section>";
+  /* The frame, with both Add rows, is built once and then left alone. Every
+     later redraw only refills the parts around them, so a refresh in the
+     background never takes away what someone is typing, the keyboard stays
+     up, and each list stays scrolled where it was. The Add rows sit above
+     the items so they stay clear of the keyboard. */
+  if (!$("form.lp-add", v)) v.innerHTML =
+    '<section class="lp card" aria-label="Grocery list"><div class="lp-h"></div><div class="lp-sub"></div>' +
+    '<form class="lp-add" data-list="grocery"><input type="text" name="t" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Add to the grocery list" aria-label="Add a grocery item" value="' + esc(ui.drafts.grocery) + '"><button type="submit" class="btn">Add</button></form>' +
+    '<div class="lp-items g3"></div><div class="lp-quick"></div></section>' +
+    '<section class="lp lp-todo" aria-label="Family to-do list"><div class="lp-h"></div>' +
+    '<form class="lp-add" data-list="todo"><input type="text" name="t" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Add a to-do" aria-label="Add a to-do" value="' + esc(ui.drafts.todo) + '"><button type="submit" class="btn">Add</button></form>' +
+    '<div class="lp-items"></div></section>';
+  var head = $$(".lp-h", v), box = $$(".lp-items", v);
+  head[0].innerHTML = '<h2>Grocery</h2><span class="label">' + icon("cart") + esc(DATA.lists.groceryFeeds) + '</span><span class="lp-n">' + gOpen + " to get</span>" + clearHTML("grocery", gDone);
+  $(".lp-sub", v).textContent = when + ". Anything added here rides along.";
+  box[0].innerHTML = listItemsHTML("grocery") || '<p class="lp-empty">Nothing to get yet.</p>';
+  $(".lp-quick", v).innerHTML = "<span>Quick add</span>" + quick;
+  head[1].innerHTML = '<h2>Family to-do</h2><span class="lp-n">' + tOpen + " open</span>" + clearHTML("todo", tDone);
+  box[1].innerHTML = listItemsHTML("todo") || '<p class="lp-empty">All caught up.</p>';
 }
 
 /* =====================================================================
@@ -2225,7 +2259,32 @@ function addItem(name, text){
   else { var it = { id: LINK ? newId() : "i" + (state.seq++), t: text.charAt(0).toUpperCase() + text.slice(1), done: false }; list.push(it); ui.just = { key: it.id }; }
   save();
   push({ t: "list-add", list: name, id: (hit || it).id, text: (hit || it).t });
-  return true;
+  return hit || it;
+}
+/* Clear can be taken back for a few seconds. The rows it removed wait in
+   ui.undo; "Put back" adds them again, checked, at the end of the list. It
+   uses the same two ops as a normal add and tick, so the Sheet follows. */
+function dropUndo(name){ if (ui.undo[name]){ clearTimeout(ui.undo[name].timer); delete ui.undo[name]; } }
+function clearDone(name){
+  var rows = state.lists[name].filter(function(i){ return i.done; });
+  dropUndo(name);
+  if (!rows.length) return;
+  state.lists[name] = state.lists[name].filter(function(i){ return !i.done; });
+  save();
+  push({ t: "list-clear", list: name });
+  ui.undo[name] = { rows: rows, timer: setTimeout(function(){ dropUndo(name); if (ui.view === "lists") renderLists(); }, 10000) };
+}
+function undoClear(name){
+  var u = ui.undo[name], list = state.lists[name];
+  if (!u) return;
+  dropUndo(name);
+  u.rows.forEach(function(r){
+    if (list.some(function(i){ return i.id === r.id || i.t.toLowerCase() === r.t.toLowerCase(); })) return;
+    list.push(r);
+    push({ t: "list-add", list: name, id: r.id, text: r.t });
+    push({ t: "list-set", list: name, id: r.id, done: true });
+  });
+  save();
 }
 
 function toggleCheck(kid, b, id){
@@ -2297,17 +2356,28 @@ stage.addEventListener("click", function(ev){
     var it = state.lists[name].filter(function(i){ return i.id === id; })[0];
     if (it){ it.done = !it.done; save(); push({ t: "list-set", list: name, id: id, done: it.done }); ui.just = { key: id }; keepDrafts(); renderLists(); ui.just = null; }
   }
-  else if (act === "li-quick"){ keepDrafts(); addItem("grocery", el.getAttribute("data-t")); renderLists(); ui.just = null; }
-  else if (act === "li-clear"){ keepDrafts(); state.lists[name] = state.lists[name].filter(function(i){ return !i.done; }); save(); push({ t: "list-clear", list: name }); renderLists(); }
+  else if (act === "li-quick"){
+    /* A lit chip means the item is on the list: a second tap crosses it off again. */
+    var qt = el.getAttribute("data-t"), lit = state.lists.grocery.filter(function(i){ return !i.done && i.t.toLowerCase() === qt.toLowerCase(); })[0];
+    keepDrafts();
+    if (lit){ lit.done = true; save(); push({ t: "list-set", list: "grocery", id: lit.id, done: true }); ui.just = { key: lit.id }; }
+    else addItem("grocery", qt);
+    renderLists(); ui.just = null;
+  }
+  else if (act === "li-clear"){ keepDrafts(); clearDone(name); renderLists(); }
+  else if (act === "li-undo"){ keepDrafts(); undoClear(name); renderLists(); }
   else if (act === "open-setup"){ ui.demoOpen = false; location.hash = "#setup"; }
   else if (act.indexOf("setup-") === 0){ setupAct(act, el); }
   else if (act === "demo-open"){ ui.demoOpen = !ui.demoOpen; renderTop(); renderDemo(); }
   else if (act === "demo-close"){ ui.demoOpen = false; renderTop(); renderDemo(); }
   else if (act === "demo-day"){ var v = el.getAttribute("data-v"); demo.day = v === "" ? null : +v; ui.kidBlock = {}; ui.prevPct = {}; renderAll(); }
   else if (act === "demo-time"){ setDemoTime(el.getAttribute("data-v")); ui.kidBlock = {}; ui.prevPct = {}; renderAll(); }
-  else if (act === "demo-reset"){ state = fresh(); save(); ui.kidBlock = {}; ui.prevPct = {}; ui.drafts = { grocery: "", todo: "" }; renderAll(); toast("Sample data is back to the start.", "var(--brand)"); }
+  else if (act === "demo-reset"){ state = fresh(); save(); ui.kidBlock = {}; ui.prevPct = {}; ui.drafts = { grocery: "", todo: "" }; dropUndo("grocery"); dropUndo("todo"); $("#view-lists").innerHTML = ""; renderAll(); toast("Sample data is back to the start.", "var(--brand)"); }
   else if (act === "demo-fill"){ fillExample(); ui.prevPct = {}; renderAll(); toast("Showing a lived-in day.", "var(--brand)"); }
 });
+/* A long press on a tab or a tile must not open the browser's own menu.
+   Fields keep theirs, so pasting still works. */
+stage.addEventListener("contextmenu", function(ev){ if (!ev.target.closest("input")) ev.preventDefault(); });
 function keepDrafts(){
   $$("#view-lists form.lp-add").forEach(function(f){ ui.drafts[f.getAttribute("data-list")] = f.elements.t.value; });
 }
@@ -2322,12 +2392,18 @@ stage.addEventListener("submit", function(ev){
   ev.preventDefault();
   var name = f.getAttribute("data-list");
   keepDrafts();
-  if (addItem(name, f.elements.t.value)){
+  var added = addItem(name, f.elements.t.value);
+  if (added){
     ui.drafts[name] = "";
+    f.elements.t.value = "";
     renderLists();
     ui.just = null;
     var box = $("#view-lists .lp-items" + (name === "grocery" ? ".g3" : ":not(.g3)"));
     if (box) box.scrollTop = box.scrollHeight;
+    /* The field keeps the keyboard up for the next item. The new row may
+       sit under the keyboard, so say that it went on. */
+    f.elements.t.focus();
+    toast(added.t.length > 22 ? "Added to the list." : added.t + " is on the list.", "var(--brand)");
   }
 });
 
@@ -2337,12 +2413,15 @@ function route(){
   var h = (location.hash || "").replace("#", "");
   var v = VIEWS.indexOf(h) >= 0 ? h : "home";
   if (ui.view === "lists" && v !== "lists") keepDrafts();
+  var came = ui.view !== v;
   ui.view = v;
   if (v === "setup") $("#view-setup").innerHTML = "";
   ui.prevPct = {};
   $$(".view").forEach(function(s){ s.classList.toggle("is-active", s.id === "view-" + v); });
   $("#main").scrollTop = 0;
   renderAll();
+  /* The lists keep their place while Lists is open. A new visit starts at the top. */
+  if (came && v === "lists") $$("#view-lists .lp-items").forEach(function(b){ b.scrollTop = 0; });
 }
 window.addEventListener("hashchange", route);
 
@@ -2351,7 +2430,8 @@ var idleTimer = null;
 function armIdle(){
   clearTimeout(idleTimer);
   idleTimer = setTimeout(function(){
-    if (ui.demoOpen){ armIdle(); return; }
+    /* Only the wall goes back to Home by itself. A phone stays where it was left. */
+    if (ui.demoOpen || phoneMQ.matches){ armIdle(); return; }
     if (ui.view !== "home") location.hash = "#home";
     armIdle();
   }, 120000);
@@ -2398,10 +2478,18 @@ function drawLights(){
   svg.setAttribute("viewBox", "0 0 " + w + " 30");
   svg.innerHTML = '<path class="wire" d="' + path + '"></path>' + bulbs;
 }
+var fitW = 0, fitH = 0;
 function fit(){
-  if (phoneMQ.matches){ fitK = 1; stage.style.removeProperty("--fit"); }
+  if (phoneMQ.matches){ fitK = 1; stage.style.removeProperty("--fit"); stage.classList.remove("is-typing"); }
   else {
-    fitK = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
+    /* The on-screen keyboard can make the window shorter. While someone is
+       typing, the wall keeps its size and shows its top part instead of
+       shrinking to fit above the keyboard. */
+    var a = document.activeElement, w = window.innerWidth, h = window.innerHeight;
+    if (a && a.tagName === "INPUT" && stage.contains(a) && w === fitW && h < fitH){ stage.classList.add("is-typing"); return; }
+    stage.classList.remove("is-typing");
+    fitW = w; fitH = h;
+    fitK = Math.min(w / 1280, h / 800);
     if (!(fitK > 0)) fitK = 1;
     if (Math.abs(fitK - 1) < .004) fitK = 1;
     stage.style.setProperty("--fit", String(fitK));
@@ -2409,6 +2497,9 @@ function fit(){
   drawLights();
 }
 window.addEventListener("resize", fit);
+/* Typing is over: once the keyboard has had time to close, size the wall
+   again in case a real resize was held back. */
+stage.addEventListener("focusout", function(ev){ if (ev.target.tagName === "INPUT") setTimeout(fit, 700); });
 
 /* =====================================================================
    LIVE DATA
@@ -2656,7 +2747,9 @@ function api(payload, ms, link){
 function good(){ LIVE.okAt = Date.now(); LIVE.err = ""; }
 function bad(e){ LIVE.err = (e && e.message === "passphrase") ? "passphrase" : "offline"; }
 function refresh(){
-  var a = document.activeElement, typing = a && a.tagName === "INPUT" && stage.contains(a);
+  /* The Add rows on Lists are never rebuilt (see renderLists), so typing
+     there holds nothing back. Only the Connect screen's fields do. */
+  var a = document.activeElement, typing = a && a.tagName === "INPUT" && stage.contains(a) && ui.view !== "lists";
   if (LIVE.dirty && !typing){ LIVE.dirty = false; if (ui.view === "lists") keepDrafts(); renderAll(); }
   else renderTop();
   var head = $("#suHead");
