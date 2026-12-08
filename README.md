@@ -17,7 +17,27 @@ A wall-mounted family organizer that runs as one web page: today's schedule, the
 
 Every screen polls for changes, so a chore checked on the wall shows up on the phones within a minute. If the internet drops, the page keeps showing the last copy it saved and sends any taps once it is back.
 
-The script asks Google for the narrowest access that works: read-only calendar, and only the one Sheet it lives in.
+The script asks Google for the narrowest access that works: read-only calendar, only the one Sheet it lives in, read-only Gmail for school mail, and permission to set up its own hourly mail check.
+
+## Updating the Google script
+
+When `apps-script/` changes, paste both files in again, save, reload the Sheet, and run Family Hub, Set up the tabs. It adds any new tabs, columns and settings and leaves your rows alone. Google asks for any new permissions at that point. Then publish again: Deploy, Manage deployments, the pencil, Version: New version, Deploy. The page also works with an older script. It just hides what that script cannot do yet.
+
+## The Sheet's tabs
+
+Each tab's header cell has a note that explains it. You fill in:
+
+- **Settings**: family name, town, latitude and longitude for the weather, the grocery note and order day, the text for a night with no dinner, **Pay per check** (what one chore check earns, blank means 0.50) and **School mail search**.
+- **People**, **Calendars**, **Event rules**, **Routines**, **Quick add**: who is who, which calendars to show, and the daily routines.
+- **Chores**: Who, When, Emoji, Chore, Skip on practice days?, Checks. Who is a kid's name, Both (each kid does their own) or Shared (one job either kid can do, shown to both). When can be every day, school days, weekends, day names, Once a week, Once a month, a day of the month like 15th, a weekday of the month like Last Friday, or As needed (a parent hands it out from a phone). Checks is what the chore is worth: blank is 1, and 0 means no money.
+- **Dinners**: the week's dinners. Day is optional: the night it is planned for.
+- **School senders**: one row per teacher or keyword, the kid it belongs to, and Teacher? yes when everything that teacher posts needs a look.
+
+The hub keeps the rest: **Lists** and **State** (the shared lists, check-offs and dinner picks), **Chore log** (one row per chore check that earns money, marked when a parent taps Paid on a phone), **Photos** (a small round picture for anyone on People, chosen on the Connect screen) and **School** (one row per school post).
+
+## School mail
+
+The hub can read school emails from ParentSquare and show the posts that need a look, with any dates it finds in them. In the Sheet, run Family Hub, Turn on school mail. It reads the mail once, then checks again every hour (Check school mail now does it on the spot). It only reads mail that matches the School mail search setting, never sends or changes mail, and never keeps the sign-in part of a post's link.
 
 ## Privacy
 
