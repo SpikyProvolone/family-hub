@@ -235,6 +235,16 @@ html[data-decor="off"] .lights .glass{animation:none}
 .demo-pill.is-on{color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 .demo-pill.is-on::before{background:var(--accent)}
 .demo-pill:active{transform:scale(.96);background:var(--bg-deep)}
+/* The Today / School switch on the kids' screen. On the wall it takes the
+   date's place in the top bar, so the girls' panels keep all their room. */
+.ks{flex:none;display:flex;align-items:center;gap:4px;height:48px;padding:4px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.ks-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;font-size:19px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.ks-b.is-on{background:var(--brand);color:var(--on-brand)}
+.ks-b:not(.is-on):active{background:var(--bg-deep)}
+.ks-n{min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:18px;font-weight:900;line-height:28px;text-align:center}
+.ks-b.is-on .ks-n{background:var(--surface);color:var(--accent)}
+.top.has-ks .top-sub{display:none}
+.top.has-ks h1{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== views ===== */
 .main{position:relative;z-index:2;padding:6px 24px 14px;min-height:0;overflow:hidden}
@@ -255,6 +265,11 @@ html[data-decor="off"] .lights .glass{animation:none}
 .tab.is-active::after{content:"";position:absolute;top:7px;right:16px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .tab:active{transform:scale(.95)}
 .tab:not(.is-active):active{background:color-mix(in srgb,var(--nav-ink) 16%,transparent)}
+/* How many school posts need a look, on the kids' tab. */
+.tab-dot{position:absolute;top:3px;left:calc(50% + 6px);min-width:28px;height:28px;padding:0 7px;border-radius:14px;background:var(--accent);color:var(--on-accent);
+  font-size:18px;font-weight:900;line-height:28px;text-align:center;box-shadow:0 0 0 2.5px var(--nav-bg)}
+.tab.is-active .tab-dot{box-shadow:0 0 0 2.5px var(--nav-active-bg)}
+.tab.has-dot.is-active::after{display:none}
 .stamp{margin-left:auto;font-size:18px;font-weight:600;color:var(--nav-ink);opacity:.86;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .stamp::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--light-2)}
 .stamp.is-stale{color:var(--light-4);opacity:1}
@@ -577,6 +592,83 @@ html[data-decor="off"] .lights .glass{animation:none}
    check goes. A tap adds her own check ("I helped too"). */
 .ck-b .av{width:100%;height:100%;font-size:.62em;box-shadow:none}
 .ck.is-by .ck-b{background:none;box-shadow:none}
+
+/* =====================================================================
+   SCHOOL (the other side of the kids' screen)
+   ===================================================================== */
+#view-school{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.sc-col{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
+.sc-card{display:flex;flex-direction:column;min-height:0;min-width:0;padding:14px 18px 16px;overflow:hidden}
+/* Coming up takes the room it needs, up to a little over half the column.
+   Everything else has the rest, and always room for two rows. */
+.sc-up{flex:0 0 auto;max-height:55%}
+.sc-else{flex:1 1 0;min-height:220px}
+.sc-h{display:flex;align-items:center;gap:12px;flex:none;min-height:40px}
+.sc-h .sc-n{margin-left:auto;font-size:19px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.sc-box{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:10px}
+.sc-list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-anchor:none;display:flex;flex-direction:column;gap:10px;margin:0 -6px;padding:2px 6px 4px}
+.sc-list > *{flex:none}
+.sc-box.is-more::after,.sd-box.is-more::after{content:"More below";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:2;pointer-events:none;
+  background:var(--brand);color:var(--on-brand);font-size:18px;font-weight:800;line-height:1;padding:7px 16px 8px;border-radius:16px;white-space:nowrap;box-shadow:var(--shadow)}
+.sc-empty{font-size:20px;font-weight:600;color:var(--ink-2);line-height:1.3;padding:6px 2px}
+.sc-empty b{display:block;color:var(--ink);font-weight:800}
+.sc-older{flex:none;align-self:flex-start;margin-top:10px}
+/* A post that needs a look: who it is for, who sent it, the start of the
+   text, the dates found in it, and Got it. A tap anywhere else opens it. */
+.sp{--c:var(--brand);position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 14px 12px 18px;border-radius:20px;overflow:hidden;cursor:pointer;
+  background:color-mix(in srgb,var(--c) 6%,var(--surface));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 28%,var(--surface))}
+.sp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.sp-main{display:flex;align-items:flex-start;gap:12px;width:100%;min-width:0;text-align:left}
+.sp-main .av{width:44px;height:44px;font-size:21px;box-shadow:none}
+.sp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sp-from{font-size:18px;font-weight:800;line-height:1.2;color:color-mix(in srgb,var(--c) 72%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-from i{font-style:normal;font-weight:600;color:var(--ink-2)}
+.sp-t{font-size:22px;font-weight:800;line-height:1.15;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sp-x{font-size:19px;font-weight:600;line-height:1.3;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sp-foot{display:flex;align-items:center;gap:10px;padding-left:56px}
+.sp-dates{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.sp-ok{flex:none;min-height:48px;padding:0 16px;font-size:19px}
+.sdate{display:inline-block;max-width:100%;padding:5px 10px;border-radius:10px;background:var(--gold-soft);color:var(--gold-ink);font-size:18px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp:active{transform:scale(.985)}
+/* Coming up: one row per date, like a small calendar page. */
+.cu{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:6px 10px 6px 6px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);text-align:left}
+.cu-d{flex:none;width:58px;height:50px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+.cu-d b{font-size:18px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.cu-d span{font:600 26px/1 var(--font-display);font-variant-numeric:lining-nums;color:var(--ink)}
+.cu.is-today .cu-d{background:var(--accent);box-shadow:none}
+.cu.is-today .cu-d b,.cu.is-today .cu-d span{color:var(--on-accent)}
+.cu-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cu-t b{font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-t small{font-size:18px;font-weight:600;line-height:1.2;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu > .av,.cu > .avs{flex:none}
+.cu .av{width:36px;height:36px;font-size:18px}
+.cu .av .ic{font-size:20px}
+.cu:active,.eo:active{transform:scale(.98)}
+/* Everything else, and the full list: one line per post. */
+.eo{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:4px 12px 4px 8px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);text-align:left;font-size:19px;line-height:1.2}
+.eo > .av{width:34px;height:34px;font-size:18px;box-shadow:none}
+.eo > .av .ic{font-size:19px}
+.eo-d{flex:none;min-width:58px;font-size:18px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.eo-f{flex:0 1 auto;max-width:38%;min-width:0;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eo-t{flex:1 1 0;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eo.is-need{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.eo.is-need .eo-d{color:var(--accent)}
+/* The post itself, over the screen like the dinner picker. */
+.pk-card.sd-card{width:820px;grid-template-columns:minmax(0,1fr)}
+.sd-head .av{width:56px;height:56px;font-size:26px;box-shadow:none}
+.sd-head .av .ic{font-size:30px}
+.sd-tag{display:inline-block;margin-top:6px;font-size:18px;font-weight:800;border-radius:8px;padding:1px 9px;background:var(--label-bg);color:var(--label-ink)}
+.sd-tag.is-need{background:var(--accent);color:var(--on-accent)}
+.sd-box{position:relative;min-height:0}
+.sd-text{max-height:236px;overflow-y:auto;overflow-anchor:none;padding:12px 16px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);
+  font-size:21px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.sd-dates{display:grid;gap:8px}
+.sd-dates .cu{min-height:58px;background:var(--surface)}
+.sd-dates .cu.is-past{opacity:.6}
+.sd-dates .cu-t b,.sd-dates .cu-t small{white-space:normal;overflow-wrap:anywhere}
+.pk-list.sd-list{grid-template-columns:minmax(0,1fr);max-height:470px}
+.sd-link{text-decoration:none}
+.sd-card .pk-acts .btn{flex:1 1 auto}
 
 /* =====================================================================
    LISTS
@@ -920,6 +1012,55 @@ button.nt:active{transform:scale(.96)}
   .ck-give .ck-e .ic{font-size:22px}
   .ck-give .ck-t{font-weight:800}
 
+  /* Today / School: a full row of its own under the title. */
+  .top.has-ks{flex-wrap:wrap;row-gap:10px}
+  .ks{order:3;flex:1 1 100%;height:46px}
+  .ks-b{flex:1 1 0;min-width:0;height:38px;padding:0 10px;font-size:16px}
+  .ks-n{min-width:24px;height:24px;padding:0 6px;border-radius:12px;font-size:14px;line-height:24px}
+  .tab-dot{top:2px;left:calc(50% + 5px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:12px;line-height:20px;box-shadow:0 0 0 2px var(--nav-bg)}
+  .tab.is-active .tab-dot{box-shadow:0 0 0 2px var(--nav-active-bg)}
+
+  /* School: the same sections, one under the other. */
+  .sc-col{display:block}
+  #view-school > * + *,.sc-col > * + *{margin-top:14px}
+  .sc-card{padding:14px 14px 16px;min-height:0;max-height:none}
+  .sc-h{min-height:0}
+  .sc-h .sc-n{font-size:14px}
+  .sc-box{display:block;margin-top:8px}
+  .sc-list{overflow:visible;margin:0;padding:0;gap:8px}
+  .sc-empty{font-size:16px}
+  .sc-older{margin-top:10px}
+  .sp{padding:10px 10px 10px 14px;gap:8px;border-radius:16px}
+  .sp-main{gap:10px}
+  .sp-main .av{width:36px;height:36px;font-size:16px}
+  .sp-main .av .ic{font-size:19px}
+  .sp-from{font-size:13px}
+  .sp-t{font-size:17px}
+  .sp-x{font-size:15px}
+  .sp-foot{padding-left:0;flex-wrap:wrap;gap:8px}
+  .sp-ok{min-height:44px;padding:0 14px;font-size:15px;margin-left:auto}
+  .sdate{font-size:13px;padding:4px 8px;border-radius:8px}
+  .cu{min-height:54px;gap:10px;padding:5px 8px 5px 5px;border-radius:14px}
+  .cu-d{width:48px;height:44px;border-radius:10px}
+  .cu-d b{font-size:12px}
+  .cu-d span{font-size:21px}
+  .cu-t b{font-size:16px}
+  .cu-t small{font-size:13px}
+  .cu .av{width:28px;height:28px;font-size:13px}
+  .cu .av .ic{font-size:16px}
+  .eo{display:grid;grid-template-columns:28px auto minmax(0,1fr);grid-template-areas:"av t t" "av d f";column-gap:8px;row-gap:1px;min-height:52px;padding:6px 10px 6px 8px;font-size:15px}
+  .eo > .av{grid-area:av;width:28px;height:28px;font-size:13px}
+  .eo > .av .ic{font-size:16px}
+  .eo-t{grid-area:t}
+  .eo-d{grid-area:d;min-width:0;font-size:13px}
+  .eo-f{grid-area:f;max-width:none;font-size:13px}
+  .sd-head .av{width:46px;height:46px;font-size:21px}
+  .sd-head .av .ic{font-size:24px}
+  .sd-tag{font-size:13px}
+  .sd-text{max-height:none;overflow:visible;font-size:16px;padding:10px 12px}
+  .sd-dates .cu{min-height:52px}
+  .pk-list.sd-list{max-height:none}
+
   #view-lists > * + *{margin-top:14px}
   .lp{padding:14px 14px 16px}
   .lp-h h2{font-size:27px}
@@ -1114,7 +1255,9 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   /* Little hands on the glass: no pinching the wall bigger and no dragging
      it about. Only the boxes that slide still slide, up and down. */
   .stage{touch-action:none}
-  .lp-items,.kid-body,.dn-grid.is-many,#view-setup,.pk-list{touch-action:pan-y}
+  .lp-items,.kid-body,.dn-grid.is-many,#view-setup,.pk-list,.sc-list,.sd-text{touch-action:pan-y}
+  /* The wall never leaves the page: a post's own link is for the phones. */
+  .sd-link{display:none}
   /* The keyboard is up and has made the window shorter: the wall keeps its
      size and shows its top part, where both Add rows are (see fit()). */
   .stage.is-typing{top:0;margin-top:0;transform-origin:50% 0}
@@ -1160,6 +1303,16 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .pk-d small{font-size:12px}
   .pk-acts{gap:8px}
 }
+/* A phone on its side is short: Today / School stays in the title row. */
+@media (max-width:960px) and (max-height:500px) and (min-width:600px){
+  .top.has-ks{flex-wrap:nowrap}
+  .ks{order:0;flex:none}
+  .ks-b{flex:none;padding:0 16px}
+}
+/* Narrow phones: the title stays clear of the Demo pill. */
+@media (max-width:380px){
+  .top h1{font-size:24px}
+}
 /* Narrow phones: a Kids tile gives its words more of the row, so a word
    like Homework stays in one piece. */
 @media (max-width:410px){
@@ -1185,6 +1338,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
       <span class="top-sub" id="ttlSub"></span>
       <span class="top-stamp" id="stampTop" data-act="open-setup"></span>
     </div>
+    <nav class="ks" id="kSwitch" aria-label="Today or school" hidden></nav>
     <div class="top-right">
       <span class="chip chip-clock" id="chipClock" hidden></span>
       <span class="chip chip-count" id="chipCount" hidden></span>
@@ -1273,6 +1427,9 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
     <!-- KIDS -->
     <section class="view" id="view-kids" aria-label="Kids"></section>
 
+    <!-- SCHOOL (the other side of the kids' screen) -->
+    <section class="view" id="view-school" aria-label="School news"></section>
+
     <!-- LISTS -->
     <section class="view" id="view-lists" aria-label="Lists"></section>
 
@@ -1290,7 +1447,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
     </svg>
     <a class="tab" href="#home" data-tab="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.2 12 3.8l9 7.4"></path><path d="M5.4 9.6v10h13.2v-10"></path><path d="M9.8 19.6v-5.4h4.4v5.4"></path></svg><span>Home</span></a>
     <a class="tab" href="#week" data-tab="week"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path><path d="M7.8 14h.4M11.8 14h.4M15.8 14h.4M7.8 17h.4M11.8 17h.4"></path></svg><span>Week</span></a>
-    <a class="tab" href="#kids" data-tab="kids"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6L3.3 9.6l6-.9z"></path></svg><span class="tab-kids" id="tabKids">Kids</span></a>
+    <a class="tab" href="#kids" data-tab="kids"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6L3.3 9.6l6-.9z"></path></svg><span class="tab-kids" id="tabKids">Kids</span><span class="tab-dot" id="tabDot" aria-hidden="true" hidden></span></a>
     <a class="tab" href="#lists" data-tab="lists"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6.5h10.5M10 12h10.5M10 17.5h10.5"></path><path d="M3.5 6.5l1.4 1.4 2.4-2.6M3.5 12l1.4 1.4 2.4-2.6M3.5 17.5l1.4 1.4 2.4-2.6"></path></svg><span>Lists</span></a>
     <a class="tab" href="#dinner" data-tab="dinner"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 12h17.6a8.8 8.8 0 0 1-17.6 0z"></path><path d="M8.5 21h7"></path><path d="M8.6 3.6c-1.1 1.3 1.1 2.1 0 3.6M12 3c-1.1 1.3 1.1 2.1 0 3.6M15.4 3.6c-1.1 1.3 1.1 2.1 0 3.6"></path></svg><span>Dinner</span></a>
     <button type="button" class="stamp" id="stamp" data-act="open-setup" aria-label="Connection and setup">Updated</button>
@@ -1298,6 +1455,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 
   <div class="demo-panel" id="demoPanel" role="dialog" aria-label="Demo controls" hidden></div>
   <div class="pick" id="pick" role="dialog" aria-modal="true" aria-label="Pick a dinner" hidden></div>
+  <div class="pick" id="sch" role="dialog" aria-modal="true" aria-label="School post" hidden></div>
   <div class="crop" id="crop" role="dialog" aria-modal="true" aria-label="Fit the photo" hidden></div>
   <div class="fx" id="fx" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1540,7 +1698,8 @@ var ICON = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"></path>',
   bowl: '<path d="M3.2 12h17.6a8.8 8.8 0 0 1-17.6 0z"></path><path d="M8.5 21h7"></path>',
   x: '<path d="M6.8 6.8l10.4 10.4M17.2 6.8 6.8 17.2"></path>',
-  plus: '<path d="M12 5v14M5 12h14"></path>'
+  plus: '<path d="M12 5v14M5 12h14"></path>',
+  school: '<path d="M3 10.6 12 5l9 5.6"></path><path d="M5.5 9.2v10.3h13V9.2"></path><path d="M10 19.5v-4.3h4v4.3"></path><path d="M12 5V2.6h3.4"></path>'
 };
 function icon(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
 
@@ -1659,7 +1818,7 @@ function linkFrom(text){
   try { history.replaceState(null, "", location.pathname + location.search + "#home"); } catch (e2) { location.hash = "#home"; }
 })();
 var LINK = readLink();
-var LIVE = { on: false, okAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false, features: [], pay: {} };
+var LIVE = { on: false, okAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false, features: [], pay: {}, school: [] };
 /* What the family's Google script can do, from its last good answer (or
    the saved copy of it). An older script lists nothing, and every feature
    that needs the newer script stays out of sight. The sample has them all. */
@@ -1669,13 +1828,14 @@ var KEY = LINK ? "familyHub.live.v1" : "familyHub.v1";
 function weekKey(){ var s = sundayOf(new Date()); return s.getFullYear() + "-" + (s.getMonth() + 1) + "-" + s.getDate(); }
 /* checks and assign (chores handed out for the day) are keyed by day, 0 to
    6 from this Sunday. month: once a month chores, the day each was done,
-   {"2026-12": {key: "2026-12-07"}}. paid: the sample's own Paid taps. */
+   {"2026-12": {key: "2026-12-07"}}. paid: the sample's own Paid taps.
+   seen: the sample's own Got it taps on school posts, {postId: true}. */
 function fresh(){
   var n = 0;
   /* Linked to real data: start empty and keep the lists, the Sheet is the truth. */
   if (LINK) return { v: 1, week: weekKey(), checks: {}, assign: {}, month: {}, dinner: {}, lists: (state && state.lists) ? state.lists : { grocery: [], todo: [] }, seq: 0 };
   return {
-    v: 1, week: weekKey(), checks: {}, assign: {}, month: {}, paid: {}, dinner: {},
+    v: 1, week: weekKey(), checks: {}, assign: {}, month: {}, paid: {}, seen: {}, dinner: {},
     lists: {
       grocery: DATA.lists.grocery.map(function(t){ return { id: "i" + (n++), t: t, done: false }; }),
       todo: DATA.lists.todo.map(function(t){ return { id: "i" + (n++), t: t, done: false }; })
@@ -1690,17 +1850,17 @@ function loadState(){
   /* A new week starts the check-offs and the dinner picks over. The lists
      are the family's own and stay, whatever the calendar says. */
   if (s.week !== weekKey()) newWeek(s);
-  ["checks", "assign", "month", "dinner"].concat(LINK ? [] : ["paid"]).forEach(function(k){ if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
+  ["checks", "assign", "month", "dinner"].concat(LINK ? [] : ["paid", "seen"]).forEach(function(k){ if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
   if (typeof s.seq !== "number" || !isFinite(s.seq)) s.seq = Date.now();
   /* One damaged row is dropped quietly. It must not blank a whole screen. */
   ["grocery", "todo"].forEach(function(k){ s.lists[k] = s.lists[k].filter(function(x){ return x && x.id && x.t && typeof x.t === "string"; }); });
   return s;
 }
-/* Month memory and the sample's Paid marks are not tied to a week, so they stay. */
+/* Month memory and the sample's Paid and Got it marks are not tied to a week, so they stay. */
 function newWeek(s){ s.week = weekKey(); s.checks = {}; s.assign = {}; s.dinner = {}; }
 function save(){ try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* works without it */ } }
 var state = loadState();
-var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false, edit: {}, editTimer: null, pick: null, pickTimer: null, paidAsk: null, paidTimer: null };
+var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false, edit: {}, editTimer: null, pick: null, pickTimer: null, paidAsk: null, paidTimer: null, post: null };
 
 /* =====================================================================
    DERIVED: events, routines, chores, dinner
@@ -2104,7 +2264,7 @@ function todayHints(t){
 /* =====================================================================
    RENDER: top bar
    ===================================================================== */
-var TITLES = { week: "The week ahead", kids: "Routines and chores", lists: "Lists", dinner: "Dinner this week", setup: "Connect this screen" };
+var TITLES = { week: "The week ahead", kids: "Routines and chores", school: "School news", lists: "Lists", dinner: "Dinner this week", setup: "Connect this screen" };
 function daysToChristmas(t){
   var a = new Date(t.getFullYear(), t.getMonth(), t.getDate()), b = new Date(t.getFullYear(), 11, 25);
   return Math.round((b - a) / 86400000);
@@ -2119,6 +2279,7 @@ function countdownText(t){
   if (n === 0) return "Merry Christmas";
   return "";
 }
+var ksHTML = "";
 function renderTop(){
   var t = now(), d = t.getDay(), h = t.getHours(), v = ui.view;
   var home = v === "home";
@@ -2158,10 +2319,25 @@ function renderTop(){
   $("#stamp").textContent = text; $("#stamp").classList.toggle("is-stale", !!stale);
   $("#stampTop").textContent = text;
 
-  var kt = kidsTabText(), kn = listWords(kidNames()) || "Kids", ktab = $("#tabKids");
-  if (ktab.textContent !== kt || ktab.parentNode.getAttribute("aria-label") !== kn){ ktab.textContent = kt; ktab.parentNode.setAttribute("aria-label", kn); $("#view-kids").setAttribute("aria-label", kn); }
+  /* School posts that need a look: a count on the kids' tab, and the
+     Today / School switch at the top of the kids' screen. */
+  var sf = hasF("school"), need = sf ? needList(schoolPosts()).length : 0, nt = need > 9 ? "9+" : String(need);
+  var kt = kidsTabText(), kn = listWords(kidNames()) || "Kids", ktab = $("#tabKids"), ka = ktab.parentNode;
+  var kl = kn + (need ? ", " + plural(need, "school post needs", "school posts need") + " a look" : "");
+  if (ktab.textContent !== kt || ka.getAttribute("aria-label") !== kl){ ktab.textContent = kt; ka.setAttribute("aria-label", kl); $("#view-kids").setAttribute("aria-label", kn); }
+  var dot = $("#tabDot");
+  dot.hidden = !need;
+  if (dot.textContent !== nt) dot.textContent = nt;
+  ka.classList.toggle("has-dot", !!need);
+  var ks = $("#kSwitch"), showKs = sf && (v === "kids" || v === "school"), sch = v === "school";
+  $(".top").classList.toggle("has-ks", showKs);
+  ks.hidden = !showKs;
+  var kh = !showKs ? "" : '<a class="ks-b' + (sch ? "" : " is-on") + '" href="#kids"' + (sch ? "" : ' aria-current="page"') + ">Today</a>" +
+    '<a class="ks-b' + (sch ? " is-on" : "") + '" href="#school"' + (sch ? ' aria-current="page"' : "") + ' aria-label="School' + (need ? ", " + plural(need, "post needs", "posts need") + " a look" : "") + '">School' +
+    (need ? '<span class="ks-n" aria-hidden="true">' + nt + "</span>" : "") + "</a>";
+  if (kh !== ksHTML){ ksHTML = kh; ks.innerHTML = kh; }
   $$(".tab").forEach(function(a){
-    var on = a.getAttribute("data-tab") === v;
+    var on = a.getAttribute("data-tab") === (sch ? "kids" : v);
     a.classList.toggle("is-active", on);
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -2683,6 +2859,253 @@ function renderKids(){
 function kidMore(b){ b.parentNode.classList.toggle("is-more", b.scrollHeight - b.scrollTop - b.clientHeight > 8); }
 
 /* =====================================================================
+   RENDER: School
+   School mail that the family's Google script has read, on the other side
+   of the kids' screen. A post here is {id, at (a Date), from, kid (a kid's
+   id, or "" for the whole school), title, text, kind ("action", "info" or
+   "newsletter"), dates [{d, time, what}], link, seen}.
+   ===================================================================== */
+/* The sample's school mail, made up like the rest of the sample. Its dates
+   are worked out from today, so there is always something this week and next. */
+function samplePosts(){
+  var t = now(), k0 = DATA.kids[0] || "", k1 = DATA.kids[1] || k0;
+  var day = function(n){ return new Date(t.getFullYear(), t.getMonth(), t.getDate() + n); };
+  var at = function(back, h, m){ var x = day(-back); x.setHours(h, m, 0, 0); return x; };
+  /* The first school day at least n days from today. */
+  var sday = function(n){ var x = day(n); while (!isSchoolDay(x.getDay())) x = new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1); return x; };
+  var words = function(x){ return DAYS[x.getDay()] + ", " + MONTHS[x.getMonth()] + " " + x.getDate(); };
+  var party = sday(8), trip = sday(6), slip = sday(2), early = sday(3), fair = sday(1), test = sday(5);
+  var post = function(id, back, h, m, from, kid, title, text, kind, dates, seen){
+    return { id: id, at: at(back, h, m), from: from, kid: kid, title: title, text: text, kind: kind, dates: dates, link: "", seen: !!seen };
+  };
+  return [
+    post("s1", 0, 7, 40, "Ms. Rivera", k0, "Winter party sign up",
+      "Hi families! Our class winter party is on " + words(party) + " from 8:30 to 9:15. Please sign up to bring a snack or to help at a craft table. Thank you!",
+      "action", [{ d: party, time: "8:30 to 9:15", what: "Class winter party" }]),
+    post("s2", 1, 15, 20, "Mr. Chen", k1, "Field trip permission slip",
+      "We are visiting the science museum on " + words(trip) + ". Please sign the permission slip and send it back by " + DAYS[slip.getDay()] + ". Lunch is provided.",
+      "action", [{ d: slip, time: "", what: "Permission slip due" }, { d: trip, time: "", what: "Science museum field trip" }]),
+    post("s3", 1, 18, 5, "Maple Grove Elementary", "", "Early release",
+      "School lets out at 12:30 on " + words(early) + " for teacher training. After school care is open until 6 PM.",
+      "action", [{ d: early, time: "12:30", what: "School lets out early" }]),
+    post("s4", 2, 7, 45, "Mrs. Patel", k1, "Message from Mrs. Patel",
+      "Could you send a spare pair of socks in the backpack? Thank you!", "action", [], true),
+    post("s5", 3, 16, 30, "Maple Grove Elementary", "", "Book fair this week",
+      "The book fair is open in the library before and after school. Families can shop on " + words(fair) + " from 3:15 to 4:30.",
+      "info", [{ d: fair, time: "3:15 to 4:30", what: "Book fair for families" }]),
+    post("s6", 4, 19, 0, "Ms. Rivera", k0, "Weekly newsletter",
+      "This week we finished our fractions unit. Spelling test on " + words(test) + ". Keep reading 20 minutes a night!",
+      "newsletter", [{ d: test, time: "", what: "Spelling test" }]),
+    post("s7", 6, 12, 0, "Coach Brooks", "", "Rainy day pickup",
+      "On rainy days, car riders are picked up at the gym doors.", "info", []),
+    post("s8", 20, 10, 0, "Maple Grove Elementary", "", "Fall photos are ready",
+      "Fall photos are ready to order online. Prints arrive in about two weeks.", "info", [], true)
+  ];
+}
+/* "2026-12-07" or "2026-12-07T14:52:00", read as this screen's own time. */
+function stampOf(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(String(s || ""));
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) : null;
+}
+/* The script's For column names a kid as the School senders tab has it. */
+function kidOf(name){
+  var low = String(name || "").trim().toLowerCase(), id = slug(name);
+  if (!low) return "";
+  if (DATA.kids.indexOf(id) >= 0) return id;
+  for (var i = 0; i < DATA.kids.length; i++){
+    if ((person(DATA.kids[i]).words || []).some(function(w){ return String(w).trim().toLowerCase() === low; })) return DATA.kids[i];
+  }
+  return "";
+}
+/* The script's school posts, checked one by one: a damaged row is left out. */
+function takeSchool(src){
+  var out = [], ids = {};
+  if (src instanceof Array) src.forEach(function(x){
+    if (!x || typeof x !== "object") return;
+    var id = String(x.id == null ? "" : x.id).trim(), at = stampOf(x.at), ds = x.dates, dates = [];
+    if (!id || ids[id] || !at) return;
+    ids[id] = 1;
+    if (typeof ds === "string"){ try { ds = JSON.parse(ds); } catch (e) { ds = []; } }
+    (ds instanceof Array ? ds : []).forEach(function(d){
+      var dt = d && typeof d === "object" ? stampOf(d.date) : null;
+      if (dt && dates.length < 6) dates.push({ d: dt, time: plain(d.time).slice(0, 40), what: plain(d.what).slice(0, 90) });
+    });
+    /* Never the sign-in part of a link, even if a hand-typed row has one. */
+    var link = String(x.link || "").trim().split("?")[0].split("#")[0];
+    out.push({ id: id, at: at, from: plain(x.from).slice(0, 80) || "School", kid: kidOf(x["for"]), title: plain(x.title).slice(0, 160) || "School post",
+      text: plain(x.text).slice(0, 1200), kind: /^(action|info|newsletter)$/.test(x.kind) ? x.kind : "info", dates: dates,
+      link: /^https:\/\/[^\s"'<>]+$/.test(link) ? link : "", seen: yes(x.seen) });
+  });
+  LIVE.school = out;
+}
+/* Every post, newest first, with Got it taps that have not reached the
+   Sheet yet laid over them. */
+function schoolPosts(){
+  var marks = {}, list;
+  if (!LINK){ list = samplePosts(); marks = state.seen || {}; }
+  else {
+    list = LIVE.school;
+    outbox.forEach(function(op){ if (op && op.t === "school-seen" && op.id) marks[op.id] = !!op.on; });
+  }
+  return list.map(function(p){ return Object.assign({}, p, { seen: Object.prototype.hasOwnProperty.call(marks, p.id) ? !!marks[p.id] : p.seen }); })
+    .sort(function(a, b){ return b.at - a.at; });
+}
+function needList(posts){ return posts.filter(function(p){ return p.kind === "action" && !p.seen; }); }
+function today0(){ var t = now(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+/* "8:30 to 9:15" or "6 PM" as minutes, so one day's rows go in order. No time comes first. */
+function clockOf(s){
+  var m = /(\d{1,2})(?::(\d{2}))?\s*([ap])?/i.exec(s || "");
+  if (!m) return -1;
+  var h = +m[1] % 12;
+  if (m[3] ? /p/i.test(m[3]) : h < 7) h += 12;
+  return h * 60 + (+m[2] || 0);
+}
+/* Coming up: every date in every post over the next three weeks, once each. */
+function upList(posts){
+  var t0 = today0(), rows = [], byKey = {};
+  posts.forEach(function(p){
+    var mine = {};
+    p.dates.forEach(function(x){
+      var n = dayDiff(t0, x.d), iso = isoDay(x.d), key = iso + "|" + slug(x.what || p.title).slice(0, 40);
+      if (n < 0 || n > 21 || mine[iso]) return;
+      mine[iso] = 1;
+      var row = byKey[key];
+      if (row){ if (p.kid && row.kids.indexOf(p.kid) < 0) row.kids.push(p.kid); return; }
+      row = byKey[key] = { d: x.d, n: n, time: x.time, what: x.what, p: p, kids: p.kid ? [p.kid] : [] };
+      rows.push(row);
+    });
+  });
+  return rows.sort(function(a, b){ return a.n - b.n || clockOf(a.time) - clockOf(b.time) || b.p.at - a.p.at; });
+}
+/* Everything else: the last two weeks of posts that do not need a look. */
+function elseList(posts){
+  var cut = today0().getTime() - 14 * 86400000;
+  return posts.filter(function(p){ return !(p.kind === "action" && !p.seen) && p.at.getTime() >= cut; });
+}
+function mon3(d){ return MONTHS[d.getMonth()].slice(0, 3) + " " + d.getDate(); }
+/* When a post came in: "today at 2:52 PM", "yesterday", "Thursday", "Nov 28". */
+function cameWords(at){
+  var n = dayDiff(at, now());
+  if (n <= 0) return "today at " + fmtMin(minsOf(at));
+  if (n === 1) return "yesterday";
+  return n < 7 ? DAYS[at.getDay()] : mon3(at);
+}
+/* A date found in a post: "Today", "Tomorrow" or "Fri, Dec 18", then its time. */
+function dateWords(d, time, long){
+  var n = dayDiff(today0(), d);
+  var w = n === 0 ? "Today" : (n === 1 ? "Tomorrow" : (long ? DAYS[d.getDay()] + ", " + MONTHS[d.getMonth()] + " " + d.getDate() : DAY3[d.getDay()] + ", " + mon3(d)));
+  return w + (time ? ", " + time : "");
+}
+function postAv(p){ return p.kid ? avatar(p.kid) : '<span class="av" style="--c:var(--brand)" aria-hidden="true">' + icon("school") + "</span>"; }
+function postNeeds(p){ return p.kind === "action" && !p.seen; }
+/* A card in Needs a look. A tap on it opens the whole post. */
+function postCardHTML(p){
+  var t0 = today0(), ahead = p.dates.filter(function(x){ return dayDiff(t0, x.d) >= 0; }).sort(function(a, b){ return a.d - b.d; });
+  var chips = ahead.slice(0, 2).map(function(x){ return '<span class="sdate">' + esc(dateWords(x.d, x.time)) + "</span>"; }).join("") +
+    (ahead.length > 2 ? '<span class="sdate">Plus ' + (ahead.length - 2) + " more</span>" : "");
+  var open = 'data-act="sch-open" data-id="' + esc(p.id) + '"';
+  return '<article class="sp" style="--c:' + (p.kid ? person(p.kid).color : "var(--brand)") + '" ' + open + ">" +
+    '<button type="button" class="sp-main" ' + open + ">" + postAv(p) + '<span class="sp-body"><span class="sp-from">' + esc(p.from) +
+    "<i>" + esc(p.kid ? " for " + person(p.kid).name + ", " + cameWords(p.at) : ", " + cameWords(p.at)) + "</i></span>" +
+    '<b class="sp-t">' + esc(p.title) + "</b>" + (p.text ? '<span class="sp-x">' + esc(p.text) + "</span>" : "") + "</span></button>" +
+    '<div class="sp-foot"><span class="sp-dates">' + chips + '</span><button type="button" class="btn sp-ok" data-act="sch-seen" data-id="' + esc(p.id) + '" data-on="1" aria-label="Got it: ' + esc(p.title) + '">' + icon("check") + "Got it</button></div></article>";
+}
+/* A row in Coming up, and a date inside an open post. */
+function upRowHTML(r){
+  var d = r.d, when = r.n === 0 ? "Today" : (r.n === 1 ? "Tomorrow" : "");
+  return '<button type="button" class="cu' + (r.n === 0 ? " is-today" : "") + '" data-act="sch-open" data-id="' + esc(r.p.id) + '" aria-label="' + esc(dateWords(d, r.time, true) + ". " + r.p.title + (r.what ? ". " + r.what : "")) + '">' +
+    '<span class="cu-d"><b>' + DAY3[d.getDay()] + "</b><span>" + d.getDate() + "</span></span>" +
+    '<span class="cu-t"><b>' + esc(r.p.title) + "</b><small>" + esc([when, r.time, r.what].filter(Boolean).join(", ")) + "</small></span>" +
+    (r.kids.length ? '<span class="avs">' + r.kids.map(avatar).join("") + "</span>" : postAv(r.p)) + "</button>";
+}
+/* One line per post: Everything else, and the full list. */
+function rowHTML(p, back){
+  var need = postNeeds(p);
+  return '<button type="button" class="eo' + (need ? " is-need" : "") + '" data-act="sch-open" data-id="' + esc(p.id) + '"' + (back ? ' data-back="1"' : "") +
+    ' aria-label="' + esc(p.title + ", from " + p.from + ", " + mon3(p.at) + (need ? ". Needs a look." : "")) + '">' + postAv(p) +
+    '<span class="eo-d">' + mon3(p.at) + '</span><span class="eo-f">' + esc(p.from) + '</span><span class="eo-t">' + esc(p.title) + "</span></button>";
+}
+function renderSchool(){
+  var v = $("#view-school"), posts = schoolPosts(), need = needList(posts), up = upList(posts), rest = elseList(posts), slid = {};
+  $$(".sc-list", v).forEach(function(b){ slid[b.getAttribute("data-k")] = b.scrollTop; });
+  var box = function(k, html){ return '<div class="sc-box"><div class="sc-list" data-k="' + k + '">' + html + "</div></div>"; };
+  var needHTML = need.length ? need.map(postCardHTML).join("") : '<p class="sc-empty">' + (LINK && !posts.length
+    ? "<b>No school mail yet.</b>To turn it on, open the family Sheet and choose Family Hub, then Turn on school mail."
+    : "<b>All caught up.</b>Nothing from school needs a look right now.") + "</p>";
+  v.innerHTML =
+    '<section class="sc-card card sc-need" aria-label="Needs a look"><div class="sc-h"><h2 class="h2">Needs a look</h2><span class="sc-n">' + (need.length ? plural(need.length, "post", "posts") : "") + "</span></div>" + box("need", needHTML) + "</section>" +
+    '<div class="sc-col">' +
+      '<section class="sc-card card sc-up" aria-label="Coming up"><div class="sc-h"><h2 class="h2">Coming up</h2><span class="sc-n">Next 3 weeks</span></div>' +
+        box("up", up.length ? up.map(upRowHTML).join("") : '<p class="sc-empty">No school dates in the next three weeks.</p>') + "</section>" +
+      '<section class="sc-card card sc-else" aria-label="Everything else"><div class="sc-h"><h2 class="h2">Everything else</h2><span class="sc-n">Last 2 weeks</span></div>' +
+        box("else", rest.length ? rest.map(function(p){ return rowHTML(p, false); }).join("") : '<p class="sc-empty">Nothing else from school in the last two weeks.</p>') +
+        (posts.length ? '<button type="button" class="dbtn sc-older" data-act="sch-older">See older</button>' : "") + "</section>" +
+    "</div>";
+  $$(".sc-list", v).forEach(function(b){ var top = slid[b.getAttribute("data-k")]; if (top) b.scrollTop = top; kidMore(b); });
+}
+
+/* ----- one post, or the whole list, over the screen -----
+   It closes on Close, a tap outside it, Escape, and leaving the screen.
+   The wall never leaves the page: only a phone gets the post's own link. */
+var postHTML = "", postKey = "";
+function renderPost(){
+  var q = ui.post, el = $("#sch");
+  if (!q) return;
+  if (!hasF("school")){ closePost(); return; }
+  var posts = schoolPosts(), html, acts = "", label;
+  if (q.older){
+    label = "All school posts";
+    html = '<div class="pk-head"><div><h2 class="h2">All school posts</h2><p>' + plural(posts.length, "post", "posts") + ", newest first. Tap one to read it.</p></div></div>" +
+      '<div class="pk-box"><div class="pk-list sd-list">' + (posts.map(function(p){ return rowHTML(p, true); }).join("") || '<p class="sc-empty">No school posts yet.</p>') + "</div></div>";
+  } else {
+    var p = posts.filter(function(x){ return x.id === q.id; })[0];
+    if (!p){ closePost(); return; }
+    var need = postNeeds(p), t0 = today0(), came = dayDiff(p.at, now());
+    var dates = p.dates.slice().sort(function(a, b){ return a.d - b.d; }).map(function(x){
+      var n = dayDiff(t0, x.d);
+      return '<li class="cu' + (n < 0 ? " is-past" : (n === 0 ? " is-today" : "")) + '"><span class="cu-d"><b>' + DAY3[x.d.getDay()] + "</b><span>" + x.d.getDate() + "</span></span>" +
+        '<span class="cu-t"><b>' + esc(dateWords(x.d, x.time, true)) + "</b><small>" + esc(x.what) + "</small></span></li>";
+    }).join("");
+    label = p.title;
+    html = '<div class="pk-head sd-head">' + postAv(p) + '<div><h2 class="h2">' + esc(p.title) + "</h2><p>" +
+      esc("From " + p.from + (p.kid ? ", for " + person(p.kid).name : "") + ". Sent " + (came <= 0 ? "today" : (came === 1 ? "yesterday" : DAYS[p.at.getDay()] + ", " + MONTHS[p.at.getMonth()] + " " + p.at.getDate())) + " at " + fmtMin(minsOf(p.at)) + ".") + "</p>" +
+      '<span class="sd-tag' + (need ? " is-need" : "") + '">' + (need ? "Needs a look" : (p.kind === "newsletter" ? "Newsletter" : (p.kind === "action" ? "Looked at" : "School news"))) + "</span></div></div>" +
+      (p.text ? '<div class="pk-box sd-box"><div class="sd-text">' + esc(p.text) + "</div></div>" : "") +
+      (dates ? '<ul class="sd-dates" aria-label="Dates">' + dates + "</ul>" : "");
+    if (p.kind === "action") acts += '<button type="button" class="btn' + (p.seen ? " is-ghost" : "") + '" data-act="sch-seen" data-id="' + esc(p.id) + '" data-on="' + (p.seen ? "0" : "1") + '">' + (p.seen ? "Put back" : icon("check") + "Got it") + "</button>";
+    if (p.link && phoneMQ.matches) acts += '<a class="btn is-ghost sd-link" href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer">' + (/parentsquare\.com/i.test(p.link) ? "Open in ParentSquare" : "Open the post") + "</a>";
+    if (q.back) acts += '<button type="button" class="btn is-ghost" data-act="sch-back">All posts</button>';
+  }
+  acts += '<button type="button" class="btn is-ghost" data-act="sch-close">Close</button>';
+  html = '<div class="pk-card card sd-card">' + html + '<div class="pk-acts">' + acts + "</div></div>";
+  el.setAttribute("aria-label", label);
+  var key = q.older ? "older" : "post:" + q.id, same = key === postKey && !el.hidden;
+  if (html === postHTML && same) return;
+  var keep = same ? $$(".pk-list, .sd-text", el).map(function(b){ return b.scrollTop; }) : [];
+  postHTML = html; postKey = key;
+  el.innerHTML = html;
+  el.hidden = false;
+  $$(".pk-list, .sd-text", el).forEach(function(b, i){
+    if (keep[i]) b.scrollTop = keep[i];
+    else if (!same && q.older && q.keep && ui.olderTop) b.scrollTop = ui.olderTop;
+    kidMore(b);
+  });
+}
+function openPost(q){
+  closePick();
+  ui.post = q;
+  renderPost();
+  if (!ui.post) return;
+  var b = $("#sch .pk-card button");
+  if (b){ try { b.focus({ preventScroll: true }); } catch (e) { /* a tap still works */ } }
+}
+function closePost(){
+  var el = $("#sch");
+  ui.post = null; postHTML = ""; postKey = "";
+  if (el && !el.hidden){ el.hidden = true; el.innerHTML = ""; }
+}
+
+/* =====================================================================
    RENDER: Lists
    ===================================================================== */
 function listItemsHTML(name){
@@ -2967,6 +3390,11 @@ function renderView(){
   if (v === "home") renderHome();
   else if (v === "week") renderWeek();
   else if (v === "kids") renderKids();
+  else if (v === "school"){
+    /* The script no longer has school mail: back to the Today side. */
+    if (hasF("school")) renderSchool();
+    else { try { history.replaceState(null, "", location.pathname + location.search + "#kids"); } catch (e) { /* route() still goes to Today */ } route(); }
+  }
   else if (v === "lists") renderLists();
   else if (v === "dinner") renderDinner();
   else if (v === "setup"){ if (!$("#view-setup").firstChild) renderSetup(); }
@@ -2977,6 +3405,7 @@ function renderAll(){
   renderView();
   renderDemo();
   if (ui.pick) renderPick();
+  if (ui.post) renderPost();
 }
 
 /* =====================================================================
@@ -3153,6 +3582,44 @@ function payAct(act, el){
   renderKids();
 }
 
+/* Got it (on) or Put back (off) on a school post: shown at once, then sent. */
+function setSeen(id, on){
+  var p = schoolPosts().filter(function(x){ return x.id === id; })[0];
+  if (!p || p.kind !== "action" || p.seen === on) return false;
+  if (!LINK){ (state.seen || (state.seen = {}))[id] = on; save(); return true; }
+  LIVE.school.forEach(function(x){ if (x.id === id) x.seen = on; });
+  push({ t: "school-seen", id: id, on: on });
+  /* The saved copy follows, so a reload shows it the same way. */
+  try {
+    var b = JSON.parse(window.localStorage.getItem(BUNDLE_KEY) || "null");
+    if (b && b.school instanceof Array){
+      b.school.forEach(function(x){ if (x && String(x.id) === id) x.seen = on; });
+      window.localStorage.setItem(BUNDLE_KEY, JSON.stringify(b));
+    }
+  } catch (e) { /* the next sync brings it */ }
+  return true;
+}
+/* Every School tap: the cards and rows, See older, and the open post. */
+function schoolAct(act, el){
+  var id = el.getAttribute("data-id"), back = el.getAttribute("data-back") === "1";
+  if (!hasF("school")) return;
+  if (act === "sch-open"){
+    if (back){ var l = $("#sch .pk-list"); ui.olderTop = l ? l.scrollTop : 0; }
+    openPost({ id: id, back: back });
+  }
+  else if (act === "sch-older"){ ui.olderTop = 0; openPost({ older: true }); }
+  else if (act === "sch-back"){ openPost({ older: true, keep: true }); }
+  else if (act === "sch-close"){ closePost(); }
+  else if (act === "sch-seen"){
+    var on = el.getAttribute("data-on") === "1", fromList = !!(ui.post && ui.post.back);
+    if (!setSeen(id, on)) return;
+    if (fromList) openPost({ older: true, keep: true }); else closePost();
+    renderTop();
+    if (ui.view === "school") renderSchool();
+    toast(on ? "Got it. Moved to Everything else." : "Put back in Needs a look.", "var(--brand)");
+  }
+}
+
 var toastTimer = null;
 function stagePoint(el){
   var s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -3195,6 +3662,7 @@ stage.addEventListener("click", function(ev){
   var el = ev.target.closest("[data-act]");
   if (!el){
     if (ui.pick && !ev.target.closest(".pk-card")) closePick();
+    if (ui.post && !ev.target.closest(".sd-card")) closePost();
     if (ui.demoOpen && !ev.target.closest("#demoPanel")){ ui.demoOpen = false; renderTop(); renderDemo(); }
     return;
   }
@@ -3204,6 +3672,7 @@ stage.addEventListener("click", function(ev){
   else if (/^(dinner-|night-pick$|pk-)/.test(act)){ dinnerAct(act, el); }
   else if (act.indexOf("give-") === 0){ giveAct(act, el); }
   else if (act.indexOf("pay-") === 0){ payAct(act, el); }
+  else if (act.indexOf("sch-") === 0){ schoolAct(act, el); }
   else if (act === "li-toggle"){
     var it = state.lists[name].filter(function(i){ return i.id === id; })[0];
     if (it){ it.done = !it.done; save(); push({ t: "list-set", list: name, id: id, done: it.done }); ui.just = { key: id }; keepDrafts(); renderLists(); ui.just = null; }
@@ -3245,7 +3714,7 @@ function keepDrafts(){
 }
 stage.addEventListener("scroll", function(ev){
   var b = ev.target;
-  if (b && b.classList && (b.classList.contains("kid-body") || b.classList.contains("pk-list") || b.classList.contains("is-many"))) kidMore(b);
+  if (b && b.classList && (b.classList.contains("kid-body") || b.classList.contains("pk-list") || b.classList.contains("is-many") || b.classList.contains("sc-list") || b.classList.contains("sd-text"))) kidMore(b);
 }, true);
 /* A setup link pasted into the first Connect box connects straight away. */
 stage.addEventListener("paste", function(ev){
@@ -3279,14 +3748,21 @@ stage.addEventListener("submit", function(ev){
 });
 
 /* ===== routing ===== */
-var VIEWS = ["home", "week", "kids", "lists", "dinner", "setup"];
+var VIEWS = ["home", "week", "kids", "school", "lists", "dinner", "setup"];
 function route(){
   var h = (location.hash || "").replace("#", "");
   var v = VIEWS.indexOf(h) >= 0 ? h : "home";
+  /* School is the other side of the kids' screen. An older script has no
+     school mail, so the kids' screen opens on Today instead. */
+  if (v === "school" && !hasF("school")){
+    v = "kids";
+    try { history.replaceState(null, "", location.pathname + location.search + "#kids"); } catch (e) { /* the address keeps #school */ }
+  }
   if (ui.view === "lists" && v !== "lists") keepDrafts();
   if (v !== "lists") endEdit();
   if (v !== "setup") closeCrop();
   closePick();
+  closePost();
   var came = ui.view !== v;
   ui.view = v;
   /* A tab a girl picked on Kids lasts for that visit. Next time each panel
@@ -3318,7 +3794,11 @@ function armIdle(){
 /* A tap anywhere keeps list Edit mode open for another minute, and the
    dinner picker open for another 30 seconds. */
 ["pointerdown", "keydown"].forEach(function(n){ document.addEventListener(n, function(){ if (ui.editTimer) armEdit(); if (ui.pick) armPick(); }, { passive: true }); });
-document.addEventListener("keydown", function(ev){ if (ui.pick && (ev.key === "Escape" || ev.key === "Esc")) closePick(); });
+document.addEventListener("keydown", function(ev){
+  if (ev.key !== "Escape" && ev.key !== "Esc") return;
+  if (ui.pick) closePick();
+  if (ui.post) closePost();
+});
 
 /* ===== the minute tick ===== */
 var lastMinute = -1, lastBlock = "", tickFails = 0, HEAL_KEY = "familyHub.healed";
@@ -3343,6 +3823,7 @@ function tick(){
     if (ui.view === "home") renderHome();
     else if (ui.view === "week") renderWeek();
     else if (ui.view === "kids" && (turned || t.getMinutes() === 0)) renderKids();
+    else if (ui.view === "school" && t.getMinutes() === 0) renderSchool();
     tickFails = 0;
   } catch (err) {
     /* Whatever went wrong, the clock must never stand still. After three
@@ -3647,6 +4128,7 @@ function applyBundle(b, fromSavedCopy){
   DATA.weather.place = cfg.place; DATA.weather.url = cfg.wxUrl;
   LIVE.features = (b.features instanceof Array) ? b.features.map(String) : [];
   takePhotos(hasF("photos") ? b.photos : null);
+  takeSchool(hasF("school") ? b.school : null);
   LIVE.pay = (hasF("pay") && b.pay && typeof b.pay === "object") ? b.pay : {};
   LIVE.on = true; LIVE.dirty = true;
   applyFamilyName();
