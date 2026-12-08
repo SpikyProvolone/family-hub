@@ -36,9 +36,9 @@ The script asks Google for the narrowest access that works: read-only calendar, 
 When `apps-script/` changes (version 1.1.0 is a change like this), do these steps once:
 
 1. In Apps Script, paste in both `Code.gs` and `appsscript.json` again, replacing what is there, and save.
-2. Reload the Sheet and run Family Hub, "1. Set up the tabs". It adds the new tabs, columns and settings and leaves your rows alone. Google asks for the new permissions here (read-only Gmail and the hourly check). Say yes.
-3. For school news: fill in the School senders tab, then run "4. Turn on school mail".
-4. Publish the new version: Deploy, Manage deployments, the pencil, Version: New version, Deploy. The web app address stays the same, so every screen stays connected.
+2. Reload the Sheet and run Family Hub, "1. Set up the tabs". It adds the new tabs, columns and settings and leaves your rows alone. Google asks for the new permissions here (read-only Gmail and the hourly check). If it says Google hasn't verified this app, that is normal for a script you wrote yourself: choose Advanced, then Go to the project, then allow.
+3. For school news: fill in the School senders tab, then run "4. Turn on school mail". Run it from the Google account that gets the school emails, since it reads the mailbox of whoever turns it on.
+4. Publish the new version: Deploy, Manage deployments, the pencil, Version: New version, Deploy. The web app address stays the same, so every screen stays connected. Do this after step 2, never before: until the new permissions are accepted, every screen says it cannot reach Google.
 
 The page also works with an older script. It just hides what that script cannot do yet: Edit on the lists, photos, chore money, handing out chores, and the School switch.
 
@@ -71,7 +71,7 @@ On a phone, each kid's chores end with Give a chore, which hands out any chore f
 
 ## School mail
 
-The hub can read school emails from ParentSquare and show the posts that need a look, with any dates it finds in them. In the Sheet, run Family Hub, "4. Turn on school mail". It reads the mail once, then checks again every hour ("Check school mail now" does it on the spot). It only reads mail that matches the School mail search setting, never sends or changes mail, and never keeps the sign-in part of a post's link.
+The hub can read school emails from ParentSquare and show the posts that need a look, with any dates it finds in them. In the Sheet, run Family Hub, "4. Turn on school mail". It reads the mail once, then checks again every hour ("Check school mail now" does it on the spot, and "Turn off school mail" stops the hourly check). It reads the mailbox of whoever turns it on. It only reads mail that matches the School mail search setting, never sends or changes mail, and never keeps the sign-in part of a post's link.
 
 On the kids' tab, switch from Today to School:
 

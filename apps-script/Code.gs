@@ -11,8 +11,11 @@
  * Nothing personal is written in this file. Calendar addresses live in the
  * Sheet's Calendars tab and the passphrase lives in Script Properties.
  *
- * After any change to this code the web app must be published again:
- * Deploy, Manage deployments, the pencil, Version: New version, Deploy.
+ * After pasting a new version: save, reload the Sheet, run Family Hub,
+ * 1. Set up the tabs, and accept any new Google permissions FIRST. Only then
+ * publish it again: Deploy, Manage deployments, the pencil, Version: New
+ * version, Deploy. Publishing before the permissions are accepted makes
+ * every screen say it cannot reach Google until they are.
  */
 
 var VERSION = "1.1.0";
@@ -613,7 +616,9 @@ function payVersion_() {
 }
 
 function payVersionUp_() {
-  try { PropertiesService.getScriptProperties().setProperty("PAY_VERSION", String(Date.now())); }
+  /* The time plus a random tail, so two changes in the same millisecond
+     still get different numbers. */
+  try { PropertiesService.getScriptProperties().setProperty("PAY_VERSION", Date.now() + "." + Math.random().toString(36).slice(2, 8)); }
   catch (err) { console.error(err); }
 }
 
@@ -772,6 +777,14 @@ function schoolSync() {
   lock.waitLock(20000);
   try {
     var sh = tab_(ss, "School");
+    /* Two runs can overlap (the hourly check and "Check school mail now").
+       Look again inside the lock so the same post is never added twice. */
+    var have = {}, haveLinks = {};
+    rows_(ss, "School").forEach(function (r) {
+      have[String(r[0] || "").trim()] = 1;
+      if (String(r[8] || "").trim()) haveLinks[String(r[8]).trim()] = 1;
+    });
+    rows = rows.filter(function (r) { return !have[r[0]] && !(r[8] && haveLinks[r[8]]); });
     if (rows.length) {
       var r = sh.getLastRow() + 1;
       if (r + rows.length - 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), rows.length + 20);
@@ -1191,6 +1204,13 @@ function psDates_(parts, when) {
       re = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\b/g;
       while ((m = re.exec(sen))) {
         spans.push([m.index, m.index + m[0].length]);
+        /* "1/2 day", "3/4 combo class", "grades 3/4": a fraction or a class,
+           not a date. */
+        if (!m[3] && m[1].length === 1 && m[2].length === 1) {
+          var before = sen.slice(Math.max(0, m.index - 10), m.index);
+          var after = sen.slice(m.index + m[0].length, m.index + m[0].length + 10);
+          if (/^\s*(-?\s*day|days|cup|cups|combo|class|classes|of|inch|mile|hour|grade)\b/i.test(after) || /(grades?|classes|class)\s*$/i.test(before)) continue;
+        }
         var y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : 0;
         var d2 = (+m[1] >= 1 && +m[1] <= 12) ? psMonthDay_(+m[1] - 1, +m[2], y, base) : null;
         if (d2) found.push({ at: m.index, d: d2 });
@@ -1242,6 +1262,7 @@ function onOpen() {
     .addItem("4. Turn on school mail", "menuSchoolOn")
     .addSeparator()
     .addItem("Check school mail now", "menuSchoolNow")
+    .addItem("Turn off school mail", "menuSchoolOff")
     .addItem("Make a new passphrase", "menuNewPassphrase")
     .addToUi();
 }
@@ -1302,7 +1323,16 @@ function menuSchoolOn() {
   catch (e) { say_("School mail", "School mail could not be read yet. " + e.message); return; }
   var on = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "schoolSync"; });
   if (!on) ScriptApp.newTrigger("schoolSync").timeBased().everyHours(1).create();
-  say_("School mail", "School mail is on. " + schoolWords_(added) + " The hub checks for new school mail every hour.\n\nFill in the School senders tab so each teacher's posts go with the right kid.");
+  say_("School mail", "School mail is on. " + schoolWords_(added) + " The hub checks for new school mail every hour.\n\nIt reads the mailbox of whoever turned it on, so only the person who gets the school emails should do this step.\n\nFill in the School senders tab so each teacher's posts go with the right kid.");
+}
+
+/* Stops the hourly check. Rows already on the School tab stay. */
+function menuSchoolOff() {
+  var n = 0;
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === "schoolSync") { ScriptApp.deleteTrigger(t); n++; }
+  });
+  say_("School mail", n ? "School mail is off. The hub stops checking for new school mail. Posts already on the School tab stay." : "School mail was already off for your account.");
 }
 
 function menuSchoolNow() {

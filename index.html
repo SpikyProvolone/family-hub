@@ -237,8 +237,8 @@ html[data-decor="off"] .lights .glass{animation:none}
 .demo-pill:active{transform:scale(.96);background:var(--bg-deep)}
 /* The Today / School switch on the kids' screen. On the wall it takes the
    date's place in the top bar, so the girls' panels keep all their room. */
-.ks{flex:none;display:flex;align-items:center;gap:4px;height:48px;padding:4px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
-.ks-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;font-size:19px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.ks{flex:none;display:flex;align-items:center;gap:4px;height:52px;padding:4px;border-radius:26px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.ks-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:22px;font-size:19px;font-weight:800;color:var(--ink-2);white-space:nowrap}
 .ks-b.is-on{background:var(--brand);color:var(--on-brand)}
 .ks-b:not(.is-on):active{background:var(--bg-deep)}
 .ks-n{min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:18px;font-weight:900;line-height:28px;text-align:center}
@@ -624,8 +624,9 @@ html[data-decor="off"] .lights .glass{animation:none}
 .sp-main{display:flex;align-items:flex-start;gap:12px;width:100%;min-width:0;text-align:left}
 .sp-main .av{width:44px;height:44px;font-size:21px;box-shadow:none}
 .sp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sp-from{font-size:18px;font-weight:800;line-height:1.2;color:color-mix(in srgb,var(--c) 72%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-from i{font-style:normal;font-weight:600;color:var(--ink-2)}
+.sp-from{display:flex;min-width:0;font-size:18px;font-weight:800;line-height:1.2;color:color-mix(in srgb,var(--c) 72%,var(--ink));white-space:nowrap}
+.sp-who{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sp-from i{flex:none;white-space:pre;font-style:normal;font-weight:600;color:var(--ink-2)}
 .sp-t{font-size:22px;font-weight:800;line-height:1.15;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .sp-x{font-size:19px;font-weight:600;line-height:1.3;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .sp-foot{display:flex;align-items:center;gap:10px;padding-left:56px}
@@ -1025,8 +1026,8 @@ button.nt:active{transform:scale(.96)}
 
   /* Today / School: a full row of its own under the title. */
   .top.has-ks{flex-wrap:wrap;row-gap:10px}
-  .ks{order:3;flex:1 1 100%;height:46px}
-  .ks-b{flex:1 1 0;min-width:0;height:38px;padding:0 10px;font-size:16px}
+  .ks{order:3;flex:1 1 100%;height:52px}
+  .ks-b{flex:1 1 0;min-width:0;height:44px;padding:0 10px;font-size:16px}
   .ks-n{min-width:24px;height:24px;padding:0 6px;border-radius:12px;font-size:14px;line-height:24px}
   .tab-dot{top:2px;left:calc(50% + 5px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:12px;line-height:20px;box-shadow:0 0 0 2px var(--nav-bg)}
   .tab.is-active .tab-dot{box-shadow:0 0 0 2px var(--nav-active-bg)}
@@ -2496,7 +2497,7 @@ function tomorrowHTML(t){
   }).join("") : '<div class="tm-row muted">Nothing special to pack.</div>';
   /* Tomorrow's dinner: the one planned for that night, or how many are still
      to be picked from. Saturday's tomorrow is next week's plan. */
-  var tdn = dinnerAt(d + 1), left = d + 1 <= 6 ? pickable(d + 1).length : 0;
+  var tdn = dinnerAt(d + 1), left = d + 1 <= 6 ? pickable(d + 1).filter(function(m){ return nightOf(m) == null; }).length : 0;
   var dinWords = tdn ? esc(tdn.short) : (left ? plural(left, "dinner", "dinners") + " to pick from" : (d + 1 <= 6 ? esc(DATA.noPick.toLowerCase()) : "not planned yet"));
   /* Every other event gets a row here. renderHome() measures the card and
      takes rows off the end until it fits. */
@@ -3058,7 +3059,7 @@ function postCardHTML(p){
     (ahead.length > 2 ? '<span class="sdate">Plus ' + (ahead.length - 2) + " more</span>" : "");
   var open = 'data-act="sch-open" data-id="' + esc(p.id) + '"';
   return '<article class="sp" style="--c:' + (p.kid ? person(p.kid).color : "var(--brand)") + '" ' + open + ">" +
-    '<button type="button" class="sp-main" ' + open + ">" + postAv(p) + '<span class="sp-body"><span class="sp-from">' + esc(p.from) +
+    '<button type="button" class="sp-main" ' + open + ">" + postAv(p) + '<span class="sp-body"><span class="sp-from"><span class="sp-who">' + esc(p.from) + "</span>" +
     "<i>" + esc(p.kid ? " for " + person(p.kid).name + ", " + cameWords(p.at) : ", " + cameWords(p.at)) + "</i></span>" +
     '<b class="sp-t">' + esc(p.title) + "</b>" + (p.text ? '<span class="sp-x">' + esc(p.text) + "</span>" : "") + "</span></button>" +
     '<div class="sp-foot"><span class="sp-dates">' + chips + '</span><button type="button" class="btn sp-ok" data-act="sch-seen" data-id="' + esc(p.id) + '" data-on="1" aria-label="Got it: ' + esc(p.title) + '">' + icon("check") + "Got it</button></div></article>";
@@ -3274,7 +3275,7 @@ function renderDinner(){
     var s = mk ? "made" : (n === d ? "tonight" : (n == null ? "open" : "night"));
     var st = mk ? icon("check") + "Made " + (n === d ? "tonight" : (cols3 ? DAY3 : DAYS)[n]) : (s === "tonight" ? "Tonight" : (n == null ? "No night yet" : DAYS[n]));
     var words = mk ? "made " + (n === d ? "tonight" : DAYS[n]) : (s === "tonight" ? "planned for tonight" : (n == null ? "no night yet" : "planned for " + DAYS[n]));
-    var act = s === "tonight" ? "Tap to mark it made" : (n == null ? "Tap to pick a night" : "Tap to change");
+    var act = s === "tonight" ? "Tap to mark made or change" :(n == null ? "Tap to pick a night" : "Tap to change");
     var easy = (q && m.easy && !mk && s !== "tonight") ? '<span class="dc-easy">Good for practice night</span>' : "";
     return '<button type="button" class="dc is-' + s + (just ? " just" : "") + '" data-act="dinner-pick" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name + ", " + words + ". " + act) + '">' +
       '<span class="dc-top"><span class="plate" aria-hidden="true">' + m.emoji + '</span><span class="dc-st">' + st + "</span></span>" +
