@@ -474,8 +474,6 @@ html[data-decor="off"] .lights .glass{animation:none}
    ===================================================================== */
 #view-week{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .wk-col{--pad:10px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:var(--pad);position:relative}
-.wk-col.is-past{background:var(--bg-deep);border-color:var(--bg-deep)}
-.wk-col.is-past .wk-events,.wk-col.is-past .wk-allday{opacity:.66}
 .wk-col.is-today{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand),var(--shadow)}
 .wk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4px;min-height:98px;border-radius:13px;padding:6px 8px 4px 8px;margin:-4px -4px 0}
 .is-today .wk-head{background:var(--brand);color:var(--on-brand)}
@@ -503,7 +501,6 @@ html[data-decor="off"] .lights .glass{animation:none}
 .ev .who{font-size:18px;gap:6px;color:var(--ink)}
 .ev .av{width:32px;height:32px;box-shadow:0 0 0 2px var(--surface)}
 .wk-din{min-height:98px;border-top:2px dashed var(--line);padding-top:7px;display:flex;flex-direction:column;gap:3px}
-.is-past .wk-din{border-top-color:var(--line-strong)}
 .wk-din-k{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:800;color:var(--ink-2);line-height:1.1}
 .wk-din-k .ic{font-size:20px}
 .wk-din-k.is-quick{color:var(--label-ink);background:var(--label-bg);border-radius:8px;padding:3px 9px;align-self:flex-start;white-space:nowrap}
@@ -677,6 +674,43 @@ html[data-decor="off"] .lights .glass{animation:none}
 .nt.is-out span{color:var(--ink-2);font-weight:600}
 .nt.is-today{background:var(--surface);box-shadow:inset 0 0 0 2.5px var(--accent)}
 .nt.is-today b{color:var(--accent);letter-spacing:.03em}
+/* Tonight and the nights ahead are buttons: a tap picks that night's dinner. */
+button.nt{width:100%;min-width:0;justify-content:flex-start}
+button.nt:active{transform:scale(.96)}
+.dc.is-night .dc-st{background:var(--brand-soft);color:var(--brand-deep)}
+
+/* The dinner picker: a small card over the screen, like the photo crop. */
+.pick{position:absolute;left:0;top:0;right:0;bottom:0;z-index:37;background:var(--scrim);display:flex;overflow:auto;padding:16px}
+.pk-card{margin:auto;width:720px;max-width:100%;padding:20px 22px;display:grid;gap:14px;box-shadow:var(--shadow-pop)}
+.pk-head{display:flex;align-items:center;gap:14px;min-width:0}
+.pk-head > div{min-width:0}
+.pk-head .h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.pk-head p{font-size:19px;font-weight:700;color:var(--ink-2);margin-top:4px}
+.pk-nights{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.pk-n{min-width:0;min-height:100px;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;line-height:1.1;
+  background:var(--bg);box-shadow:inset 0 0 0 2px var(--line-strong)}
+.pk-n b{font-size:18px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.pk-n > span{font:600 30px/1 var(--font-display);font-variant-numeric:lining-nums;color:var(--ink)}
+.pk-n small{max-width:100%;font-size:18px;font-weight:700;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pk-n.is-today{box-shadow:inset 0 0 0 2.5px var(--accent)}
+.pk-n.is-today b{color:var(--accent);letter-spacing:.03em}
+.pk-n.is-on{background:var(--accent);box-shadow:none}
+.pk-n.is-on b,.pk-n.is-on > span,.pk-n.is-on small{color:var(--on-accent)}
+.pk-n:disabled{background:var(--bg-deep);box-shadow:none;cursor:default}
+.pk-n:disabled > span{color:var(--ink-2)}
+.pk-n:not(:disabled):active,.pk-d:active{transform:scale(.96)}
+.pk-box{position:relative;min-height:0}
+.pk-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:432px;overflow-y:auto;overflow-anchor:none;margin:0 -4px;padding:2px 4px}
+.pk-d{display:flex;align-items:center;gap:10px;min-width:0;min-height:64px;padding:6px 12px 6px 8px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);text-align:left}
+.pk-d .em{flex:none;width:40px;font-size:30px;line-height:1;text-align:center}
+.pk-d > span:last-child{min-width:0}
+.pk-d b{font-size:19px;font-weight:800;line-height:1.12;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pk-d small{display:block;font-size:18px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-d.is-on{background:var(--accent-soft);box-shadow:inset 0 0 0 3px var(--accent)}
+.pk-box.is-more::after{content:"More below";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:2;pointer-events:none;
+  background:var(--brand);color:var(--on-brand);font-size:18px;font-weight:800;line-height:1;padding:7px 16px 8px;border-radius:16px;white-space:nowrap;box-shadow:var(--shadow)}
+.pk-acts{display:flex;flex-wrap:wrap;gap:10px}
+.pk-acts .btn{flex:1 1 0;min-width:0}
 
 /* =====================================================================
    DEMO PANEL, TOAST, CELEBRATION
@@ -982,6 +1016,8 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 .bar.is-gap{visibility:hidden}
 .ev-t,.li-t,.ck-t{overflow-wrap:anywhere}
 .tm-row .avs,.tm-row .tm-s{flex:none}
+/* Tomorrow's dinner name gives way before the row does. */
+.tm-row.is-din .tm-s{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tm-row.is-also > span:nth-child(2),.tm-row.is-still > span:nth-child(2){min-width:0}
 .hd-foot .label{flex:none}
 .hd-foot > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -1021,6 +1057,9 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .dn-grid.is-compact .dc-note{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dn-grid.is-compact .dc-act,.dn-grid.is-compact .dc-easy{display:none}
   .dn-grid.is-many{overflow-y:auto}
+  .dn-right{position:relative}
+  .dn-right.is-more::after{content:"More below";position:absolute;left:50%;bottom:var(--nh,118px);transform:translateX(-50%);z-index:2;pointer-events:none;
+    background:var(--brand);color:var(--on-brand);font-size:18px;font-weight:800;line-height:1;padding:7px 16px 8px;border-radius:16px;white-space:nowrap;box-shadow:var(--shadow)}
   /* Kids: more than six routine items or more than two chores. Both
      panels get the same row height, worked out in renderKids(). */
   .kid.is-tight .kid-items,.kid.is-tight .kid-chores{grid-auto-rows:var(--kh);gap:6px}
@@ -1042,7 +1081,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   /* Little hands on the glass: no pinching the wall bigger and no dragging
      it about. Only the boxes that slide still slide, up and down. */
   .stage{touch-action:none}
-  .lp-items,.kid-body,.dn-grid.is-many,#view-setup{touch-action:pan-y}
+  .lp-items,.kid-body,.dn-grid.is-many,#view-setup,.pk-list{touch-action:pan-y}
   /* The keyboard is up and has made the window shorter: the wall keeps its
      size and shows its top part, where both Add rows are (see fit()). */
   .stage.is-typing{top:0;margin-top:0;transform-origin:50% 0}
@@ -1068,6 +1107,24 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .crop-card p{font-size:14px}
   .crop-frame{width:min(320px,calc(100vw - 72px),calc(100vh - 250px));height:min(320px,calc(100vw - 72px),calc(100vh - 250px))}
   .crop-zoom{font-size:15px}
+  /* The dinner picker on a phone: four nights a row, and the whole card
+     slides when it is taller than the screen. */
+  .pick{padding:12px}
+  .pk-card{padding:14px;gap:12px}
+  .pk-head{gap:10px}
+  .pk-head .plate{width:52px;height:52px;font-size:28px}
+  .pk-head p{font-size:14px}
+  .pk-nights{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .pk-n{min-height:78px;padding:6px 3px;border-radius:14px}
+  .pk-n b{font-size:12px}
+  .pk-n > span{font-size:22px}
+  .pk-n small{font-size:12px}
+  .pk-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:none;overflow:visible}
+  .pk-d{min-height:54px;padding:6px 8px 6px 6px;gap:6px;border-radius:14px}
+  .pk-d .em{width:28px;font-size:22px}
+  .pk-d b{font-size:15px}
+  .pk-d small{font-size:12px}
+  .pk-acts{gap:8px}
 }
 /* Narrow phones: a Kids tile gives its words more of the row, so a word
    like Homework stays in one piece. */
@@ -1206,6 +1263,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   </nav>
 
   <div class="demo-panel" id="demoPanel" role="dialog" aria-label="Demo controls" hidden></div>
+  <div class="pick" id="pick" role="dialog" aria-modal="true" aria-label="Pick a dinner" hidden></div>
   <div class="crop" id="crop" role="dialog" aria-modal="true" aria-label="Fit the photo" hidden></div>
   <div class="fx" id="fx" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1263,12 +1321,19 @@ var DATA = {
     { id: "game",    days: [6],    start: "18:00", title: "Game night", who: ["alex"] }
   ],
 
-  /* This week's dinner plan. Not assigned to days: the family picks each night. */
+  /* This week's dinner plan. day is the night the plan puts it on (0 to 6),
+     or null when the family picks the night. Any dinner can move nights. */
   dinners: [
-    { id: "tacos",   name: "One-Pot Taco Pasta",              short: "Taco Pasta",      emoji: "🌮", note: "One pot",     easy: true },
-    { id: "chicken", name: "Slow Cooker Italian Chicken",     short: "Italian Chicken", emoji: "🍗", note: "Slow cooker", easy: true },
-    { id: "soup",    name: "Creamy Sausage and Gnocchi Soup", short: "Gnocchi Soup",    emoji: "🍲", note: "Soup night" },
-    { id: "salad",   name: "Grilled Chicken Caesar Salad",    short: "Caesar Salad",    emoji: "🥗", note: "Grill and toss" }
+    { id: "tacos",   name: "One-Pot Taco Pasta",              short: "Taco Pasta",      emoji: "🌮", note: "One pot",     easy: true, day: null },
+    { id: "chicken", name: "Slow Cooker Italian Chicken",     short: "Italian Chicken", emoji: "🍗", note: "Slow cooker", easy: true, day: 2 },
+    { id: "soup",    name: "Creamy Sausage and Gnocchi Soup", short: "Gnocchi Soup",    emoji: "🍲", note: "Soup night", day: 4 },
+    { id: "salad",   name: "Grilled Chicken Caesar Salad",    short: "Caesar Salad",    emoji: "🥗", note: "Grill and toss", day: null }
+  ],
+  /* Next week's plan. Only the nights it names show, on the Week screen. */
+  nextDinners: [
+    { id: "chili",    name: "Turkey Chili",         short: "Turkey Chili", emoji: "🥣", note: "Slow cooker", easy: true, day: 1 },
+    { id: "fajitas",  name: "Sheet Pan Fajitas",    short: "Fajitas",      emoji: "🌯", note: "Sheet pan", day: 3 },
+    { id: "pancakes", name: "Breakfast for Dinner", short: "Pancakes",     emoji: "🥞", note: "Fun night", day: 5 }
   ],
   noPick: "Eating out or leftovers",
 
@@ -1395,6 +1460,7 @@ var DATA = {
   var L = window.HUB_LOCAL;
   if (!L || typeof L !== "object") return;
   Object.keys(L).forEach(function(k){ DATA[k] = L[k]; });
+  if (L.dinners && !L.nextDinners) DATA.nextDinners = [];
   (DATA.dinners || []).forEach(function(m){ if (m && !m.short) m.short = m.name; });
 })();
 
@@ -1503,7 +1569,7 @@ function sundayOf(t){ return new Date(t.getFullYear(), t.getMonth(), t.getDate()
 function dateOfDay(t, d){ var s = sundayOf(t); return new Date(s.getFullYear(), s.getMonth(), s.getDate() + d); }
 function blockNow(t){ var h = t.getHours(); return h < 12 ? "morning" : (h < 17 ? "afternoon" : "evening"); }
 function isEvening(t){ return t.getHours() >= 19; }
-function isSchoolDay(d){ return d >= 1 && d <= 5; }
+function isSchoolDay(d){ d = d % 7; return d >= 1 && d <= 5; }
 
 /* =====================================================================
    STATE (localStorage when it is allowed, memory when it is not)
@@ -1583,20 +1649,22 @@ function loadState(){
 function newWeek(s){ s.week = weekKey(); s.checks = {}; s.dinner = {}; }
 function save(){ try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* works without it */ } }
 var state = loadState();
-var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false, edit: {}, editTimer: null };
+var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false, edit: {}, editTimer: null, pick: null, pickTimer: null };
 
 /* =====================================================================
    DERIVED: events, routines, chores, dinner
    ===================================================================== */
-/* d is 0 (Sunday) to 6 (Saturday) of this week. 7 is next Sunday, which only
-   real calendars have: the sample week just wraps around. */
+/* d counts days from this Sunday: 0 to 6 is this week, 7 to 13 is next
+   week, which only real calendars have. The sample week just wraps around. */
+function evDay(d){ return LIVE.on ? d : d % 7; }
 function eventsOn(d){
-  if (d === 7 && !LIVE.on) d = 0;
+  d = evDay(d);
   return DATA.events.filter(function(e){ return e.days.indexOf(d) >= 0; }).sort(function(a, b){
     return (a.allDay ? -1 : toMin(a.start)) - (b.allDay ? -1 : toMin(b.start));
   });
 }
 function practiceOn(d, kid){
+  d = evDay(d);
   return DATA.events.filter(function(e){ return e.practice && e.days.indexOf(d) >= 0 && e.who.indexOf(kid) >= 0; })[0] || null;
 }
 /* m (minutes into the day) is optional: with it, a practice that is already
@@ -1669,26 +1737,93 @@ function progress(kid, d){
   return out;
 }
 
+/* Dinner nights. A dinner's night is, in this order: the night it was made,
+   the night someone planned it for on a screen ({s:"tonight", d} means
+   planned for night d, any night), no night at all when someone took it off
+   the night the Sheet gave it ({s:"none"}), and last the Sheet's own Day.
+   One dinner a night: a night planned on a screen wins over the Sheet's, and
+   two Sheet rows on one night go to the first. An older script cannot keep
+   "none", so with one the Sheet's Day is not used at all. */
 function dinnerById(id){ return DATA.dinners.filter(function(m){ return m.id === id; })[0]; }
-function dStatus(id, d){
-  var x = state.dinner[id];
-  if (!x) return "planned";
-  if (x.s === "tonight") return x.d === d ? "tonight" : "planned";
-  return x.s === "made" ? "made" : "planned";
+function isNight(n){ return typeof n === "number" && n >= 0 && n <= 6; }
+function pickOf(m){ var x = state.dinner[m.id]; return (x && typeof x === "object") ? x : null; }
+function setNight(m){ var x = pickOf(m); return (x && (x.s === "made" || x.s === "tonight") && isNight(x.d)) ? x.d : null; }
+function sheetNight(m){ return (hasF("dinner-none") && isNight(m.day)) ? m.day : null; }
+function fromSheet(m){ var x = pickOf(m); return setNight(m) == null && !(x && x.s === "none") ? sheetNight(m) : null; }
+function nightOf(m){
+  var n = setNight(m), i = DATA.dinners.indexOf(m);
+  if (n != null) return n;
+  n = fromSheet(m);
+  if (n == null) return null;
+  return DATA.dinners.some(function(o, j){ return o !== m && (setNight(o) === n || (j < i && fromSheet(o) === n)); }) ? null : n;
 }
-function tonightDinner(d){ return DATA.dinners.filter(function(m){ return dStatus(m.id, d) === "tonight"; })[0] || null; }
-function madeOn(d){ return DATA.dinners.filter(function(m){ var x = state.dinner[m.id]; return x && x.s === "made" && x.d === d; }); }
-function unmade(d){ return DATA.dinners.filter(function(m){ return dStatus(m.id, d) === "planned"; }); }
-function pinDinner(id, d){
-  DATA.dinners.forEach(function(m){ if (dStatus(m.id, d) === "tonight") delete state.dinner[m.id]; });
+function isMade(m){ var x = pickOf(m); return !!x && x.s === "made" && isNight(x.d); }
+/* The dinner on night d of this week, a made one first. */
+function dinnerOn(d){
+  var on = DATA.dinners.filter(function(m){ return nightOf(m) === d; });
+  return on.filter(isMade)[0] || on[0] || null;
+}
+function tonightDinner(d){ var m = dinnerOn(d); return (m && !isMade(m)) ? m : null; }
+function madeOn(d){ return DATA.dinners.filter(function(m){ var x = pickOf(m); return x && x.s === "made" && x.d === d; }); }
+/* Next week's dinner for night d, from the Sheet's Day only. */
+function nextOn(d){ return (DATA.nextDinners || []).filter(function(m){ return sheetNight(m) === d; })[0] || null; }
+/* Any night from this Sunday on: 0 to 6 this week, 7 to 13 next week. */
+function dinnerAt(a){ return a <= 6 ? dinnerOn(a) : nextOn(a - 7); }
+/* Dinners that could go on night d: not made and not on it already. The
+   ones with no night come first, then any left over from an earlier night,
+   then the ones planned for a later night. */
+function pickable(d){
+  var rank = function(m){ var n = nightOf(m); return n == null ? 0 : (n < d ? 1 : 2); };
+  return DATA.dinners.filter(function(m){ return !isMade(m) && nightOf(m) !== d; })
+    .map(function(m, i){ return { m: m, k: rank(m) * 100 + i }; })
+    .sort(function(a, b){ return a.k - b.k; })
+    .map(function(x){ return x.m; });
+}
+/* Taking dinner m off night d. Its Sheet night comes back if that night is
+   still ahead and free. Otherwise it has no night ("none" keeps the Sheet's
+   Day from putting it back). */
+function offNight(m, d){
+  var sn = sheetNight(m);
+  if (sn == null) return null;
+  if (sn === d || sn < now().getDay()) return { s: "none" };
+  return DATA.dinners.some(function(o){ return o !== m && nightOf(o) === sn; }) ? { s: "none" } : null;
+}
+function setDinner(id, x){
+  if (x) state.dinner[id] = x; else delete state.dinner[id];
+  pushDinner(id);
+}
+/* Planning a dinner for night d first takes whatever is on that night off it. */
+function planNight(id, d){
+  var m = dinnerById(id);
+  if (!m || !isNight(d)) return;
+  var others = DATA.dinners.filter(function(o){ return o !== m && nightOf(o) === d; });
   state.dinner[id] = { s: "tonight", d: d };
-}
-function cycleDinner(id, d){
-  var s = dStatus(id, d);
-  if (s === "planned") pinDinner(id, d);
-  else if (s === "tonight") state.dinner[id] = { s: "made", d: d };
-  else delete state.dinner[id];
+  others.forEach(function(o){ setDinner(o.id, offNight(o, d)); });
+  pushDinner(id);
   save();
+}
+function clearNight(d){
+  DATA.dinners.filter(function(m){ return nightOf(m) === d; }).forEach(function(m){ setDinner(m.id, offNight(m, d)); });
+  save();
+}
+function unplanDinner(id){
+  var m = dinnerById(id), n = m ? nightOf(m) : null;
+  if (n == null) return;
+  setDinner(id, offNight(m, n));
+  save();
+}
+/* Made on the night it was planned for, or tonight. */
+function markMade(id){
+  var m = dinnerById(id), d = now().getDay(), n = m ? nightOf(m) : null;
+  if (!m) return;
+  setDinner(id, { s: "made", d: (n == null || n > d) ? d : n });
+  save();
+}
+/* Not made after all: it goes back to being planned for that night. */
+function unmakeDinner(id){
+  var m = dinnerById(id), x = m && pickOf(m);
+  if (!x || x.s !== "made") return;
+  planNight(id, x.d);
 }
 
 /* =====================================================================
@@ -1814,7 +1949,7 @@ function todayHints(t){
 /* =====================================================================
    RENDER: top bar
    ===================================================================== */
-var TITLES = { week: "This week", kids: "Routines and chores", lists: "Lists", dinner: "Dinner this week", setup: "Connect this screen" };
+var TITLES = { week: "The week ahead", kids: "Routines and chores", lists: "Lists", dinner: "Dinner this week", setup: "Connect this screen" };
 function daysToChristmas(t){
   var a = new Date(t.getFullYear(), t.getMonth(), t.getDate()), b = new Date(t.getFullYear(), 11, 25);
   return Math.round((b - a) / 86400000);
@@ -1835,7 +1970,7 @@ function renderTop(){
   $("#ttl").textContent = home ? (h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : "Good evening")) : TITLES[v];
   $("#ttlTail").hidden = !home;
   var sub = "";
-  if (v === "week"){ var a = dateOfDay(t, 0), b = dateOfDay(t, 6); sub = MONTHS[a.getMonth()] + " " + a.getDate() + " to " + (a.getMonth() === b.getMonth() ? "" : MONTHS[b.getMonth()] + " ") + b.getDate(); }
+  if (v === "week"){ var a = dateOfDay(t, d), b = dateOfDay(t, d + 6); sub = MONTHS[a.getMonth()] + " " + a.getDate() + " to " + (a.getMonth() === b.getMonth() ? "" : MONTHS[b.getMonth()] + " ") + b.getDate(); }
   else if (!home) sub = DAYS[d] + ", " + MONTHS[t.getMonth()].slice(0, 3) + " " + t.getDate();
   $("#ttlSub").textContent = sub;
 
@@ -1989,13 +2124,16 @@ function tomorrowHTML(t){
   var packs = packList(d + 1), packHTML = packs.length ? packs.map(function(p){
     return '<div class="tm-row is-pack"><span class="avs">' + p.who.map(avatar).join("") + "</span><span>" + esc(packWords(p.items)) + "</span></div>";
   }).join("") : '<div class="tm-row muted">Nothing special to pack.</div>';
-  var left = unmade(tm).length;
+  /* Tomorrow's dinner: the one planned for that night, or how many are still
+     to be picked from. Saturday's tomorrow is next week's plan. */
+  var tdn = dinnerAt(d + 1), left = d + 1 <= 6 ? pickable(d + 1).length : 0;
+  var dinWords = tdn ? esc(tdn.short) : (left ? plural(left, "dinner", "dinners") + " to pick from" : (d + 1 <= 6 ? esc(DATA.noPick.toLowerCase()) : "not planned yet"));
   /* Every other event gets a row here. renderHome() measures the card and
      takes rows off the end until it fits. */
   var restHTML = rest.map(function(e){
     return '<div class="tm-row is-also"><span class="avs">' + e.who.map(avatar).join("") + "</span><span>" + esc(e.title) + '</span><span class="tm-s">' + (e.allDay ? "all day" : (e.timeLabel ? esc(e.timeLabel.toLowerCase()) : fmtMin(toMin(e.start)))) + "</span></div>";
   }).join("") +
-    '<div class="tm-row is-din"><span class="avs">' + avatar("household") + "</span><span>Dinner</span><span class=\"tm-s\">" + (left ? plural(left, "dinner", "dinners") + " to pick from" : esc(DATA.noPick.toLowerCase())) + "</span></div>";
+    '<div class="tm-row is-din"><span class="avs">' + avatar("household") + "</span><span>Dinner</span><span class=\"tm-s\">" + dinWords + "</span></div>";
   /* Tonight is not over just because the card has moved on: whatever is
      still on, or still to come, keeps a row with who it is for and when. */
   var stillHTML = still.slice(0, 2).map(function(e){
@@ -2019,18 +2157,18 @@ function quickHint(d, m){
   return { kid: p.kid, text: "Quick dinner night", sub: DATA.people[p.kid].name + " has " + p.ev.title.toLowerCase() + " at " + at, brief: (p.ev.short || p.ev.title) + " at " + at };
 }
 function homeDinnerHTML(d, m){
-  var tn = tonightDinner(d), made = madeOn(d), q = quickHint(d, m), left = unmade(d);
+  var tn = tonightDinner(d), made = madeOn(d), q = quickHint(d, m), left = pickable(d);
   var qLabel = q ? label("⏱️", q.text) : "";
   if (tn){
     return '<div class="hd"><div class="hd-top"><span class="kicker">Tonight\'s dinner</span>' + qLabel + "</div>" +
       '<div class="hd-meal"><span class="plate">' + tn.emoji + '</span><div class="hd-name">' + esc(tn.name) + "</div></div>" +
-      '<div class="hd-acts"><button type="button" class="btn is-cran" data-act="dinner-made" data-id="' + tn.id + '">' + icon("check") + 'Mark made</button><a class="btn is-ghost" href="#dinner">Change</a></div></div>';
+      '<div class="hd-acts"><button type="button" class="btn is-cran" data-act="dinner-made" data-id="' + esc(tn.id) + '">' + icon("check") + 'Mark made</button><button type="button" class="btn is-ghost" data-act="night-pick" data-n="' + d + '">Change</button></div></div>';
   }
   if (made.length){
     var mm = made[made.length - 1];
     return '<div class="hd"><div class="hd-top"><span class="kicker">Tonight\'s dinner</span></div>' +
       '<div class="hd-meal"><span class="plate">' + mm.emoji + '</span><div class="hd-name">' + esc(mm.name) + "</div></div>" +
-      '<div class="hd-done">' + icon("check") + '<span>Made. Dinner is done.</span><button type="button" class="btn is-ghost" data-act="dinner-cycle" data-id="' + mm.id + '">Undo</button></div></div>';
+      '<div class="hd-done">' + icon("check") + '<span>Made. Dinner is done.</span><button type="button" class="btn is-ghost" data-act="dinner-unmade" data-id="' + esc(mm.id) + '">Undo</button></div></div>';
   }
   if (!left.length){
     return '<div class="hd"><div class="hd-top"><span class="kicker">Tonight\'s dinner</span></div>' +
@@ -2045,7 +2183,7 @@ function homeDinnerHTML(d, m){
     pick = pick.slice(0, 3);
   }
   var chips = pick.map(function(mn){
-    return '<button type="button" class="dchip' + (q && mn.easy ? " is-easy" : "") + '" data-act="dinner-pin" data-id="' + mn.id + '" aria-label="Pin ' + esc(mn.name) + ' for tonight"><span class="em">' + mn.emoji + "</span><span>" + esc(mn.short) + "</span></button>";
+    return '<button type="button" class="dchip' + (q && mn.easy ? " is-easy" : "") + '" data-act="dinner-pin" data-id="' + esc(mn.id) + '" aria-label="Plan ' + esc(mn.name) + ' for tonight"><span class="em">' + mn.emoji + "</span><span>" + esc(mn.short) + "</span></button>";
   }).join("") + (left.length > 4 ? '<a class="dchip" href="#dinner" aria-label="See all ' + left.length + ' dinners"><span class="em" aria-hidden="true">🍽️</span><span>' + (left.length - 3) + " more</span></a>" : "");
   var foot = q ? qLabel + "<span>" + esc(q.brief) + "</span>" : "<span>No pick means eating out or leftovers.</span>";
   return '<div class="hd"><div class="hd-q">What\'s for dinner?</div>' +
@@ -2173,64 +2311,74 @@ function renderHome(){
 /* =====================================================================
    RENDER: Week
    ===================================================================== */
-function weekDinnerHTML(d, today, m){
-  var q = quickHint(d, d === today ? m : null), made = madeOn(d), tn = d === today ? tonightDinner(d) : null;
+/* a counts days from this Sunday, so 7 to 13 is next week. */
+function weekDinnerHTML(a, today, m){
+  var q = quickHint(a, a === today ? m : null), dn = dinnerAt(a);
   var k = q ? '<div class="wk-din-k is-quick">Quick night</div>' : '<div class="wk-din-k">' + icon("bowl") + "Dinner</div>";
-  if (made.length) return k + '<div class="wk-din-v">' + made[made.length - 1].emoji + " " + esc(made[made.length - 1].short) + '</div><div class="wk-din-s">Made</div>';
-  if (tn) return k + '<div class="wk-din-v">' + tn.emoji + " " + esc(tn.short) + '</div><div class="wk-din-s is-tonight">Tonight</div>';
-  if (d === today){
-    if (unmade(d).length) return k + '<a class="wk-pick" href="#dinner">Pick dinner' + icon("arrow") + "</a>";
+  if (dn){
+    var made = a <= 6 && isMade(dn);
+    return k + '<div class="wk-din-v">' + dn.emoji + " " + esc(dn.short) + "</div>" +
+      (made ? '<div class="wk-din-s">Made</div>' : (a === today ? '<div class="wk-din-s is-tonight">Tonight</div>' : ""));
+  }
+  if (a === today){
+    if (pickable(a).length) return k + '<button type="button" class="wk-pick" data-act="night-pick" data-n="' + a + '">Pick dinner' + icon("arrow") + "</button>";
     return k + '<div class="wk-din-v is-soft">' + esc(DATA.noPick) + "</div>";
   }
-  if (d < today) return k + '<div class="wk-din-v is-soft">' + esc(DATA.noPick) + "</div>";
-  return k + '<div class="wk-din-v is-soft">We pick that night</div>';
+  return k + '<div class="wk-din-v is-soft">Not planned yet</div>';
 }
 function renderWeek(){
   if (!WX) return;
   var t = now(), today = t.getDay(), html = "";
-  /* Every all-day event keeps one lane for the whole week, so a bar that
-     runs over several days stays on one line and joins up across columns. */
-  var lanes = [[], [], [], [], [], [], []];
-  DATA.events.filter(function(e){ return e.allDay; }).map(function(e){
-    return { e: e, days: e.days.filter(function(x){ return x >= 0 && x <= 6; }) };
-  }).filter(function(x){ return x.days.length; }).sort(function(a, b){
-    return (a.days[0] - b.days[0]) || (b.days.length - a.days.length);
-  }).forEach(function(x){
+  /* Today first, then the next six days. Column i is day today + i counted
+     from this Sunday, so the last ones can be next week. Every all-day event
+     keeps one lane across the columns it shows in, so a bar that runs over
+     several days stays on one line and joins up across columns. */
+  var lanes = [[], [], [], [], [], [], []], spans = [];
+  for (var c = 0; c < 7; c++){
+    eventsOn(today + c).forEach(function(e){
+      if (!e.allDay) return;
+      var s = spans.filter(function(x){ return x.e === e; })[0];
+      if (!s){ s = { e: e, cols: [] }; spans.push(s); }
+      s.cols.push(c);
+    });
+  }
+  spans.sort(function(a, b){ return (a.cols[0] - b.cols[0]) || (b.cols.length - a.cols.length); }).forEach(function(x){
     var n = 0;
-    while (x.days.some(function(dd){ return lanes[dd][n]; })) n++;
-    x.days.forEach(function(dd){ lanes[dd][n] = x.e; });
+    while (x.cols.some(function(cc){ return lanes[cc][n]; })) n++;
+    x.cols.forEach(function(cc){ lanes[cc][n] = x.e; });
   });
-  for (var d = 0; d < 7; d++){
-    var date = dateOfDay(t, d), w = WX.days[d], evs = eventsOn(d);
+  for (var i = 0; i < 7; i++){
+    var a = today + i, date = dateOfDay(t, a), w = WX.days[a % 7], evs = eventsOn(a);
     /* Three lanes show on the wall (a phone has room for them all). An event
        from a lower lane moves up into a lane that is free that day, and
        whatever is left is counted. */
-    var cap = phoneMQ.matches ? lanes[d].length : 3;
-    var row = lanes[d].slice(0, cap), extra = lanes[d].slice(cap).filter(Boolean), allday = "";
+    var cap = phoneMQ.matches ? lanes[i].length : 3;
+    var row = lanes[i].slice(0, cap), extra = lanes[i].slice(cap).filter(Boolean), allday = "";
     for (var g = 0; g < cap && extra.length; g++){ if (!row[g]) row[g] = extra.shift(); }
     while (row.length && !row[row.length - 1]) row.pop();
     for (var n = 0; n < row.length; n++){
       var e = row[n];
       if (!e){ allday += '<div class="bar is-gap" aria-hidden="true"></div>'; continue; }
-      var i = e.days.indexOf(d), cls = "";
-      if (e.days.length > 1) cls = i === 0 ? " span-start" : (i === e.days.length - 1 ? " span-end" : " span-start span-end");
+      /* A bar joins the one in the next column, or the one before, when the
+         same event shows there too. */
+      var cols = spans.filter(function(x){ return x.e === e; })[0].cols, prev = cols.indexOf(i - 1) >= 0, next = cols.indexOf(i + 1) >= 0;
+      var cls = (next ? " span-start" : "") + (prev ? " span-end" : "");
       allday += '<div class="bar' + cls + '" style="--c:' + person(e.who[0]).color + '" aria-label="' + esc(e.title + ", all day, " + whoNames(e)) + '">' + e.who.map(avatar).join("") + "<span>" + esc(e.title) + "</span></div>";
     }
     if (extra.length) allday += '<div class="wk-more">Plus ' + extra.length + " more</div>";
     /* Two full cards fit a column. A fuller day gets slim cards, today drops
        what is already over first, and fitRows() counts whatever is left. */
     var tl = evs.filter(function(e){ return !e.allDay; }), slim = tl.length > 2;
-    if (d === today){ while (tl.length > 3 && eventStatus(tl[0], minsOf(t)) === "past") tl.shift(); }
+    if (i === 0){ while (tl.length > 3 && eventStatus(tl[0], minsOf(t)) === "past") tl.shift(); }
     var timed = tl.map(function(e){
       if (slim) return '<div class="ev is-slim" style="' + evVars(e) + '" aria-label="' + esc(e.title + ", " + whoNames(e)) + '"><div class="ev-time">' + (e.timeLabel ? esc(e.timeLabel) : fmtMin(toMin(e.start))) + '</div><div class="ev-t">' + esc(e.title) + "</div></div>";
       return '<div class="ev" style="' + evVars(e) + '"><div class="ev-time">' + (e.timeLabel ? esc(e.timeLabel) : fmtMin(toMin(e.start))) + '</div><div class="ev-t">' + esc(e.title) + "</div>" + who(e) + "</div>";
     }).join("");
-    html += '<div class="wk-col' + (d === today ? " is-today" : (d < today ? " is-past" : "")) + '"' + (d === today ? ' aria-current="date"' : "") + ">" +
-      '<div class="wk-head"><div class="wk-day"><span class="wk-dow">' + ((d === today && (String(w.hi) + w.lo).length < 5) ? "Today" : DAY3[d]) + '</span><span class="wk-num">' + date.getDate() + "</span></div>" +
-      /* The forecast runs forward from today, so a day that is over shows none
-         (its weekday slot already holds next week's numbers). */
-      (d < today ? "" : '<div class="wk-wx" aria-label="' + esc(wxText(w.code) + ", high " + w.hi + ", low " + w.lo) + '">' + wxIcon(w.code, 1, 40) + "<b>" + w.hi + "°<i>" + w.lo + "°</i></b>" + (w.rain != null && w.rain >= 15 ? "<small>" + icon("drop") + w.rain + "%</small>" : "") + "</div>") + "</div>" +
-      '<div class="wk-allday">' + allday + '</div><div class="wk-events">' + timed + '</div><div class="wk-din">' + weekDinnerHTML(d, today, minsOf(t)) + "</div></div>";
+    html += '<div class="wk-col' + (i === 0 ? " is-today" : "") + '"' + (i === 0 ? ' aria-current="date"' : "") + ">" +
+      '<div class="wk-head"><div class="wk-day"><span class="wk-dow">' + ((i === 0 && (String(w.hi) + w.lo).length < 5) ? "Today" : DAY3[a % 7]) + '</span><span class="wk-num">' + date.getDate() + "</span></div>" +
+      /* The forecast runs forward from today, keyed by weekday. */
+      '<div class="wk-wx" aria-label="' + esc(wxText(w.code) + ", high " + w.hi + ", low " + w.lo) + '">' + wxIcon(w.code, 1, 40) + "<b>" + w.hi + "°<i>" + w.lo + "°</i></b>" + (w.rain != null && w.rain >= 15 ? "<small>" + icon("drop") + w.rain + "%</small>" : "") + "</div></div>" +
+      '<div class="wk-allday">' + allday + '</div><div class="wk-events">' + timed + '</div><div class="wk-din">' + weekDinnerHTML(a, today, minsOf(t)) + "</div></div>";
   }
   $("#view-week").innerHTML = html;
   /* An all-day title with a word too long for its bar goes a size down in
@@ -2380,44 +2528,49 @@ function renderLists(){
    RENDER: Dinner
    ===================================================================== */
 function renderDinner(){
-  var t = now(), d = t.getDay(), tn = tonightDinner(d), made = madeOn(d), q = quickHint(d, minsOf(t)), left = unmade(d);
+  var t = now(), d = t.getDay(), tn = tonightDinner(d), made = madeOn(d), q = quickHint(d, minsOf(t)), left = pickable(d);
   /* The quick night hint is about choosing, so it needs a dinner to choose. */
   var hint = (q && (tn || left.length)) ? '<div class="tn-hint"><span class="em" aria-hidden="true">⏱️</span><span><b>' + esc(q.text) + "</b>" + esc(q.sub) + ". One pot or slow cooker is easiest.</span></div>" : "";
   var tonight;
   if (tn){
     tonight = '<div class="tn-plate" aria-hidden="true">' + tn.emoji + '</div><div class="tn-name">' + esc(tn.name) + '</div><div class="tn-note">' + esc(tn.note) + "</div>" + hint +
-      '<div class="tn-acts"><button type="button" class="btn is-cran" data-act="dinner-made" data-id="' + tn.id + '">' + icon("check") + 'Mark made</button><button type="button" class="btn is-ghost" data-act="dinner-unpin" data-id="' + tn.id + '">Not tonight</button></div>';
+      '<div class="tn-acts"><button type="button" class="btn is-cran" data-act="dinner-made" data-id="' + esc(tn.id) + '">' + icon("check") + 'Mark made</button><button type="button" class="btn is-ghost" data-act="dinner-unpin" data-id="' + esc(tn.id) + '">Not tonight</button></div>';
   } else if (made.length){
     var mm = made[made.length - 1];
     tonight = '<div class="tn-plate" aria-hidden="true">' + mm.emoji + '</div><div class="tn-name">' + esc(mm.name) + '</div><div class="tn-note">Made tonight. Dinner is done.</div>' +
-      '<div class="tn-acts"><button type="button" class="btn is-ghost" data-act="dinner-cycle" data-id="' + mm.id + '">Undo</button></div>';
+      '<div class="tn-acts"><button type="button" class="btn is-ghost" data-act="dinner-unmade" data-id="' + esc(mm.id) + '">Undo</button></div>';
   } else {
-    tonight = '<div class="tn-plate is-empty" aria-hidden="true">?</div><div class="tn-name">' + (left.length ? "Nothing pinned yet" : esc(DATA.noPick)) + '</div><div class="tn-note">' +
-      (left.length ? "Tap a dinner to pin it for tonight. No pick means eating out or leftovers." : (DATA.dinners.length ? "Every dinner is made. Nice week." : "No dinners planned yet.")) + "</div>" + hint;
+    tonight = '<div class="tn-plate is-empty" aria-hidden="true">?</div><div class="tn-name">' + (left.length ? "Nothing planned yet" : esc(DATA.noPick)) + '</div><div class="tn-note">' +
+      (left.length ? "Pick a dinner for tonight. No pick means eating out or leftovers." : (DATA.dinners.length ? "Every dinner is made. Nice week." : "No dinners planned yet.")) + "</div>" + hint +
+      (left.length ? '<div class="tn-acts"><button type="button" class="btn is-cran" data-act="night-pick" data-n="' + d + '">' + icon("bowl") + "Pick a dinner</button></div>" : "");
   }
   /* The plan can hold any number of dinners: up to four keep the two by two
      grid, five and up get three columns, seven and up get smaller cards. */
   var total = DATA.dinners.length, cols3 = total > 4;
-  var madeN = DATA.dinners.filter(function(m){ return dStatus(m.id, d) === "made"; }).length;
-  var tally = !total ? "" : '<div class="tn-week" aria-label="' + madeN + " of " + total + ' dinners made this week">' + (total > 6 ? "" : '<span class="tn-dots">' + DATA.dinners.map(function(m){ return '<i class="' + (dStatus(m.id, d) === "made" ? "on" : "") + '"></i>'; }).join("") + "</span>") + "<span>" + madeN + " of " + total + " made this week</span></div>";
+  var madeN = DATA.dinners.filter(isMade).length;
+  var tally = !total ? "" : '<div class="tn-week" aria-label="' + madeN + " of " + total + ' dinners made this week">' + (total > 6 ? "" : '<span class="tn-dots">' + DATA.dinners.map(function(m){ return '<i class="' + (isMade(m) ? "on" : "") + '"></i>'; }).join("") + "</span>") + "<span>" + madeN + " of " + total + " made this week</span></div>";
+  /* Each card says its night. A tap opens the night picker for it. */
   var cards = DATA.dinners.map(function(m){
-    var s = dStatus(m.id, d), x = state.dinner[m.id], just = ui.just && ui.just.key === m.id;
-    var st = s === "tonight" ? "Tonight" : (s === "made" ? icon("check") + "Made " + (x.d === d ? "today" : (cols3 ? DAY3 : DAYS)[x.d]) : "Planned");
-    var act = s === "tonight" ? "Tap again when it is made" : (s === "made" ? "Tap to put it back" : "Tap to pin for tonight");
-    var easy = (q && m.easy && s === "planned") ? '<span class="dc-easy">Good for practice night</span>' : "";
-    return '<button type="button" class="dc is-' + s + (just ? " just" : "") + '" data-act="dinner-cycle" data-id="' + m.id + '" aria-label="' + esc(m.name + ", " + (s === "made" ? "made" : s) + ". " + act) + '">' +
+    var n = nightOf(m), mk = isMade(m), just = ui.just && ui.just.key === m.id;
+    var s = mk ? "made" : (n === d ? "tonight" : (n == null ? "open" : "night"));
+    var st = mk ? icon("check") + "Made " + (n === d ? "tonight" : (cols3 ? DAY3 : DAYS)[n]) : (s === "tonight" ? "Tonight" : (n == null ? "No night yet" : DAYS[n]));
+    var words = mk ? "made " + (n === d ? "tonight" : DAYS[n]) : (s === "tonight" ? "planned for tonight" : (n == null ? "no night yet" : "planned for " + DAYS[n]));
+    var act = s === "tonight" ? "Tap to mark it made" : (n == null ? "Tap to pick a night" : "Tap to change");
+    var easy = (q && m.easy && !mk && s !== "tonight") ? '<span class="dc-easy">Good for practice night</span>' : "";
+    return '<button type="button" class="dc is-' + s + (just ? " just" : "") + '" data-act="dinner-pick" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name + ", " + words + ". " + act) + '">' +
       '<span class="dc-top"><span class="plate" aria-hidden="true">' + m.emoji + '</span><span class="dc-st">' + st + "</span></span>" +
       '<span class="dc-name">' + esc(m.name) + '</span><span class="dc-note"><span class="dc-nt">' + esc(m.note) + "</span>" + easy + '</span><span class="dc-act">' + act + "</span></button>";
   }).join("");
+  /* The nights of this week. Tonight and the nights ahead open a picker of
+     the dinners to put on them; the nights that are over only say what was. */
   var nights = "";
   for (var i = 0; i < 7; i++){
-    var mo = madeOn(i), tni = i === d ? tn : null, cls = i === d ? " is-today" : "", body;
-    if (tni) body = '<span class="em" aria-hidden="true">' + tni.emoji + "</span><span>" + esc(tni.short) + "</span>";
-    else if (mo.length) body = '<span class="em" aria-hidden="true">' + mo[mo.length - 1].emoji + "</span><span>" + esc(mo[mo.length - 1].short) + "</span>";
-    else if (i < d){ cls += " is-out"; body = "<span>" + esc(DATA.noPick) + "</span>"; }
-    else if (i === d) body = "<span>" + (left.length ? "Pick one" : esc(DATA.noPick)) + "</span>";
-    else { cls += " is-open"; body = "<span>Open</span>"; }
-    nights += '<div class="nt' + cls + '"><b>' + (i === d ? "Tonight" : DAY3[i]) + "</b>" + body + "</div>";
+    var on = dinnerOn(i), cls = i === d ? " is-today" : "", body, past = i < d;
+    if (on) body = '<span class="em" aria-hidden="true">' + on.emoji + "</span><span>" + esc(on.short) + "</span>";
+    else { cls += past ? " is-out" : " is-open"; body = "<span>" + esc(DATA.noPick) + "</span>"; }
+    var head = "<b>" + (i === d ? "Tonight" : DAY3[i]) + "</b>";
+    nights += past ? '<div class="nt' + cls + '">' + head + body + "</div>"
+      : '<button type="button" class="nt' + cls + '" data-act="night-pick" data-n="' + i + '" aria-label="' + esc(DAYS[i] + ": " + (on ? on.short : DATA.noPick) + ". Tap to change") + '">' + head + body + "</button>";
   }
   /* A grid that slides (ten dinners or more) stays where it was slid to. */
   var grid = $("#view-dinner .dn-grid"), slid = grid ? grid.scrollTop : 0;
@@ -2426,6 +2579,8 @@ function renderDinner(){
     '<div class="dn-right"><div class="dn-grid' + (cols3 ? " is-3" : "") + (total > 6 ? " is-compact" : "") + (total > 9 ? " is-many" : "") + '">' + (total ? cards : '<p class="dn-empty">The dinners for this week will show up here.</p>') + '</div><div class="nights" aria-label="Dinner by night">' + nights + "</div></div>";
   grid = $("#view-dinner .dn-grid");
   if (slid) grid.scrollTop = slid;
+  /* A grid that slides says so, just above the nights. */
+  if (grid.classList.contains("is-many")){ grid.parentNode.style.setProperty("--nh", ($(".nights", grid.parentNode).offsetHeight + 22) + "px"); kidMore(grid); }
   /* Still too tall (a long name, note and hint at once): a smaller plate
      and a one-line note, so the buttons, the tally and the hint are never cut. */
   var card = $("#view-dinner .tn"), th = $(".tn-hint", card);
@@ -2439,6 +2594,82 @@ function renderDinner(){
     if (keep > 0){ tx.classList.add("is-cut"); tx.style.webkitLineClamp = keep; } else tx.style.display = "none";
     if (over(n)) n.style.display = "none";
   });
+}
+
+/* =====================================================================
+   RENDER: the dinner picker
+   A small card over the screen: the nights of this week for one dinner, or
+   the dinners for one night. It closes on a tap outside it, on Escape, on
+   leaving the screen, and after 30 seconds with no tap.
+   ===================================================================== */
+var pickHTML = "";
+function nightWords(m, d){
+  var n = nightOf(m);
+  if (isMade(m)) return "Made " + (n === d ? "tonight" : DAYS[n]);
+  if (n == null) return "No night yet";
+  return n === d ? "Tonight" : DAYS[n];
+}
+function renderPick(){
+  var p = ui.pick, el = $("#pick");
+  if (!p) return;
+  var t = now(), d = t.getDay(), html = "", acts = "", title = "", i;
+  if (p.kind === "dinner"){
+    var m = dinnerById(p.id);
+    if (!m){ closePick(); return; }
+    var n = nightOf(m), mk = isMade(m), nights = "";
+    for (i = 0; i < 7; i++){
+      var on = dinnerOn(i), me = n === i, past = i < d && !me, date = dateOfDay(t, i);
+      var note = me ? (mk ? "Made" : "Planned") : (on ? esc(on.short) : "");
+      nights += '<button type="button" class="pk-n' + (me ? " is-on" : "") + (i === d ? " is-today" : "") + '" data-act="' + (me ? "pk-close" : "pk-plan") + '" data-id="' + esc(m.id) + '" data-n="' + i + '"' +
+        (past ? " disabled" : "") + ' aria-label="' + esc(DAYS[i] + (on && !me ? ", now " + on.short : "")) + '"' + (me ? ' aria-pressed="true"' : "") + ">" +
+        "<b>" + (i === d ? "Tonight" : DAY3[i]) + "</b><span>" + date.getDate() + "</span><small>" + note + "</small></button>";
+    }
+    title = m.name;
+    if (n != null) acts += '<button type="button" class="btn is-ghost" data-act="pk-none" data-id="' + esc(m.id) + '">No night</button>';
+    if (!mk && n != null && n <= d) acts += '<button type="button" class="btn is-cran" data-act="dinner-made" data-id="' + esc(m.id) + '">' + icon("check") + "Mark made</button>";
+    if (mk) acts += '<button type="button" class="btn is-ghost" data-act="dinner-unmade" data-id="' + esc(m.id) + '">Not made yet</button>';
+    html = '<div class="pk-head"><span class="plate" aria-hidden="true">' + m.emoji + '</span><div><h2 class="h2">' + esc(m.name) + "</h2><p>" +
+      esc(n == null ? "No night yet. Pick a night for it." : (mk ? nightWords(m, d) + "." : "Planned for " + (n === d ? "tonight" : DAYS[n]) + ".")) + "</p></div></div>" +
+      '<div class="pk-nights">' + nights + "</div>";
+  } else {
+    var nn = p.n, cur = dinnerOn(nn), dt = dateOfDay(t, nn);
+    /* Every dinner not made yet, and the one on this night even if it is. */
+    var items = DATA.dinners.filter(function(x){ return x === cur || !isMade(x); }).map(function(x){
+      var mine = x === cur;
+      return '<button type="button" class="pk-d' + (mine ? " is-on" : "") + '" data-act="' + (mine ? "pk-close" : "pk-plan") + '" data-id="' + esc(x.id) + '" data-n="' + nn + '"' + (mine ? ' aria-pressed="true"' : "") + ">" +
+        '<span class="em" aria-hidden="true">' + x.emoji + "</span><span><b>" + esc(x.short) + "</b><small>" + esc(nightWords(x, d)) + "</small></span></button>";
+    }).join("");
+    items += '<button type="button" class="pk-d' + (cur ? "" : " is-on") + '" data-act="' + (cur ? "pk-clear" : "pk-close") + '" data-n="' + nn + '"' + (cur ? "" : ' aria-pressed="true"') + ">" +
+      '<span class="em" aria-hidden="true">🥡</span><span><b>' + esc(DATA.noPick) + "</b><small>Nothing planned</small></span></button>";
+    title = nn === d ? "Tonight" : DAYS[nn];
+    html = '<div class="pk-head"><div><h2 class="h2">' + title + "</h2><p>" + (nn === d ? DAYS[nn] + ", " : "") + MONTHS[dt.getMonth()] + " " + dt.getDate() + ". Pick a dinner for this night.</p></div></div>" +
+      '<div class="pk-box"><div class="pk-list">' + items + "</div></div>";
+  }
+  acts += '<button type="button" class="btn is-ghost" data-act="pk-close">Close</button>';
+  html = '<div class="pk-card card">' + html + '<div class="pk-acts">' + acts + "</div></div>";
+  el.setAttribute("aria-label", p.kind === "dinner" ? "Pick a night for " + title : "Pick a dinner for " + title);
+  if (html === pickHTML && !el.hidden) return;
+  var list = $(".pk-list", el), top = list ? list.scrollTop : 0;
+  pickHTML = html;
+  el.innerHTML = html;
+  el.hidden = false;
+  list = $(".pk-list", el);
+  if (list){ list.scrollTop = top; kidMore(list); }
+}
+function openPick(p){
+  closePick();
+  ui.pick = p;
+  renderPick();
+  if (!ui.pick) return;
+  armPick();
+  var b = $("#pick .is-on:not([disabled])") || $("#pick .pk-card button:not([disabled])");
+  if (b){ try { b.focus({ preventScroll: true }); } catch (e) { /* a tap still works */ } }
+}
+function armPick(){ clearTimeout(ui.pickTimer); ui.pickTimer = setTimeout(closePick, 30000); }
+function closePick(){
+  var el = $("#pick");
+  clearTimeout(ui.pickTimer); ui.pickTimer = null; ui.pick = null; pickHTML = "";
+  if (el && !el.hidden){ el.hidden = true; el.innerHTML = ""; }
 }
 
 /* =====================================================================
@@ -2476,6 +2707,7 @@ function renderAll(){
   renderTop();
   renderView();
   renderDemo();
+  if (ui.pick) renderPick();
 }
 
 /* =====================================================================
@@ -2560,6 +2792,35 @@ function armEdit(){
 }
 function endEdit(){ clearTimeout(ui.editTimer); ui.editTimer = null; ui.edit = {}; }
 
+/* Every dinner tap: on Home, Week and Dinner, and in the picker. */
+function dinnerAct(act, el){
+  var id = el.getAttribute("data-id"), n = +el.getAttribute("data-n"), d = now().getDay(), m = id ? dinnerById(id) : null;
+  var when = function(x){ return x === d ? "tonight" : DAYS[x]; };
+  if (act === "dinner-pick"){ if (m) openPick({ kind: "dinner", id: id }); return; }
+  if (act === "night-pick"){ if (isNight(n) && n >= d) openPick({ kind: "night", n: n }); return; }
+  closePick();
+  if (act === "pk-close") return;
+  if (act === "pk-clear"){
+    if (!isNight(n)) return;
+    clearNight(n);
+    toast("Nothing planned for " + when(n) + ".", "var(--brand)");
+  } else {
+    if (!m) return;
+    if (act === "dinner-pin" || act === "pk-plan"){
+      if (act === "dinner-pin") n = d;
+      if (!isNight(n) || n < d) return;
+      planNight(id, n);
+      toast(m.short + " is planned for " + when(n) + ".", "var(--accent)");
+    }
+    else if (act === "dinner-made"){ markMade(id); toast("Dinner is made. Nice work, chef.", "var(--brand)"); }
+    else if (act === "dinner-unmade"){ unmakeDinner(id); }
+    else if (act === "dinner-unpin"){ unplanDinner(id); }
+    else if (act === "pk-none"){ unplanDinner(id); toast(m.short + " has no night yet.", "var(--brand)"); }
+    ui.just = { key: id };
+  }
+  renderView();
+  ui.just = null;
+}
 function toggleCheck(kid, b, id){
   var t = now(), d = t.getDay(), c = dayChecks(d), k = ckey(kid, b, id);
   var before = progress(kid, d);
@@ -2615,16 +2876,14 @@ function celebrate(kid, b, el, all){
 stage.addEventListener("click", function(ev){
   var el = ev.target.closest("[data-act]");
   if (!el){
+    if (ui.pick && !ev.target.closest(".pk-card")) closePick();
     if (ui.demoOpen && !ev.target.closest("#demoPanel")){ ui.demoOpen = false; renderTop(); renderDemo(); }
     return;
   }
-  var act = el.getAttribute("data-act"), d = now().getDay(), id = el.getAttribute("data-id"), name = el.getAttribute("data-list");
+  var act = el.getAttribute("data-act"), id = el.getAttribute("data-id"), name = el.getAttribute("data-list");
   if (act === "check"){ toggleCheck(el.getAttribute("data-kid"), el.getAttribute("data-block"), id); }
   else if (act === "kidtab"){ ui.kidBlock[el.getAttribute("data-kid")] = el.getAttribute("data-block"); renderKids(); }
-  else if (act === "dinner-pin"){ pinDinner(id, d); save(); pushDinner(id); renderView(); toast(dinnerById(id).short + " is pinned for tonight.", "var(--accent)"); }
-  else if (act === "dinner-made"){ state.dinner[id] = { s: "made", d: d }; save(); pushDinner(id); renderView(); toast("Dinner is made. Nice work, chef.", "var(--brand)"); }
-  else if (act === "dinner-unpin"){ delete state.dinner[id]; save(); pushDinner(id); renderView(); }
-  else if (act === "dinner-cycle"){ cycleDinner(id, d); pushDinner(id); ui.just = { key: id }; renderView(); ui.just = null; }
+  else if (/^(dinner-|night-pick$|pk-)/.test(act)){ dinnerAct(act, el); }
   else if (act === "li-toggle"){
     var it = state.lists[name].filter(function(i){ return i.id === id; })[0];
     if (it){ it.done = !it.done; save(); push({ t: "list-set", list: name, id: id, done: it.done }); ui.just = { key: id }; keepDrafts(); renderLists(); ui.just = null; }
@@ -2666,7 +2925,7 @@ function keepDrafts(){
 }
 stage.addEventListener("scroll", function(ev){
   var b = ev.target;
-  if (b && b.classList && b.classList.contains("kid-body")) kidMore(b);
+  if (b && b.classList && (b.classList.contains("kid-body") || b.classList.contains("pk-list") || b.classList.contains("is-many"))) kidMore(b);
 }, true);
 /* A setup link pasted into the first Connect box connects straight away. */
 stage.addEventListener("paste", function(ev){
@@ -2707,6 +2966,7 @@ function route(){
   if (ui.view === "lists" && v !== "lists") keepDrafts();
   if (v !== "lists") endEdit();
   if (v !== "setup") closeCrop();
+  closePick();
   var came = ui.view !== v;
   ui.view = v;
   /* A tab a girl picked on Kids lasts for that visit. Next time each panel
@@ -2735,8 +2995,10 @@ function armIdle(){
   }, 120000);
 }
 ["pointerdown", "touchstart", "keydown", "input"].forEach(function(n){ document.addEventListener(n, armIdle, { passive: true }); });
-/* A tap anywhere keeps list Edit mode open for another minute. */
-["pointerdown", "keydown"].forEach(function(n){ document.addEventListener(n, function(){ if (ui.editTimer) armEdit(); }, { passive: true }); });
+/* A tap anywhere keeps list Edit mode open for another minute, and the
+   dinner picker open for another 30 seconds. */
+["pointerdown", "keydown"].forEach(function(n){ document.addEventListener(n, function(){ if (ui.editTimer) armEdit(); if (ui.pick) armPick(); }, { passive: true }); });
+document.addEventListener("keydown", function(ev){ if (ui.pick && (ev.key === "Escape" || ev.key === "Esc")) closePick(); });
 
 /* ===== the minute tick ===== */
 var lastMinute = -1, lastBlock = "", tickFails = 0, HEAL_KEY = "familyHub.healed";
@@ -2872,6 +3134,14 @@ function daysOf(text){
   s.split("-").forEach(function(p){ var n = DAYNUM[p.slice(0, 3)]; if (n != null && out.indexOf(n) < 0) out.push(n); });
   return out;
 }
+/* One night: "Tuesday", "Tue", "Tues" or "Weds" is a day, "Monthly" is not. */
+function weekdayOf(text){
+  var w = slug(text).split("-")[0];
+  if (w === "weds") return 3;
+  if (w.length < 3) return null;
+  for (var i = 0; i < 7; i++){ if (DAYS[i].toLowerCase().indexOf(w) === 0) return i; }
+  return null;
+}
 
 /* ----- the Sheet's tabs, turned into the same shape as the sample DATA ----- */
 function buildConfig(tabs){
@@ -2946,14 +3216,18 @@ function buildConfig(tabs){
     });
   });
 
-  var sun = sundayOf(new Date()), dinners = [];
+  /* This week's dinners, and next week's for the Week screen. A blank Week
+     of is every week, so it belongs to both. Day is the night planned. */
+  var sun = sundayOf(new Date()), dinners = [], nextDinners = [];
   (tabs["Dinners"] || []).forEach(function(r){
-    var name = plain(cell(r, 1));
+    var name = plain(cell(r, 1)), off = null;
     if (!name) return;
-    if (cell(r, 0)){ var w = parseDay(cell(r, 0)), off = w ? dayDiff(sun, w) : -1; if (off < 0 || off > 6) return; }
-    var id = slug(name) || newId();
-    if (has(dinners, id)) return;
-    dinners.push({ id: id, name: name, short: plain(cell(r, 2)) || name, emoji: esc(cell(r, 3) || "🍽️"), note: plain(cell(r, 4)), easy: yes(cell(r, 5)) });
+    if (cell(r, 0)){ var w = parseDay(cell(r, 0)); off = w ? dayDiff(sun, w) : -1; if (off < 0 || off > 13) return; }
+    var id = slug(name) || newId(), dayText = cell(r, 6), day = weekdayOf(dayText);
+    if (dayText && day == null) problems.push('Dinners tab: "' + plain(dayText) + '" is not a night the wall knows.');
+    var m = { id: id, name: name, short: plain(cell(r, 2)) || name, emoji: esc(cell(r, 3) || "🍽️"), note: plain(cell(r, 4)), easy: yes(cell(r, 5)), day: day };
+    if ((off == null || off <= 6) && !has(dinners, id)) dinners.push(m);
+    if ((off == null || off >= 7) && !has(nextDinners, id)) nextDinners.push(Object.assign({}, m));
   });
 
   var quick = [];
@@ -2972,7 +3246,7 @@ function buildConfig(tabs){
 
   return {
     problems: problems, family: plain(S["family-name"]), people: people, kids: kids, routines: routines, practiceExtras: extras,
-    chores: chores, dinners: dinners, noPick: plain(S["no-dinner-pick-text"]) || "Eating out or leftovers", rules: rules, whoOf: whoOf,
+    chores: chores, dinners: dinners, nextDinners: nextDinners, noPick: plain(S["no-dinner-pick-text"]) || "Eating out or leftovers", rules: rules, whoOf: whoOf,
     lists: { groceryFeeds: plain(S["grocery-note"]) || "Our shared grocery list", orderDay: od.length ? od[0] : 0, quickAdd: quick, grocery: [], todo: [] },
     place: plain(S.town) || "Weather",
     /* Two decimals is about a mile: close enough for a forecast, vague enough for privacy. */
@@ -2993,9 +3267,11 @@ function adaptEvents(list, cfg){
     if (!ev) return;
     var start = parseDay(ev.date), end = parseDay(ev.endDate) || start;
     if (!start) return;
+    /* Day 0 is this Sunday. The Week screen runs a week ahead of today, so
+       days up to 13 (next Saturday) are kept. */
     var i0 = dayDiff(sun, start), i1 = ev.allDay ? dayDiff(sun, end) : i0, days = [];
-    if (!ev.allDay && (i0 < 0 || i0 > 7)) return;
-    for (var i = Math.max(0, i0); i <= Math.min(7, i1); i++) days.push(i);
+    if (!ev.allDay && (i0 < 0 || i0 > 13)) return;
+    for (var i = Math.max(0, i0); i <= Math.min(13, i1); i++) days.push(i);
     if (!days.length) return;
     var title = plain(ev.title) || "Busy", low = title.toLowerCase();
     var e = { id: "ev" + n, days: days, title: title, allDay: !!ev.allDay };
@@ -3032,7 +3308,7 @@ function applyBundle(b, fromSavedCopy){
   if (DATA.kids.join() !== cfg.kids.join()) ui.kidBlock = {};
   DATA.family = cfg.family; DATA.people = cfg.people; DATA.kids = cfg.kids;
   DATA.routines = cfg.routines; DATA.practiceExtras = cfg.practiceExtras; DATA.chores = cfg.chores;
-  DATA.dinners = cfg.dinners; DATA.noPick = cfg.noPick; DATA.lists = cfg.lists;
+  DATA.dinners = cfg.dinners; DATA.nextDinners = cfg.nextDinners; DATA.noPick = cfg.noPick; DATA.lists = cfg.lists;
   DATA.events = evs;
   var urlWas = DATA.weather.url;
   DATA.weather.place = cfg.place; DATA.weather.url = cfg.wxUrl;
@@ -3094,7 +3370,8 @@ function refresh(){
 function syncAll(){
   if (!LINK || LIVE.busy) return;
   LIVE.busy = true;
-  api({ action: "all", from: isoDay(sundayOf(new Date())), days: 8 }, 40000)
+  /* From this Sunday through a week from today, for the rolling Week screen. */
+  api({ action: "all", from: isoDay(sundayOf(new Date())), days: Math.max(new Date().getDay(), demo.day || 0) + 8 }, 40000)
     .then(function(b){
       LIVE.lastFull = Date.now(); good();
       try { window.localStorage.setItem(BUNDLE_KEY, JSON.stringify(b)); } catch (e) { /* no saved copy, still fine */ }
