@@ -250,6 +250,7 @@ html[data-decor="off"] .lights .glass{animation:none}
   font-size:19px;font-weight:800;letter-spacing:.01em;color:var(--nav-ink);position:relative;
 }
 .tab .ic{font-size:34px}
+.tab-kids{max-width:100%;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab.is-active{background:var(--nav-active-bg);color:var(--nav-active-ink)}
 .tab.is-active::after{content:"";position:absolute;top:7px;right:16px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .tab:active{transform:scale(.95)}
@@ -271,6 +272,12 @@ html[data-decor="off"] .lights .glass{animation:none}
   box-shadow:0 0 0 2.5px var(--surface);
 }
 .av .ic{font-size:21px}
+/* A photo sits inside the circle and the person's own colour stays as a
+   thin ring around it. The picture itself is set once per person in the
+   #avPhotos style (see photoCss), so a screen full of avatars does not
+   carry the same picture over and over. */
+.av.is-photo{padding:2px;background-image:var(--ph),linear-gradient(var(--c),var(--c));background-size:cover,auto;background-position:center;background-repeat:no-repeat;
+  background-origin:content-box,border-box;background-clip:content-box,border-box}
 .avs{display:inline-flex}
 .avs .av+.av{margin-left:-4px}
 .who{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:19px;font-weight:600;color:var(--ink-2)}
@@ -516,6 +523,7 @@ html[data-decor="off"] .lights .glass{animation:none}
   background:color-mix(in srgb,var(--c) 6%,var(--surface));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 26%,var(--surface)),var(--shadow)}
 .kid-head{display:flex;align-items:center;gap:14px;height:100px}
 .kid-head .av{width:68px;height:68px;font-size:34px;box-shadow:0 0 0 4px var(--surface)}
+.kid-head .av.is-photo{padding:3px}
 .kid-name{flex:1;min-width:0}
 .kid-name h2{font:600 46px/1 var(--font-display);font-variation-settings:"SOFT" 100;color:var(--ink);letter-spacing:-.015em}
 .kid-name p{font-size:20px;font-weight:700;color:var(--ink-2);margin-top:4px}
@@ -591,9 +599,20 @@ html[data-decor="off"] .lights .glass{animation:none}
 .qchip.is-on{background:var(--brand-soft);box-shadow:inset 0 0 0 2px var(--brand);color:var(--brand-deep)}
 .lp-clear{min-height:48px;padding:0 14px;border-radius:14px;font-size:18px;font-weight:800;color:var(--ink-2);box-shadow:inset 0 0 0 2px var(--line-strong);background:var(--surface)}
 .lp-clear:active{transform:scale(.96);background:var(--bg-deep)}
-.lp-h .lp-clear{flex:none;margin:-2px 0;white-space:nowrap}
+.lp-h .lp-btns{flex:none;display:flex;gap:8px;margin:-2px 0}
+.lp-h .lp-clear{flex:none;white-space:nowrap}
 .lp-clear.is-off{visibility:hidden}
 .lp-clear.is-undo{background:var(--brand-soft);box-shadow:inset 0 0 0 2px var(--brand);color:var(--brand-deep)}
+/* Edit and Done take the same room, so the header never moves. */
+.lp-edit{min-width:76px}
+.lp-edit.is-on{background:var(--brand);color:var(--on-brand);box-shadow:none}
+.lp-edit.is-on:active{background:var(--brand-deep)}
+/* Edit mode: a tap takes the item off the list, so every tile shows a
+   small remove mark in place of its check box. */
+.li-x{display:none}
+.lp.is-edit .li-b{display:none}
+.lp.is-edit .li-x{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:20px}
+.lp.is-edit .li{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,var(--surface))}
 .lp-empty{grid-column:1 / -1;font-size:21px;font-weight:600;color:var(--ink-2);padding:10px 4px}
 .lp-todo .lp-empty{color:var(--label-ink)}
 .lp-todo{background:var(--label-bg);border-radius:8px 8px 26px 26px;box-shadow:inset 0 12px 0 0 color-mix(in srgb,var(--label-ink) 16%,var(--label-bg)),var(--shadow);padding-top:26px}
@@ -849,8 +868,10 @@ html[data-decor="off"] .lights .glass{animation:none}
   .qchip{font-size:15px;min-height:44px;padding:0 12px 0 8px}
   .qchip .em{font-size:18px}
   .lp-clear{font-size:14px;min-height:44px}
+  .lp-edit{min-width:66px}
+  .lp.is-edit .li-x{width:26px;height:26px;font-size:16px}
   .lp-h h2{order:-2}
-  .lp:not(.lp-todo) .lp-h .lp-clear{order:-1;margin-left:auto}
+  .lp:not(.lp-todo) .lp-h .lp-btns{order:-1;margin-left:auto}
   .lp-empty{font-size:16px}
   .lp-todo{padding-top:24px}
 
@@ -904,6 +925,37 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 .su-line b .ic{width:17px;height:17px}
 .su-line.is-bad b{background:var(--accent)}
 .su-line.is-wait b{background:var(--ink-2)}
+/* Photos: a second card beside the connection card on the wall. */
+#view-setup{align-content:start}
+#view-setup.has-ph{grid-template-columns:minmax(0,1fr) minmax(0,1fr);place-items:start stretch;gap:20px}
+.ph-list{display:grid;gap:10px}
+.ph-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-height:64px;padding:4px 0}
+.ph-row + .ph-row{border-top:1.5px dashed var(--line);padding-top:12px}
+.ph-row .av{width:56px;height:56px;font-size:24px;box-shadow:none}
+.ph-row .av.is-photo{padding:3px}
+.ph-name{flex:1 1 90px;min-width:0;font-size:21px;font-weight:800;overflow-wrap:anywhere}
+.ph-acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.ph-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ph-pick input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.ph-pick:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+
+/* The crop overlay: a square frame with a round window, drag to move,
+   slide (or pinch) to zoom. */
+.crop{position:absolute;left:0;top:0;right:0;bottom:0;z-index:38;background:var(--scrim);display:flex;overflow:auto;padding:16px}
+.crop-card{--c:var(--brand);margin:auto;width:440px;max-width:100%;padding:18px 22px 20px;display:grid;gap:12px;justify-items:center;text-align:center;box-shadow:var(--shadow-pop)}
+.crop-card p{margin:0;font-size:18px;font-weight:700;color:var(--ink-2)}
+.crop-frame{position:relative;width:320px;height:320px;overflow:hidden;border-radius:18px;background:var(--bg-deep);touch-action:none;cursor:grab}
+.crop-frame:active{cursor:grabbing}
+.crop-img{position:absolute;left:0;top:0;max-width:none;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.crop-mask{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 0 4px var(--c),0 0 0 400px color-mix(in srgb,var(--surface) 64%,transparent)}
+.crop-zoom{display:flex;align-items:center;gap:12px;width:100%;font-size:18px;font-weight:800;color:var(--ink)}
+.crop-zoom input{flex:1;min-width:0;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:none}
+.crop-zoom input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line-strong)}
+.crop-zoom input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--surface),0 2px 6px rgba(0,0,0,.25)}
+.crop-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.crop-acts .btn{flex:1 1 0;min-width:0}
+.crop-acts .dbtn{flex:1 1 100%}
 
 /* ===== a crowded day in Up next ===== */
 .tl,.tm{overflow:hidden}
@@ -980,6 +1032,13 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .kid.is-small .ck-t small{display:none}
   .kid.is-small .ck-b{width:34px;height:34px;font-size:22px}
   .kid.is-slide .kid-body{margin-bottom:28px}
+  /* A list header stays one line whatever its buttons say: the grocery
+     note gives way first and ends in an ellipsis. */
+  .lp-h{flex-wrap:nowrap;gap:10px}
+  .lp-h .lp-btns{gap:6px}
+  .lp-h h2,.lp-h .lp-n{flex:none}
+  .lp-h .label{flex:0 1 auto;min-width:0}
+  .lp-h .label > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* Little hands on the glass: no pinching the wall bigger and no dragging
      it about. Only the boxes that slide still slide, up and down. */
   .stage{touch-action:none}
@@ -1001,6 +1060,14 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   /* The Connect screen with its setup link help still fits a phone. */
   .su{padding:18px;gap:12px}
   .su p{font-size:17px}
+  #view-setup > * + *{margin-top:14px}
+  .ph-row .av{width:48px;height:48px;font-size:20px}
+  .ph-name{font-size:17px}
+  .crop{padding:12px}
+  .crop-card{padding:14px 14px 16px;gap:10px}
+  .crop-card p{font-size:14px}
+  .crop-frame{width:min(320px,calc(100vw - 72px),calc(100vh - 250px));height:min(320px,calc(100vw - 72px),calc(100vh - 250px))}
+  .crop-zoom{font-size:15px}
 }
 /* Narrow phones: a Kids tile gives its words more of the row, so a word
    like Homework stays in one piece. */
@@ -1132,13 +1199,14 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
     </svg>
     <a class="tab" href="#home" data-tab="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.2 12 3.8l9 7.4"></path><path d="M5.4 9.6v10h13.2v-10"></path><path d="M9.8 19.6v-5.4h4.4v5.4"></path></svg><span>Home</span></a>
     <a class="tab" href="#week" data-tab="week"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path><path d="M7.8 14h.4M11.8 14h.4M15.8 14h.4M7.8 17h.4M11.8 17h.4"></path></svg><span>Week</span></a>
-    <a class="tab" href="#kids" data-tab="kids"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6L3.3 9.6l6-.9z"></path></svg><span>Kids</span></a>
+    <a class="tab" href="#kids" data-tab="kids"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6L3.3 9.6l6-.9z"></path></svg><span class="tab-kids" id="tabKids">Kids</span></a>
     <a class="tab" href="#lists" data-tab="lists"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6.5h10.5M10 12h10.5M10 17.5h10.5"></path><path d="M3.5 6.5l1.4 1.4 2.4-2.6M3.5 12l1.4 1.4 2.4-2.6M3.5 17.5l1.4 1.4 2.4-2.6"></path></svg><span>Lists</span></a>
     <a class="tab" href="#dinner" data-tab="dinner"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 12h17.6a8.8 8.8 0 0 1-17.6 0z"></path><path d="M8.5 21h7"></path><path d="M8.6 3.6c-1.1 1.3 1.1 2.1 0 3.6M12 3c-1.1 1.3 1.1 2.1 0 3.6M15.4 3.6c-1.1 1.3 1.1 2.1 0 3.6"></path></svg><span>Dinner</span></a>
     <button type="button" class="stamp" id="stamp" data-act="open-setup" aria-label="Connection and setup">Updated</button>
   </nav>
 
   <div class="demo-panel" id="demoPanel" role="dialog" aria-label="Demo controls" hidden></div>
+  <div class="crop" id="crop" role="dialog" aria-modal="true" aria-label="Fit the photo" hidden></div>
   <div class="fx" id="fx" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -1357,16 +1425,42 @@ var ICON = {
   flake: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8"></path><path d="M9.6 4.4 12 6.6l2.4-2.2M9.6 19.6 12 17.4l2.4 2.2"></path>',
   drop: '<path d="M12 3.5c3.4 4.2 5.5 7 5.5 9.9a5.5 5.5 0 0 1-11 0c0-2.9 2.1-5.7 5.5-9.9z" fill="currentColor"></path>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"></path>',
-  bowl: '<path d="M3.2 12h17.6a8.8 8.8 0 0 1-17.6 0z"></path><path d="M8.5 21h7"></path>'
+  bowl: '<path d="M3.2 12h17.6a8.8 8.8 0 0 1-17.6 0z"></path><path d="M8.5 21h7"></path>',
+  x: '<path d="M6.8 6.8l10.4 10.4M17.2 6.8 6.8 17.2"></path>'
 };
 function icon(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
 
 /* An id nobody on the People list has falls back to Everyone, so one odd
    record can never stop a screen from drawing. */
 function person(id){ return DATA.people[id] || DATA.people.family; }
+/* PHOTOS: a small JPEG for anyone on the People list who has one, keyed
+   like DATA.people. Only a linked screen has any (see takePhotos). */
+var PHOTOS = {};
 function avatar(pid){
-  var p = person(pid);
+  var p = person(pid), ph = !p.icon && DATA.people[pid] && PHOTOS[pid];
+  if (ph) return '<span class="av is-photo" data-ph="' + esc(pid) + '" style="--c:' + p.color + '" aria-hidden="true"></span>';
   return '<span class="av" style="--c:' + p.color + '" aria-hidden="true">' + (p.icon ? icon(p.icon) : esc(p.initial)) + "</span>";
+}
+/* The pictures go into one small style sheet, one rule per person. */
+var photoCssText = "";
+function photoCss(){
+  var text = Object.keys(PHOTOS).map(function(pid){ return '.av[data-ph="' + pid + '"]{--ph:url("' + PHOTOS[pid] + '")}'; }).join("\n");
+  if (text === photoCssText) return;
+  photoCssText = text;
+  var el = document.getElementById("avPhotos");
+  if (!el){ el = document.createElement("style"); el.id = "avPhotos"; document.head.appendChild(el); }
+  el.textContent = text;
+}
+/* The kids' tab: their first initials, "R & W" for two kids, the name for one. */
+function kidNames(){ return DATA.kids.map(function(k){ return person(k).name; }); }
+function kidsTabText(){
+  var names = kidNames();
+  if (!names.length) return "Kids";
+  if (names.length === 1) return names[0];
+  var ini = names.map(function(n){ return String(n).trim().charAt(0).toUpperCase(); });
+  /* Two names with the same first letter use the People tab's Initial column instead. */
+  if (ini[0] === ini[1]) ini = DATA.kids.map(function(k, i){ return person(k).initial || ini[i]; });
+  return ini.join(" & ");
 }
 function whoNames(e){ return listWords(e.who.map(function(p){ return person(p).name; })); }
 function who(e, namesAlways){
@@ -1451,7 +1545,11 @@ function linkFrom(text){
   try { history.replaceState(null, "", location.pathname + location.search + "#home"); } catch (e2) { location.hash = "#home"; }
 })();
 var LINK = readLink();
-var LIVE = { on: false, okAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false };
+var LIVE = { on: false, okAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false, features: [] };
+/* What the family's Google script can do, from its last good answer (or
+   the saved copy of it). An older script lists nothing, and every feature
+   that needs the newer script stays out of sight. The sample has them all. */
+function hasF(name){ return !LINK || LIVE.features.indexOf(name) >= 0; }
 
 var KEY = LINK ? "familyHub.live.v1" : "familyHub.v1";
 function weekKey(){ var s = sundayOf(new Date()); return s.getFullYear() + "-" + (s.getMonth() + 1) + "-" + s.getDate(); }
@@ -1485,7 +1583,7 @@ function loadState(){
 function newWeek(s){ s.week = weekKey(); s.checks = {}; s.dinner = {}; }
 function save(){ try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* works without it */ } }
 var state = loadState();
-var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false };
+var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false, edit: {}, editTimer: null };
 
 /* =====================================================================
    DERIVED: events, routines, chores, dinner
@@ -1770,6 +1868,8 @@ function renderTop(){
   $("#stamp").textContent = text; $("#stamp").classList.toggle("is-stale", !!stale);
   $("#stampTop").textContent = text;
 
+  var kt = kidsTabText(), kn = listWords(kidNames()) || "Kids", ktab = $("#tabKids");
+  if (ktab.textContent !== kt || ktab.parentNode.getAttribute("aria-label") !== kn){ ktab.textContent = kt; ktab.parentNode.setAttribute("aria-label", kn); $("#view-kids").setAttribute("aria-label", kn); }
   $$(".tab").forEach(function(a){
     var on = a.getAttribute("data-tab") === v;
     a.classList.toggle("is-active", on);
@@ -2210,10 +2310,21 @@ function kidMore(b){ b.parentNode.classList.toggle("is-more", b.scrollHeight - b
    RENDER: Lists
    ===================================================================== */
 function listItemsHTML(name){
+  var edit = !!ui.edit[name];
   return state.lists[name].map(function(i){
     var just = ui.just && ui.just.key === i.id;
-    return '<button type="button" class="li' + (i.done ? " is-done" : "") + (just ? " just" : "") + '" data-act="li-toggle" data-list="' + name + '" data-id="' + esc(i.id) + '" aria-pressed="' + (i.done ? "true" : "false") + '"><span class="li-b">' + icon("check") + '</span><span class="li-t">' + esc(i.t) + "</span></button>";
+    var how = edit ? 'data-act="li-del" aria-label="Remove ' + esc(i.t) + '"' : 'data-act="li-toggle" aria-pressed="' + (i.done ? "true" : "false") + '"';
+    return '<button type="button" class="li' + (i.done ? " is-done" : "") + (just ? " just" : "") + '" ' + how + ' data-list="' + name + '" data-id="' + esc(i.id) + '"><span class="li-b">' + icon("check") + '</span><span class="li-t">' + esc(i.t) + '</span><span class="li-x" aria-hidden="true">' + icon("x") + "</span></button>";
   }).join("");
+}
+/* Edit sits beside Clear and reads Done while it is on. With an empty
+   list it is only hidden, so the header keeps its shape. A linked screen
+   shows it only when the script can delete a single row. */
+function editHTML(name, n){
+  if (!hasF("list-del")) return "";
+  var on = !!ui.edit[name];
+  return '<button type="button" class="lp-clear lp-edit' + (on ? " is-on" : (n ? "" : " is-off")) + '" data-act="li-edit" data-list="' + name + '" aria-pressed="' + (on ? "true" : "false") + '"' +
+    (on || n ? "" : ' disabled aria-hidden="true"') + ">" + (on ? "Done" : "Edit") + "</button>";
 }
 /* The button in a list's header: "Clear 3" while rows are checked, and for
    a few seconds after a clear, "Put back" in the same spot. With nothing
@@ -2248,12 +2359,20 @@ function renderLists(){
     '<section class="lp lp-todo" aria-label="Family to-do list"><div class="lp-h"></div>' +
     '<form class="lp-add" data-list="todo"><input type="text" name="t" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Add a to-do" aria-label="Add a to-do" value="' + esc(ui.drafts.todo) + '"><button type="submit" class="btn">Add</button></form>' +
     '<div class="lp-items"></div></section>';
-  var head = $$(".lp-h", v), box = $$(".lp-items", v);
-  head[0].innerHTML = '<h2>Grocery</h2><span class="label">' + icon("cart") + esc(DATA.lists.groceryFeeds) + '</span><span class="lp-n">' + gOpen + " to get</span>" + clearHTML("grocery", gDone);
-  $(".lp-sub", v).textContent = when + ". Anything added here rides along.";
+  /* Edit mode ends by itself once its list is empty, or when the script cannot delete a row. */
+  ["grocery", "todo"].forEach(function(k){ if (ui.edit[k] && (!state.lists[k].length || !hasF("list-del"))) delete ui.edit[k]; });
+  if (!ui.edit.grocery && !ui.edit.todo) endEdit();
+  var head = $$(".lp-h", v), box = $$(".lp-items", v), panel = $$(".lp", v), canEdit = hasF("list-del");
+  panel[0].classList.toggle("is-edit", !!ui.edit.grocery);
+  panel[1].classList.toggle("is-edit", !!ui.edit.todo);
+  head[0].innerHTML = '<h2>Grocery</h2><span class="label">' + icon("cart") + "<span>" + esc(DATA.lists.groceryFeeds) + '</span></span><span class="lp-n">' + gOpen + " to get</span>" +
+    '<span class="lp-btns">' + clearHTML("grocery", gDone) + editHTML("grocery", g.length) + "</span>";
+  $(".lp-sub", v).textContent = ui.edit.grocery ? "Tap an item to take it off the list." : when + ". Anything added here rides along.";
   box[0].innerHTML = listItemsHTML("grocery") || '<p class="lp-empty">Nothing to get yet.</p>';
   $(".lp-quick", v).innerHTML = "<span>Quick add</span>" + quick;
-  head[1].innerHTML = '<h2>Family to-do</h2><span class="lp-n">' + tOpen + " open</span>" + clearHTML("todo", tDone);
+  /* With Edit in the header too, the to-do heading goes short so it all stays on one line. */
+  head[1].innerHTML = "<h2>" + (canEdit ? "To-do" : "Family to-do") + '</h2><span class="lp-n">' + tOpen + " open</span>" +
+    '<span class="lp-btns">' + clearHTML("todo", tDone) + editHTML("todo", td.length) + "</span>";
   box[1].innerHTML = listItemsHTML("todo") || '<p class="lp-empty">All caught up.</p>';
 }
 
@@ -2399,6 +2518,10 @@ function addItem(name, text){
    ui.undo; "Put back" adds them again, checked, at the end of the list. It
    uses the same two ops as a normal add and tick, so the Sheet follows. */
 function dropUndo(name){ if (ui.undo[name]){ clearTimeout(ui.undo[name].timer); delete ui.undo[name]; } }
+function holdUndo(name, rows){
+  dropUndo(name);
+  ui.undo[name] = { rows: rows, timer: setTimeout(function(){ dropUndo(name); if (ui.view === "lists"){ keepDrafts(); renderLists(); } }, 10000) };
+}
 function clearDone(name){
   var rows = state.lists[name].filter(function(i){ return i.done; });
   dropUndo(name);
@@ -2406,7 +2529,17 @@ function clearDone(name){
   state.lists[name] = state.lists[name].filter(function(i){ return !i.done; });
   save();
   push({ t: "list-clear", list: name });
-  ui.undo[name] = { rows: rows, timer: setTimeout(function(){ dropUndo(name); if (ui.view === "lists") renderLists(); }, 10000) };
+  holdUndo(name, rows);
+}
+/* Edit mode: one tap takes one item off. "Put back" in the Clear spot
+   brings it back for 10 seconds, the same as after a Clear. */
+function removeItem(name, id){
+  var it = state.lists[name].filter(function(i){ return i.id === id; })[0];
+  if (!it) return;
+  state.lists[name] = state.lists[name].filter(function(i){ return i !== it; });
+  save();
+  push({ t: "list-del", list: name, id: id });
+  holdUndo(name, [it]);
 }
 function undoClear(name){
   var u = ui.undo[name], list = state.lists[name];
@@ -2416,10 +2549,16 @@ function undoClear(name){
     if (list.some(function(i){ return i.id === r.id || i.t.toLowerCase() === r.t.toLowerCase(); })) return;
     list.push(r);
     push({ t: "list-add", list: name, id: r.id, text: r.t });
-    push({ t: "list-set", list: name, id: r.id, done: true });
+    if (r.done) push({ t: "list-set", list: name, id: r.id, done: true });
   });
   save();
 }
+/* Edit mode ends on Done, on leaving Lists, or after a minute with no tap. */
+function armEdit(){
+  clearTimeout(ui.editTimer);
+  ui.editTimer = setTimeout(function(){ endEdit(); if (ui.view === "lists"){ keepDrafts(); renderLists(); } }, 60000);
+}
+function endEdit(){ clearTimeout(ui.editTimer); ui.editTimer = null; ui.edit = {}; }
 
 function toggleCheck(kid, b, id){
   var t = now(), d = t.getDay(), c = dayChecks(d), k = ckey(kid, b, id);
@@ -2500,13 +2639,23 @@ stage.addEventListener("click", function(ev){
   }
   else if (act === "li-clear"){ keepDrafts(); clearDone(name); renderLists(); }
   else if (act === "li-undo"){ keepDrafts(); undoClear(name); renderLists(); }
+  else if (act === "li-edit"){
+    if (ui.edit[name]) delete ui.edit[name]; else if (hasF("list-del")) ui.edit[name] = true;
+    if (ui.edit.grocery || ui.edit.todo) armEdit(); else endEdit();
+    keepDrafts(); renderLists();
+  }
+  else if (act === "li-del"){ if (ui.edit[name]){ removeItem(name, id); armEdit(); } keepDrafts(); renderLists(); }
+  else if (act === "photo-remove"){ setPhoto(el.getAttribute("data-pid"), ""); }
+  else if (act === "crop-save"){ cropSave(); }
+  else if (act === "crop-remove"){ var cp = crop && crop.pid; closeCrop(); if (cp) setPhoto(cp, ""); }
+  else if (act === "crop-cancel"){ closeCrop(); }
   else if (act === "open-setup"){ ui.demoOpen = false; location.hash = "#setup"; }
   else if (act.indexOf("setup-") === 0){ setupAct(act, el); }
   else if (act === "demo-open"){ ui.demoOpen = !ui.demoOpen; renderTop(); renderDemo(); }
   else if (act === "demo-close"){ ui.demoOpen = false; renderTop(); renderDemo(); }
   else if (act === "demo-day"){ var v = el.getAttribute("data-v"); demo.day = v === "" ? null : +v; ui.kidBlock = {}; ui.prevPct = {}; renderAll(); }
   else if (act === "demo-time"){ setDemoTime(el.getAttribute("data-v")); ui.kidBlock = {}; ui.prevPct = {}; renderAll(); }
-  else if (act === "demo-reset"){ state = fresh(); save(); ui.kidBlock = {}; ui.prevPct = {}; ui.drafts = { grocery: "", todo: "" }; dropUndo("grocery"); dropUndo("todo"); $("#view-lists").innerHTML = ""; renderAll(); toast("Sample data is back to the start.", "var(--brand)"); }
+  else if (act === "demo-reset"){ state = fresh(); save(); ui.kidBlock = {}; ui.prevPct = {}; ui.drafts = { grocery: "", todo: "" }; dropUndo("grocery"); dropUndo("todo"); endEdit(); $("#view-lists").innerHTML = ""; renderAll(); toast("Sample data is back to the start.", "var(--brand)"); }
   else if (act === "demo-fill"){ fillExample(); ui.prevPct = {}; renderAll(); toast("Showing a lived-in day.", "var(--brand)"); }
 });
 /* A long press on a tab or a tile must not open the browser's own menu.
@@ -2556,6 +2705,8 @@ function route(){
   var h = (location.hash || "").replace("#", "");
   var v = VIEWS.indexOf(h) >= 0 ? h : "home";
   if (ui.view === "lists" && v !== "lists") keepDrafts();
+  if (v !== "lists") endEdit();
+  if (v !== "setup") closeCrop();
   var came = ui.view !== v;
   ui.view = v;
   /* A tab a girl picked on Kids lasts for that visit. Next time each panel
@@ -2584,6 +2735,8 @@ function armIdle(){
   }, 120000);
 }
 ["pointerdown", "touchstart", "keydown", "input"].forEach(function(n){ document.addEventListener(n, armIdle, { passive: true }); });
+/* A tap anywhere keeps list Edit mode open for another minute. */
+["pointerdown", "keydown"].forEach(function(n){ document.addEventListener(n, function(){ if (ui.editTimer) armEdit(); }, { passive: true }); });
 
 /* ===== the minute tick ===== */
 var lastMinute = -1, lastBlock = "", tickFails = 0, HEAL_KEY = "familyHub.healed";
@@ -2883,6 +3036,8 @@ function applyBundle(b, fromSavedCopy){
   DATA.events = evs;
   var urlWas = DATA.weather.url;
   DATA.weather.place = cfg.place; DATA.weather.url = cfg.wxUrl;
+  LIVE.features = (b.features instanceof Array) ? b.features.map(String) : [];
+  takePhotos(hasF("photos") ? b.photos : null);
   LIVE.on = true; LIVE.dirty = true;
   applyFamilyName();
   if (!fromSavedCopy) applyShared(b, true);
@@ -2934,6 +3089,7 @@ function refresh(){
   else renderTop();
   var head = $("#suHead");
   if (head) head.innerHTML = setupHead();
+  renderPhotosCard();
 }
 function syncAll(){
   if (!LINK || LIVE.busy) return;
@@ -3029,9 +3185,12 @@ function renderSetup(){
       '<button type="button" class="dbtn" data-act="setup-link">Setup link for another screen</button>' +
       '<button type="button" class="dbtn is-warn" data-act="setup-off">Disconnect this screen</button>' +
       '<a class="su-back" href="#home">Back to Home</a></div>' +
-      '<div class="su-out" id="suOut" role="status"></div></section>';
+      '<div class="su-out" id="suOut" role="status"></div></section>' +
+      '<section class="su card su-ph" id="suPhotos" aria-label="Photos" hidden></section>';
   }
+  v.classList.remove("has-ph");
   v.innerHTML = html;
+  renderPhotosCard();
 }
 /* Proves the whole path: reach the script, send the passphrase, read the sheet and calendars. */
 function runCheck(link, done, byLink){
@@ -3133,6 +3292,198 @@ function setupAct(act){
     location.hash = "#home"; location.reload();
   }
 }
+
+/* =====================================================================
+   PHOTOS
+   A small round picture for anyone on the People list. It is chosen on
+   the Connect screen, fitted in a circle, saved as a 192 x 192 JPEG and
+   kept in the Sheet's Photos tab (script op "photo").
+   ===================================================================== */
+var PHOTO_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/, PHOTO_MAX = 45000;
+function okPhoto(img){ return typeof img === "string" && img.length <= PHOTO_MAX && PHOTO_RE.test(img); }
+/* src is the script's photos, keyed by the People tab's spelling of each name. */
+function takePhotos(src){
+  var out = {};
+  if (src && typeof src === "object") Object.keys(src).forEach(function(name){
+    var id = slug(name);
+    if (DATA.people[id] && !DATA.people[id].icon && okPhoto(src[name])) out[id] = src[name];
+  });
+  /* A picture still waiting to be sent wins over the Sheet's older copy. */
+  outbox.forEach(function(op){
+    var id = (op && op.t === "photo") ? slug(op.name) : "";
+    if (!id || !DATA.people[id] || DATA.people[id].icon) return;
+    if (okPhoto(op.img)) out[id] = op.img; else if (!op.img) delete out[id];
+  });
+  PHOTOS = out;
+  photoCss();
+}
+/* Shown at once, then sent. img "" takes the photo away. */
+function setPhoto(pid, img){
+  var p = DATA.people[pid];
+  if (!p || p.icon || (img && !okPhoto(img))) return;
+  if (img) PHOTOS[pid] = img; else delete PHOTOS[pid];
+  photoCss();
+  push({ t: "photo", name: p.name, img: img });
+  /* The saved copy follows, so a reload shows the new picture straight away. */
+  try {
+    var b = JSON.parse(window.localStorage.getItem(BUNDLE_KEY) || "null");
+    if (b && b.tabs){
+      var ph = (b.photos && typeof b.photos === "object") ? b.photos : {};
+      Object.keys(ph).forEach(function(k){ if (slug(k) === pid) delete ph[k]; });
+      if (img) ph[p.name] = img;
+      b.photos = ph;
+      window.localStorage.setItem(BUNDLE_KEY, JSON.stringify(b));
+    }
+  } catch (e) { /* the next sync brings it */ }
+  renderPhotosCard();
+  toast(img ? "Photo saved for " + p.name + "." : "Photo removed for " + p.name + ".", p.color);
+}
+/* The Photos card on the Connect screen: linked, and the script keeps photos. */
+function renderPhotosCard(){
+  var v = $("#view-setup"), box = $("#suPhotos");
+  if (!box) return;
+  var ids = (LINK && LIVE.on && hasF("photos")) ? Object.keys(DATA.people).filter(function(k){ return !DATA.people[k].icon; }) : [];
+  var sig = ids.map(function(k){ var p = DATA.people[k], ph = PHOTOS[k] || ""; return k + ":" + p.name + ":" + p.color + ":" + ph.length + ph.slice(-12); }).join("|");
+  /* Drawn again only when something in it changed, so a picker that is
+     open on the phone is never pulled out from under a finger. */
+  if (box.getAttribute("data-sig") === sig) return;
+  box.setAttribute("data-sig", sig);
+  box.hidden = !ids.length;
+  v.classList.toggle("has-ph", !!ids.length);
+  if (!ids.length){ box.innerHTML = ""; return; }
+  box.innerHTML = '<h2 class="h2">Photos</h2><p>A photo shows inside that person\'s circle all over the wall. Pick one with a clear face, then fit it in the circle.</p>' +
+    '<ul class="ph-list">' + ids.map(function(k){
+      var p = DATA.people[k];
+      return '<li class="ph-row">' + avatar(k) + '<span class="ph-name">' + esc(p.name) + '</span><span class="ph-acts">' +
+        '<label class="dbtn ph-pick">Choose photo<input type="file" accept="image/*" data-pid="' + esc(k) + '" aria-label="Choose a photo for ' + esc(p.name) + '"></label>' +
+        (PHOTOS[k] ? '<button type="button" class="dbtn is-warn" data-act="photo-remove" data-pid="' + esc(k) + '" aria-label="Remove the photo for ' + esc(p.name) + '">Remove</button>' : "") +
+        "</span></li>";
+    }).join("") + "</ul>";
+}
+
+/* ----- the crop overlay ----- */
+var crop = null;
+function openCrop(pid, file){
+  var img = new Image(), url = "";
+  closeCrop();
+  if (!DATA.people[pid] || !file) return;
+  try { url = URL.createObjectURL(file); } catch (e) { url = ""; }
+  if (!url){ toast("That picture would not open. Try a different one.", "var(--accent)"); return; }
+  crop = { pid: pid, img: img, url: url, zoom: 1, x: 0, y: 0, F: 0, s: 0, pts: {} };
+  img.onload = function(){ if (crop && crop.img === img) showCrop(); };
+  img.onerror = function(){ if (crop && crop.img === img){ closeCrop(); toast("That picture would not open. Try a different one.", "var(--accent)"); } };
+  img.src = url;
+}
+function showCrop(){
+  var c = crop, p = DATA.people[c.pid], el = $("#crop");
+  if (!p){ closeCrop(); return; }
+  el.innerHTML = '<div class="crop-card card" style="--c:' + p.color + '"><h2 class="h2">Photo for ' + esc(p.name) + "</h2><p>Drag to move it. Slide to make it bigger.</p>" +
+    '<div class="crop-frame"><i class="crop-mask"></i></div>' +
+    '<label class="crop-zoom"><span>Zoom</span><input type="range" min="1" max="4" step="0.01" value="1"></label>' +
+    '<div class="crop-acts"><button type="button" class="btn" data-act="crop-save">' + icon("check") + 'Save</button><button type="button" class="btn is-ghost" data-act="crop-cancel">Cancel</button>' +
+    (PHOTOS[c.pid] ? '<button type="button" class="dbtn is-warn" data-act="crop-remove">Remove photo</button>' : "") + "</div></div>";
+  el.hidden = false;
+  var frame = $(".crop-frame", el);
+  c.img.className = "crop-img"; c.img.alt = ""; c.img.draggable = false;
+  frame.insertBefore(c.img, frame.firstChild);
+  c.frame = frame; c.range = $(".crop-zoom input", el);
+  cropFit(true);
+  /* One finger (or the mouse) moves the picture, two fingers pinch it
+     bigger or smaller, and the wheel zooms on a computer. */
+  frame.addEventListener("pointerdown", function(ev){
+    if (!crop) return;
+    ev.preventDefault();
+    try { frame.setPointerCapture(ev.pointerId); } catch (e) { /* still drags */ }
+    crop.pts[ev.pointerId] = cropPoint(ev);
+  });
+  frame.addEventListener("pointermove", function(ev){
+    var c2 = crop, last = c2 && c2.pts[ev.pointerId];
+    if (!last) return;
+    var p2 = cropPoint(ev), ids = Object.keys(c2.pts);
+    c2.pts[ev.pointerId] = p2;
+    if (ids.length >= 2){
+      var o = c2.pts[ids[0] === String(ev.pointerId) ? ids[1] : ids[0]];
+      var d0 = Math.hypot(last.x - o.x, last.y - o.y), d1 = Math.hypot(p2.x - o.x, p2.y - o.y);
+      if (d0 > 8) cropZoom(c2.zoom * d1 / d0, (p2.x + o.x) / 2, (p2.y + o.y) / 2);
+      return;
+    }
+    c2.x += p2.x - last.x; c2.y += p2.y - last.y;
+    cropFit(false);
+  });
+  var lift = function(ev){ if (crop) delete crop.pts[ev.pointerId]; };
+  frame.addEventListener("pointerup", lift);
+  frame.addEventListener("pointercancel", lift);
+  frame.addEventListener("wheel", function(ev){
+    if (!crop) return;
+    ev.preventDefault();
+    var pt = cropPoint(ev);
+    cropZoom(crop.zoom * Math.exp(-ev.deltaY * 0.0015), pt.x, pt.y);
+  }, { passive: false });
+  c.range.addEventListener("input", function(){ cropZoom(+c.range.value); });
+}
+/* A point in the frame's own pixels, whatever the wall's scale. */
+function cropPoint(ev){
+  var r = crop.frame.getBoundingClientRect(), k = (r.width / (crop.F || r.width)) || 1;
+  return { x: (ev.clientX - r.left) / k, y: (ev.clientY - r.top) / k };
+}
+/* The picture always covers the whole frame: zoom 1 fits its short side. */
+function cropFit(center){
+  var c = crop, F = c.frame.clientWidth, w = c.img.naturalWidth, h = c.img.naturalHeight;
+  if (!F || !w || !h) return;
+  if (c.F && F !== c.F){ c.x *= F / c.F; c.y *= F / c.F; }
+  var s = F / Math.min(w, h) * c.zoom;
+  if (center){ c.x = (F - w * s) / 2; c.y = (F - h * s) / 2; }
+  c.x = Math.min(0, Math.max(F - w * s, c.x));
+  c.y = Math.min(0, Math.max(F - h * s, c.y));
+  c.F = F; c.s = s;
+  var st = c.img.style;
+  st.width = (w * s) + "px"; st.height = (h * s) + "px"; st.left = c.x + "px"; st.top = c.y + "px";
+}
+/* fx, fy: the point that stays put, the middle of the frame if not given. */
+function cropZoom(z, fx, fy){
+  var c = crop;
+  if (!c || !c.s) return;
+  z = Math.max(1, Math.min(4, z));
+  if (fx == null){ fx = c.F / 2; fy = c.F / 2; }
+  c.x = fx - (fx - c.x) * z / c.zoom;
+  c.y = fy - (fy - c.y) * z / c.zoom;
+  c.zoom = z;
+  cropFit(false);
+  if (Math.abs(+c.range.value - z) > .001) c.range.value = String(z);
+}
+/* 192 x 192 JPEG. A busy picture is saved a little softer so it fits a Sheet cell. */
+function cropSave(){
+  var c = crop, size = 192, url = "";
+  if (!c || !c.s) return;
+  try {
+    var cv = document.createElement("canvas"), g;
+    cv.width = size; cv.height = size;
+    g = cv.getContext("2d");
+    g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, size, size);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    g.drawImage(c.img, -c.x / c.s, -c.y / c.s, c.F / c.s, c.F / c.s, 0, 0, size, size);
+    [0.85, 0.7, 0.55].some(function(q){ url = cv.toDataURL("image/jpeg", q); return url.length <= 40000; });
+  } catch (e) { url = ""; }
+  if (!okPhoto(url)){ toast("That picture could not be saved. Try a different one.", "var(--accent)"); return; }
+  var pid = c.pid;
+  closeCrop();
+  setPhoto(pid, url);
+}
+function closeCrop(){
+  var c = crop, el = $("#crop");
+  crop = null;
+  if (el && !el.hidden){ el.hidden = true; el.innerHTML = ""; }
+  if (c){ try { URL.revokeObjectURL(c.url); } catch (e) { /* nothing to free */ } }
+}
+stage.addEventListener("change", function(ev){
+  var f = ev.target, pid = f && f.getAttribute && f.getAttribute("data-pid");
+  if (!pid || f.type !== "file") return;
+  var file = f.files && f.files[0];
+  f.value = "";   /* the same picture can be chosen again later */
+  if (file) openCrop(pid, file);
+});
+document.addEventListener("keydown", function(ev){ if (crop && (ev.key === "Escape" || ev.key === "Esc")) closeCrop(); });
+window.addEventListener("resize", function(){ if (crop && crop.s) cropFit(false); });
 
 /* =====================================================================
    BOOT
