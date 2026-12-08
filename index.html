@@ -522,8 +522,18 @@ html[data-decor="off"] .lights .glass{animation:none}
 .kid-head .av{width:68px;height:68px;font-size:34px;box-shadow:0 0 0 4px var(--surface)}
 .kid-head .av.is-photo{padding:3px}
 .kid-name{flex:1;min-width:0}
-.kid-name h2{font:600 46px/1 var(--font-display);font-variation-settings:"SOFT" 100;color:var(--ink);letter-spacing:-.015em}
-.kid-name p{font-size:20px;font-weight:700;color:var(--ink-2);margin-top:4px}
+.kid-name h2{font:600 46px/1.12 var(--font-display);font-variation-settings:"SOFT" 100;color:var(--ink);letter-spacing:-.015em}
+.kid-name p{font-size:20px;font-weight:700;color:var(--ink-2);margin-top:2px}
+.kid-name h2,.kid-name p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* What a kid has earned and not been paid yet, between her name and her
+   ring. Both panels show it at the same size (see renderKids). The Paid
+   button is for the phones only. */
+.kid-pay{flex:none;min-width:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 12px 8px;border-radius:18px;line-height:1.1;text-align:center;white-space:nowrap;
+  background:var(--gold-soft);color:var(--gold-ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 45%,var(--surface))}
+.kid-pay b{font:700 30px/1 var(--font-display);font-variant-numeric:lining-nums;letter-spacing:-.01em}
+.kid-pay span{font-size:18px;font-weight:800}
+.kid-pay small{font-size:18px;font-weight:700}
+.kid-paid,.kid-qb,.ck.ck-give{display:none}
 .kid-notes{display:flex;align-items:center;gap:8px;height:44px;margin-top:6px}
 .kid-notes .bulbs{margin-left:auto}
 .kid-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -563,6 +573,10 @@ html[data-decor="off"] .lights .glass{animation:none}
 .ck.is-skip{background:none;box-shadow:none;border:2px dashed var(--line-strong);color:var(--ink-2)}
 .ck.is-skip .ck-e{background:none;opacity:.7}
 .ck.is-skip .ck-t{font-weight:700}
+/* A team job her sister has done: the sister's own circle sits where the
+   check goes. A tap adds her own check ("I helped too"). */
+.ck-b .av{width:100%;height:100%;font-size:.62em;box-shadow:none}
+.ck.is-by .ck-b{background:none;box-shadow:none}
 
 /* =====================================================================
    LISTS
@@ -707,6 +721,11 @@ button.nt:active{transform:scale(.96)}
 .pk-d b{font-size:19px;font-weight:800;line-height:1.12;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .pk-d small{display:block;font-size:18px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-d.is-on{background:var(--accent-soft);box-shadow:inset 0 0 0 3px var(--accent)}
+/* The chore hand-out picker uses the same card: the kid's circle in the
+   head, and the chores that are on today already cannot be tapped. */
+.pk-head .av{width:56px;height:56px;font-size:26px;box-shadow:none}
+.pk-d:disabled{background:var(--bg-deep);box-shadow:none;cursor:default}
+.pk-d:disabled b{color:var(--ink-2)}
 .pk-box.is-more::after{content:"More below";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:2;pointer-events:none;
   background:var(--brand);color:var(--on-brand);font-size:18px;font-weight:800;line-height:1;padding:7px 16px 8px;border-radius:16px;white-space:nowrap;box-shadow:var(--shadow)}
 .pk-acts{display:flex;flex-wrap:wrap;gap:10px}
@@ -886,6 +905,20 @@ button.nt:active{transform:scale(.96)}
   .ck-b{width:30px;height:30px;font-size:20px}
   .kid-ch h3{font-size:19px}
   .kid-ch span{font-size:13px}
+  /* Money gets a row of its own under the name, with the Paid button. */
+  .kid-head{flex-wrap:wrap;row-gap:10px}
+  .kid-pay{order:5;flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;column-gap:8px;row-gap:8px;min-width:0;min-height:56px;padding:6px 8px 6px 14px;border-radius:16px;white-space:normal;text-align:left}
+  .kid-pay b{font-size:24px}
+  .kid-pay span,.kid-pay small{font-size:14px}
+  .kid-paid{display:inline-flex;align-items:center;margin-left:auto}
+  .kid-q{flex:1 1 170px;font-size:15px;font-weight:800;line-height:1.25}
+  .kid-qb{display:flex;gap:8px;margin-left:auto}
+  .kid-qb .btn{min-height:44px;padding:0 14px;font-size:15px}
+  /* Give a chore: a dashed tile at the end of each kid's chores. */
+  .kid .ck-give{display:flex;background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--c) 45%,var(--line-strong))}
+  .ck-give .ck-e{color:color-mix(in srgb,var(--c) 80%,var(--ink))}
+  .ck-give .ck-e .ic{font-size:22px}
+  .ck-give .ck-t{font-weight:800}
 
   #view-lists > * + *{margin-top:14px}
   .lp{padding:14px 14px 16px}
@@ -1113,6 +1146,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .pk-card{padding:14px;gap:12px}
   .pk-head{gap:10px}
   .pk-head .plate{width:52px;height:52px;font-size:28px}
+  .pk-head .av{width:46px;height:46px;font-size:21px}
   .pk-head p{font-size:14px}
   .pk-nights{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .pk-n{min-height:78px;padding:6px 3px;border-radius:14px}
@@ -1399,27 +1433,31 @@ var DATA = {
     { id: "water", e: "💧", t: "Fill water bottle" }
   ],
 
-  /* Chores by weekday, Sunday first. skipOnPractice trims a practice day to a light day. */
-  chores: {
-    riley: [
-      [{ id: "table", e: "🍽️", t: "Set the table" }, { id: "laundry", e: "🧺", t: "Fold laundry" }],
-      [{ id: "table", e: "🍽️", t: "Set the table" }, { id: "dishes", e: "🧽", t: "Clear dishes", skipOnPractice: true }],
-      [{ id: "dishes", e: "🧽", t: "Clear dishes" }, { id: "room", e: "🧹", t: "Tidy room" }],
-      [{ id: "recycling", e: "♻️", t: "Take out recycling" }, { id: "table", e: "🍽️", t: "Set the table", skipOnPractice: true }],
-      [{ id: "table", e: "🍽️", t: "Set the table" }, { id: "room", e: "🧹", t: "Tidy room" }],
-      [{ id: "dishes", e: "🧽", t: "Clear dishes" }, { id: "laundry", e: "🧺", t: "Fold laundry" }],
-      [{ id: "room", e: "🧹", t: "Tidy room" }, { id: "laundry", e: "🧺", t: "Fold laundry" }]
-    ],
-    wren: [
-      [{ id: "napkins", e: "🍴", t: "Napkins on the table" }, { id: "toys", e: "🧸", t: "Tidy toys" }],
-      [{ id: "shoes", e: "👟", t: "Shoes away" }, { id: "napkins", e: "🍴", t: "Napkins on the table" }],
-      [{ id: "toys", e: "🧸", t: "Tidy toys" }, { id: "socks", e: "🧦", t: "Match socks" }],
-      [{ id: "shoes", e: "👟", t: "Shoes away" }, { id: "napkins", e: "🍴", t: "Napkins on the table" }],
-      [{ id: "toys", e: "🧸", t: "Tidy toys" }, { id: "shoes", e: "👟", t: "Shoes away" }],
-      [{ id: "napkins", e: "🍴", t: "Napkins on the table" }, { id: "socks", e: "🧦", t: "Match socks" }],
-      [{ id: "socks", e: "🧦", t: "Match socks" }, { id: "toys", e: "🧸", t: "Tidy toys" }]
-    ]
-  },
+  /* Chores, one row each, like the Sheet's Chores tab. who: the kids it is
+     for, each doing her own. shared: one job either kid can do, or both
+     together. when: as the When column says it (see whenOf). checks: what
+     it is worth, 1 if left out. skipOnPractice trims a practice day to a
+     light day. sampleToday: the sample hands this As needed chore out
+     every day, so the wall shows one. */
+  chores: [
+    { id: "laundry",   e: "🧺", t: "Fold laundry",         who: ["riley"], when: "Sun" },
+    { id: "dishes",    e: "🧽", t: "Clear dishes",         who: ["riley"], when: "Mon", skipOnPractice: true },
+    { id: "room",      e: "🧹", t: "Tidy room",            who: ["riley"], when: "Tue, Sat" },
+    { id: "table",     e: "🍽️", t: "Set the table",        who: ["riley"], when: "Wed", skipOnPractice: true },
+    { id: "recycling", e: "♻️", t: "Take out recycling",   who: ["riley"], when: "Thu" },
+    { id: "dishes",    e: "🧽", t: "Clear dishes",         who: ["riley"], when: "Fri" },
+    { id: "toys",      e: "🧸", t: "Tidy toys",            who: ["wren"], when: "Sun, Thu" },
+    { id: "shoes",     e: "👟", t: "Shoes away",           who: ["wren"], when: "Mon, Sat" },
+    { id: "socks",     e: "🧦", t: "Match socks",          who: ["wren"], when: "Tue, Fri" },
+    { id: "napkins",   e: "🍴", t: "Napkins on the table", who: ["wren"], when: "Wed" },
+    { id: "cat",       e: "🐱", t: "Feed the cat",         who: ["riley", "wren"], shared: true, when: "Every day" },
+    { id: "bag-clean", e: "🎒", t: "Clean out backpack",   who: ["riley", "wren"], when: "Once a week", checks: 2 },
+    { id: "leaves",    e: "🍂", t: "Rake the leaves",      who: ["riley", "wren"], shared: true, when: "As needed", checks: 3, sampleToday: true },
+    { id: "unload",    e: "🛍️", t: "Help unload groceries", who: ["riley", "wren"], when: "As needed" },
+    { id: "beds",      e: "🛏️", t: "Strip the beds",       who: ["riley", "wren"], when: "1st Saturday", checks: 2 }
+  ],
+  /* What one chore check earns (the Settings tab's Pay per check). */
+  payPer: 0.5,
 
   lists: {
     groceryFeeds: "Feeds Sunday's grocery order",
@@ -1461,6 +1499,15 @@ var DATA = {
   if (!L || typeof L !== "object") return;
   Object.keys(L).forEach(function(k){ DATA[k] = L[k]; });
   if (L.dinners && !L.nextDinners) DATA.nextDinners = [];
+  /* An older file lists chores by kid and weekday: one row per chore and day. */
+  if (L.chores && !(L.chores instanceof Array)){
+    DATA.chores = [];
+    Object.keys(L.chores).forEach(function(kid){
+      (L.chores[kid] || []).forEach(function(day, d){
+        (day || []).forEach(function(it){ DATA.chores.push(Object.assign({}, it, { who: [kid], when: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d] })); });
+      });
+    });
+  }
   (DATA.dinners || []).forEach(function(m){ if (m && !m.short) m.short = m.name; });
 })();
 
@@ -1492,7 +1539,8 @@ var ICON = {
   drop: '<path d="M12 3.5c3.4 4.2 5.5 7 5.5 9.9a5.5 5.5 0 0 1-11 0c0-2.9 2.1-5.7 5.5-9.9z" fill="currentColor"></path>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"></path>',
   bowl: '<path d="M3.2 12h17.6a8.8 8.8 0 0 1-17.6 0z"></path><path d="M8.5 21h7"></path>',
-  x: '<path d="M6.8 6.8l10.4 10.4M17.2 6.8 6.8 17.2"></path>'
+  x: '<path d="M6.8 6.8l10.4 10.4M17.2 6.8 6.8 17.2"></path>',
+  plus: '<path d="M12 5v14M5 12h14"></path>'
 };
 function icon(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
 
@@ -1611,7 +1659,7 @@ function linkFrom(text){
   try { history.replaceState(null, "", location.pathname + location.search + "#home"); } catch (e2) { location.hash = "#home"; }
 })();
 var LINK = readLink();
-var LIVE = { on: false, okAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false, features: [] };
+var LIVE = { on: false, okAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false, features: [], pay: {} };
 /* What the family's Google script can do, from its last good answer (or
    the saved copy of it). An older script lists nothing, and every feature
    that needs the newer script stays out of sight. The sample has them all. */
@@ -1619,12 +1667,15 @@ function hasF(name){ return !LINK || LIVE.features.indexOf(name) >= 0; }
 
 var KEY = LINK ? "familyHub.live.v1" : "familyHub.v1";
 function weekKey(){ var s = sundayOf(new Date()); return s.getFullYear() + "-" + (s.getMonth() + 1) + "-" + s.getDate(); }
+/* checks and assign (chores handed out for the day) are keyed by day, 0 to
+   6 from this Sunday. month: once a month chores, the day each was done,
+   {"2026-12": {key: "2026-12-07"}}. paid: the sample's own Paid taps. */
 function fresh(){
   var n = 0;
   /* Linked to real data: start empty and keep the lists, the Sheet is the truth. */
-  if (LINK) return { v: 1, week: weekKey(), checks: {}, dinner: {}, lists: (state && state.lists) ? state.lists : { grocery: [], todo: [] }, seq: 0 };
+  if (LINK) return { v: 1, week: weekKey(), checks: {}, assign: {}, month: {}, dinner: {}, lists: (state && state.lists) ? state.lists : { grocery: [], todo: [] }, seq: 0 };
   return {
-    v: 1, week: weekKey(), checks: {}, dinner: {},
+    v: 1, week: weekKey(), checks: {}, assign: {}, month: {}, paid: {}, dinner: {},
     lists: {
       grocery: DATA.lists.grocery.map(function(t){ return { id: "i" + (n++), t: t, done: false }; }),
       todo: DATA.lists.todo.map(function(t){ return { id: "i" + (n++), t: t, done: false }; })
@@ -1639,17 +1690,17 @@ function loadState(){
   /* A new week starts the check-offs and the dinner picks over. The lists
      are the family's own and stay, whatever the calendar says. */
   if (s.week !== weekKey()) newWeek(s);
-  if (!s.checks || typeof s.checks !== "object") s.checks = {};
-  if (!s.dinner || typeof s.dinner !== "object") s.dinner = {};
+  ["checks", "assign", "month", "dinner"].concat(LINK ? [] : ["paid"]).forEach(function(k){ if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
   if (typeof s.seq !== "number" || !isFinite(s.seq)) s.seq = Date.now();
   /* One damaged row is dropped quietly. It must not blank a whole screen. */
   ["grocery", "todo"].forEach(function(k){ s.lists[k] = s.lists[k].filter(function(x){ return x && x.id && x.t && typeof x.t === "string"; }); });
   return s;
 }
-function newWeek(s){ s.week = weekKey(); s.checks = {}; s.dinner = {}; }
+/* Month memory and the sample's Paid marks are not tied to a week, so they stay. */
+function newWeek(s){ s.week = weekKey(); s.checks = {}; s.assign = {}; s.dinner = {}; }
 function save(){ try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* works without it */ } }
 var state = loadState();
-var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false, edit: {}, editTimer: null, pick: null, pickTimer: null };
+var ui = { view: "home", kidBlock: {}, just: null, prevPct: {}, drafts: { grocery: "", todo: "" }, undo: {}, demoOpen: false, edit: {}, editTimer: null, pick: null, pickTimer: null, paidAsk: null, paidTimer: null };
 
 /* =====================================================================
    DERIVED: events, routines, chores, dinner
@@ -1681,11 +1732,111 @@ function blockLabel(b, d){
   var r = DATA.routines[b];
   return (r.weekendLabel && !isSchoolDay(d)) ? r.weekendLabel : r.label;
 }
-function blockItems(kid, b, d){
-  if (b === "chores"){
-    var pr = practiceOn(d, kid);
-    return DATA.chores[kid][d].filter(function(c){ return !(pr && c.skipOnPractice); });
+/* ----- Chores -----
+   Each chore row has who (the kids), shared, when (as typed) and checks.
+   A shared chore shows for every kid in who, and counts as done for each
+   of them when any one of them checked it. Check keys stay kid|chores|id. */
+var NTH = { "1st": 1, first: 1, "2nd": 2, second: 2, "3rd": 3, third: 3, "4th": 4, fourth: 4, "5th": 5, fifth: 5, last: -1 };
+/* One word of When as a weekday: "Mon", "Mondays", "Tues" and "Thurs" all work. */
+function dayWord(p){ return p.length < 3 ? null : weekdayOf(p.replace(/s$/, "")); }
+/* The Chores tab's When column, case and spacing as typed. null when the
+   wall cannot read it. */
+function whenOf(text){
+  var s = slug(text).replace(/-of-(the-|each-|every-)?month$/, ""), m, out = [];
+  if (!s || /^(every-?day|daily|all)/.test(s)) return { k: "days", days: [0, 1, 2, 3, 4, 5, 6] };
+  if (/^(once-(a|per|each|every)-week|once-weekly|weekly)$/.test(s)) return { k: "week" };
+  if (/^(once-(a|per|each|every)-month|once-monthly|monthly)$/.test(s)) return { k: "month" };
+  if (/^(as|when|if)-needed$/.test(s)) return { k: "needed" };
+  if ((m = /^([a-z0-9]+)-([a-z]+)$/.exec(s)) && NTH[m[1]] && dayWord(m[2]) != null) return { k: "nth", n: NTH[m[1]], wd: dayWord(m[2]) };
+  if ((m = /^(?:day-)?(\d{1,2})(?:st|nd|rd|th)?$/.exec(s)) && +m[1] >= 1 && +m[1] <= 31) return { k: "date", n: +m[1] };
+  if (/^(school|weekday)/.test(s)) return { k: "days", days: [1, 2, 3, 4, 5] };
+  if (/^weekend/.test(s)) return { k: "days", days: [0, 6] };
+  s.split("-").forEach(function(p){ var n = dayWord(p); if (n != null && out.indexOf(n) < 0) out.push(n); });
+  return out.length ? { k: "days", days: out.sort() } : null;
+}
+/* The chore rows, each with its When read once. */
+function choreDefs(){
+  return (DATA.chores || []).filter(function(c){
+    if (c && !c.w) c.w = whenOf(c.when) || { k: "days", days: [] };
+    return c && c.id && c.who instanceof Array;
+  });
+}
+/* The check keys that count for kid on this chore: hers, or, on a shared
+   chore, any kid's. */
+function choreKeys(c, kid){ return (c.shared ? c.who : [kid]).map(function(k){ return ckey(k, "chores", c.id); }); }
+function anyKey(marks, keys){ return !!marks && keys.some(function(k){ return !!marks[k]; }); }
+/* Once a week: the day of this week it was done, or null. */
+function weekDone(c, kid){
+  var keys = choreKeys(c, kid);
+  for (var x = 0; x < 7; x++){ if (anyKey(state.checks[x], keys)) return x; }
+  return null;
+}
+/* Once a month: the date it was done this month ("2026-12-07"), or null.
+   The script remembers it (month:yyyy-mm). This week's check-offs count
+   too, for a script that keeps no month memory. */
+function monthDone(c, kid, date){
+  var keys = choreKeys(c, kid), ym = isoDay(date).slice(0, 7), mo = (state.month || {})[ym] || {}, t = now(), x, hit;
+  for (x = 0; x < keys.length; x++){ hit = mo[keys[x]]; if (typeof hit === "string" && hit.slice(0, 7) === ym) return hit; }
+  for (x = 0; x < 7; x++){ var dx = isoDay(dateOfDay(t, x)); if (dx.slice(0, 7) === ym && anyKey(state.checks[x], keys)) return dx; }
+  return null;
+}
+function daysInMonth(dt){ return new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate(); }
+/* Does chore c show for kid on day d of this week by its own schedule?
+   Once a week and once a month chores show every day until they are done,
+   then only on the day they were done. As needed never shows by itself. */
+function showsOn(c, kid, d){
+  var w = c.w, date = dateOfDay(now(), d), n = date.getDate(), dim = daysInMonth(date), x;
+  if (w.k === "days") return w.days.indexOf(d % 7) >= 0;
+  if (w.k === "week"){ x = weekDone(c, kid); return x == null || x === d; }
+  if (w.k === "month"){ x = monthDone(c, kid, date); return x == null || x === isoDay(date); }
+  if (w.k === "date") return n === Math.min(w.n, dim);   /* the 31st falls on a short month's last day */
+  if (w.k === "nth") return date.getDay() === w.wd && (w.n > 0 ? Math.ceil(n / 7) === w.n : n + 7 > dim);
+  return false;
+}
+/* Chores handed out for day d: {"kid|id": 1} or {"shared|id": 1}. The
+   sample hands out its sampleToday chores. */
+function giveKey(c, kid){ return (c.shared ? "shared" : kid) + "|" + c.id; }
+function givenOn(d){
+  if (!state.assign || typeof state.assign !== "object") state.assign = {};
+  if (!state.assign[d]){
+    var g = {};
+    if (!LINK) choreDefs().forEach(function(c){ if (c.sampleToday) g[giveKey(c, c.who[0])] = 1; });
+    state.assign[d] = g;
+    if (!LINK) save();
   }
+  return state.assign[d];
+}
+/* Kid's chores for day d: the ones her schedule gives her, then the ones a
+   parent handed out. skipped: the ones a practice day leaves out. */
+function choreDay(kid, d){
+  var pr = practiceOn(d, kid), seen = {}, items = [], skipped = [], defs = choreDefs();
+  defs.forEach(function(c){
+    if (c.who.indexOf(kid) < 0 || seen[c.id] || !showsOn(c, kid, d)) return;
+    seen[c.id] = 1;
+    if (pr && c.skipOnPractice) skipped.push(c); else items.push(c);
+  });
+  if (hasF("chores2")){
+    var g = givenOn(d);
+    defs.forEach(function(c){
+      if (c.who.indexOf(kid) < 0 || seen[c.id] || !g[giveKey(c, kid)]) return;
+      seen[c.id] = 1;
+      items.push(Object.assign({}, c, { given: true }));
+    });
+  }
+  return { items: items, skipped: skipped };
+}
+/* Done for this kid: she checked it, or it is a shared chore someone did. */
+function isDone(kid, b, it, c){
+  return b === "chores" ? anyKey(c, choreKeys(it, kid)) : !!c[ckey(kid, b, it.id)];
+}
+/* What one check of chore c earns. */
+function choreValue(c){
+  var n = c.checks == null ? 1 : c.checks;
+  return { checks: n, amount: Math.round(n * (DATA.payPer || 0) * 100) / 100 };
+}
+function money(n){ return "$" + (Math.round(n * 100) / 100).toFixed(2); }
+function blockItems(kid, b, d){
+  if (b === "chores") return choreDay(kid, d).items;
   var items = DATA.routines[b].items[kid].filter(function(it){
     if (it.school && !isSchoolDay(d)) return false;
     if (it.weekend && isSchoolDay(d)) return false;
@@ -1700,9 +1851,7 @@ function blockItems(kid, b, d){
   }
   return items;
 }
-function skippedChores(kid, d){
-  return practiceOn(d, kid) ? DATA.chores[kid][d].filter(function(c){ return c.skipOnPractice; }) : [];
-}
+function skippedChores(kid, d){ return choreDay(kid, d).skipped; }
 var BLOCKS = ["morning", "afternoon", "evening", "chores"];
 function ckey(kid, b, id){ return kid + "|" + b + "|" + id; }
 
@@ -1721,6 +1870,12 @@ function seedDay(d, t){
       }
     });
   });
+  /* From the afternoon on, the first kid has done a team job, so her
+     sister's panel shows "Done by" too. */
+  if (cur !== "morning" && DATA.kids.length > 1){
+    var team = choreDay(DATA.kids[0], d).items.filter(function(it){ return it.shared && !it.given; })[0];
+    if (team) c[ckey(DATA.kids[0], "chores", team.id)] = 1;
+  }
   return c;
 }
 function dayChecks(d){
@@ -1730,7 +1885,7 @@ function dayChecks(d){
 function progress(kid, d){
   var c = dayChecks(d), out = { done: 0, total: 0, blocks: {} };
   BLOCKS.forEach(function(b){
-    var its = blockItems(kid, b, d), dn = its.filter(function(it){ return c[ckey(kid, b, it.id)]; }).length;
+    var its = blockItems(kid, b, d), dn = its.filter(function(it){ return isDone(kid, b, it, c); }).length;
     out.blocks[b] = { done: dn, total: its.length, complete: its.length > 0 && dn === its.length };
     out.done += dn; out.total += its.length;
   });
@@ -2392,12 +2547,76 @@ function renderWeek(){
    RENDER: Kids
    ===================================================================== */
 function checkHTML(kid, b, it, c, jacket){
-  var k = ckey(kid, b, it.id), done = !!c[k], just = ui.just && ui.just.key === k;
-  var small = "";
+  var k = ckey(kid, b, it.id), mine = !!c[k], just = ui.just && ui.just.key === k;
+  /* A team job shows who else has done it. Done by her sister only: the
+     tile is done, her sister's circle sits in the check, and a tap adds
+     her own check because she helped too. */
+  var by = (b === "chores" && it.shared) ? it.who.filter(function(o){ return o !== kid && c[ckey(o, b, it.id)]; }) : [];
+  var done = mine || by.length > 0, byOnly = !mine && by.length > 0, byNames = listWords(by.map(function(o){ return person(o).name; }));
+  var small = "", label = "";
   if (it.extra) small = "<small>For practice</small>";
   else if (it.jacket && jacket) small = "<small>Add a jacket</small>";
-  return '<button type="button" class="ck' + (done ? " is-done" : "") + (just ? " just" : "") + '" data-act="check" data-kid="' + kid + '" data-block="' + b + '" data-id="' + it.id + '" data-ck="' + k + '" aria-pressed="' + (done ? "true" : "false") + '">' +
-    '<span class="ck-e" aria-hidden="true">' + it.e + '</span><span class="ck-t">' + esc(it.t) + small + '</span><span class="ck-b">' + icon("check") + "</span></button>";
+  else if (by.length) small = "<small>" + (mine ? "Done together" : "Done by " + esc(byNames)) + "</small>";
+  else if (it.shared) small = "<small>Team job</small>";
+  if (byOnly) label = ' aria-label="' + esc(it.t + ". Done by " + byNames + ". Tap if you helped too.") + '"';
+  return '<button type="button" class="ck' + (done ? " is-done" : "") + (byOnly ? " is-by" : "") + (just ? " just" : "") + '" data-act="check" data-kid="' + kid + '" data-block="' + b + '" data-id="' + esc(it.id) + '" data-ck="' + esc(k) + '" aria-pressed="' + (mine ? "true" : "false") + '"' + label + ">" +
+    '<span class="ck-e" aria-hidden="true">' + it.e + '</span><span class="ck-t">' + esc(it.t) + small + '</span><span class="ck-b">' + (byOnly ? avatar(by[0]) : icon("check")) + "</span></button>";
+}
+/* ----- Chore money -----
+   Linked: what the script says each kid has earned and not been paid yet,
+   plus whatever taps are still waiting to be sent. The sample works it out
+   from its own check-offs, with three made-up days before today. */
+function moneyOn(){
+  return hasF("pay") && ((DATA.payPer || 0) > 0 || DATA.kids.some(function(k){ return payOf(k).amount > 0; }));
+}
+function payOf(kid){
+  if (!LINK) return samplePay(kid);
+  var low = String(person(kid).name).trim().toLowerCase(), out = { amount: 0, checks: 0 }, src = LIVE.pay || {};
+  Object.keys(src).forEach(function(n){
+    var p = src[n];
+    if (String(n).trim().toLowerCase() !== low || !p || typeof p !== "object") return;
+    out.amount += +p.amount || 0; out.checks += +p.checks || 0;
+  });
+  outbox.forEach(function(op){
+    if (!op) return;
+    if (op.t === "paid" && String(op.name).trim().toLowerCase() === low){ out.amount = 0; out.checks = 0; }
+    else if (op.t === "check" && op.pay && String(op.pay.name).trim().toLowerCase() === low){
+      var s = op.on ? 1 : -1;
+      out.amount += s * (+op.pay.amount || 0); out.checks += s * (+op.pay.checks || 0);
+    }
+  });
+  return { amount: Math.max(0, Math.round(out.amount * 100) / 100), checks: Math.max(0, Math.round(out.checks)) };
+}
+/* The sample: today's own chore checks, and what Paid has taken off. */
+function sampleToday(kid){
+  var d = now().getDay(), c = dayChecks(d), out = { amount: 0, checks: 0 };
+  choreDay(kid, d).items.forEach(function(it){ if (c[ckey(kid, "chores", it.id)]){ var v = choreValue(it); out.amount += v.amount; out.checks += v.checks; } });
+  return out;
+}
+function samplePay(kid){
+  var t = now(), today = isoDay(t), paid = (state.paid || {})[kid], out = sampleToday(kid);
+  if (paid && paid.on === today){ out.amount -= +paid.amt || 0; out.checks -= +paid.n || 0; }
+  else for (var back = 3; back >= 1; back--){
+    var day = new Date(t.getFullYear(), t.getMonth(), t.getDate() - back), seen = {};
+    if (paid && isoDay(day) <= paid.on) continue;
+    choreDefs().forEach(function(c){
+      if (c.w.k !== "days" || c.who.indexOf(kid) < 0 || c.w.days.indexOf(day.getDay()) < 0 || seen[c.id]) return;
+      seen[c.id] = 1;
+      var v = choreValue(c); out.amount += v.amount; out.checks += v.checks;
+    });
+  }
+  return { amount: Math.max(0, Math.round(out.amount * 100) / 100), checks: Math.max(0, out.checks) };
+}
+/* The money in a kid's panel head. On a phone it has a Paid button, which
+   asks first. */
+function payHTML(kid){
+  var p = person(kid), v = payOf(kid), amt = money(v.amount);
+  if (ui.paidAsk === kid && phoneMQ.matches && v.amount > 0){
+    return '<div class="kid-pay is-ask" role="group" aria-label="Mark as paid"><span class="kid-q">Mark ' + amt + " as paid to " + esc(p.name) + "?</span>" +
+      '<span class="kid-qb"><button type="button" class="btn" data-act="pay-yes" data-kid="' + kid + '">Yes</button><button type="button" class="btn is-ghost" data-act="pay-no" data-kid="' + kid + '">Not yet</button></span></div>';
+  }
+  return '<div class="kid-pay"><b>' + amt + "</b><span>earned</span><small>" + (v.checks ? plural(v.checks, "check", "checks") : "Ready to earn") + "</small>" +
+    (v.amount > 0 ? '<button type="button" class="dbtn kid-paid" data-act="pay-ask" data-kid="' + kid + '" aria-label="Mark ' + amt + " as paid to " + esc(p.name) + '">Paid</button>' : "") + "</div>";
 }
 function renderKids(){
   if (!WX) return;
@@ -2423,6 +2642,7 @@ function renderKids(){
   }
   /* A slid panel keeps its place only while it shows the same part of the day. */
   var slid = $$("#view-kids .kid-body").map(function(b){ return { b: b.getAttribute("data-b"), top: b.scrollTop }; });
+  var paid = moneyOn(), give = hasF("chores2");
   $("#view-kids").innerHTML = DATA.kids.map(function(kid){
     var p = DATA.people[kid], pr = progress(kid, d), sel = ui.kidBlock[kid] || blockNow(t);
     var practice = practiceOn(d, kid), skipped = skippedChores(kid, d);
@@ -2434,15 +2654,23 @@ function renderKids(){
     }).join("");
     var items = blockItems(kid, sel, d).map(function(it){ return checkHTML(kid, sel, it, c, sel === "morning" ? jacketNow : jacket); }).join("");
     var chores = blockItems(kid, "chores", d).map(function(it){ return checkHTML(kid, "chores", it, c, false); }).join("") +
-      skipped.map(function(it){ return '<div class="ck is-skip"><span class="ck-e" aria-hidden="true">' + it.e + '</span><span class="ck-t">' + esc(it.t) + "<small>Skipped for practice</small></span></div>"; }).join("");
+      skipped.map(function(it){ return '<div class="ck is-skip"><span class="ck-e" aria-hidden="true">' + it.e + '</span><span class="ck-t">' + esc(it.t) + "<small>Skipped for practice</small></span></div>"; }).join("") +
+      /* Phones only (the wall hides it): a parent hands out an extra chore for today. */
+      (give ? '<button type="button" class="ck ck-give" data-act="give-open" data-kid="' + kid + '" aria-label="Give ' + esc(p.name) + ' a chore for today"><span class="ck-e" aria-hidden="true">' + icon("plus") + '</span><span class="ck-t">Give a chore</span></button>' : "");
     return '<article class="kid' + (tight ? " is-tight" + (kh < 64 ? " is-small" : "") : "") + '" style="--c:' + p.color + fitVars + '" aria-label="' + esc(p.name) + '">' +
-      '<header class="kid-head">' + avatar(kid) + '<div class="kid-name"><h2>' + esc(p.name) + "</h2><p>" + (pr.done === pr.total ? "All done for today" : (pr.total - pr.done) + " to go today") + "</p></div>" + ringHTML(kid, pr, 98, 12) + "</header>" +
+      '<header class="kid-head">' + avatar(kid) + '<div class="kid-name"><h2>' + esc(p.name) + "</h2><p>" + (pr.done === pr.total ? "All done for today" : (pr.total - pr.done) + " to go today") + "</p></div>" + (paid ? payHTML(kid) : "") + ringHTML(kid, pr, 98, 12) + "</header>" +
       '<div class="kid-notes">' + notes + bulbsHTML(kid, pr) + "</div>" +
       '<div class="kid-tabs">' + tabs + "</div>" +
       '<div class="kid-body" data-b="' + sel + '"><div class="kid-items rows-' + rowsN + '">' + items + "</div>" +
       '<div class="kid-ch"><h3>Chores today</h3>' + (practice ? "<span>Light day for practice</span>" : "") + "</div>" +
       '<div class="kid-chores">' + chores + "</div></div></article>";
   }).join("");
+  /* Fair between the girls: both money boxes take the width of the wider one. */
+  var pays = $$("#view-kids .kid-pay");
+  if (pays.length > 1 && !phoneMQ.matches){
+    var pw = Math.max.apply(null, pays.map(function(x){ return x.offsetWidth; }));
+    pays.forEach(function(x){ x.style.width = pw + "px"; });
+  }
   $$("#view-kids .kid-body").forEach(function(b, i){
     /* A panel that slides ends a little higher, so its "More below" tag has a strip of its own and never sits on a tile. */
     b.parentNode.classList.toggle("is-slide", over(b));
@@ -2631,6 +2859,47 @@ function renderPick(){
     html = '<div class="pk-head"><span class="plate" aria-hidden="true">' + m.emoji + '</span><div><h2 class="h2">' + esc(m.name) + "</h2><p>" +
       esc(n == null ? "No night yet. Pick a night for it." : (mk ? nightWords(m, d) + "." : "Planned for " + (n === d ? "tonight" : DAYS[n]) + ".")) + "</p></div></div>" +
       '<div class="pk-nights">' + nights + "</div>";
+  } else if (p.kind === "give"){
+    /* Handing out a chore for today: As needed chores first, then the rest.
+       A shared one goes to both kids. One given today can be taken back
+       until it is done; one already on today cannot be given again. */
+    var kid = p.kid, kp = DATA.people[kid];
+    if (!kp || DATA.kids.indexOf(kid) < 0 || !hasF("chores2")){ closePick(); return; }
+    var day = choreDay(kid, d), cc = dayChecks(d), on = {}, seen = {};
+    day.items.concat(day.skipped).forEach(function(x){ on[x.id] = x; });
+    /* A chore on more than one Sheet row (Tidy toys on Sunday, and again on
+       Thursday) shows once, with all its days. */
+    var all = {};
+    var defs = choreDefs().filter(function(x){
+      if (x.who.indexOf(kid) < 0) return false;
+      if (seen[x.id]){ all[x.id].push(x); return false; }
+      seen[x.id] = 1; all[x.id] = [x]; return true;
+    });
+    var whenText = function(id){
+      var list = all[id], days = [];
+      if (list.length === 1) return list[0].when ? plain(list[0].when) : "Every day";
+      if (list.every(function(x){ return x.w.k === "days"; })){
+        list.forEach(function(x){ x.w.days.forEach(function(n){ if (days.indexOf(n) < 0) days.push(n); }); });
+        days.sort();
+        return days.length === 7 ? "Every day" : days.map(function(n){ return days.length > 1 ? DAY3[n] : DAYS[n]; }).join(", ");
+      }
+      return list.map(function(x){ return x.when ? plain(x.when) : "Every day"; }).filter(function(w, i, a){ return a.indexOf(w) === i; }).join(", ");
+    };
+    defs = defs.filter(function(x){ return x.w.k === "needed"; }).concat(defs.filter(function(x){ return x.w.k !== "needed"; }));
+    var rows = defs.map(function(x){
+      var cur = on[x.id], given = !!(cur && cur.given), done = !!cur && isDone(kid, "chores", cur, cc);
+      var when = whenText(x.id), note;
+      if (given) note = done ? "Done today" : "Given today";
+      else if (cur) note = done ? "Done today" : (day.skipped.indexOf(cur) >= 0 ? "Skipped for practice" : "On today already");
+      else note = x.shared ? "For both, " + when.charAt(0).toLowerCase() + when.slice(1) : when;
+      var take = given && !done, off = !!cur && !take;
+      return '<button type="button" class="pk-d' + (take ? " is-on" : "") + '" data-act="' + (take ? "give-take" : "give-add") + '" data-kid="' + kid + '" data-id="' + esc(x.id) + '"' + (off ? " disabled" : "") +
+        (take ? ' aria-pressed="true" aria-label="' + esc(x.t + ". Given today. Tap to take it back.") + '"' : "") + ">" +
+        '<span class="em" aria-hidden="true">' + x.e + "</span><span><b>" + esc(x.t) + "</b><small>" + esc(note) + "</small></span></button>";
+    }).join("");
+    title = kp.name;
+    html = '<div class="pk-head">' + avatar(kid) + '<div><h2 class="h2">Give ' + esc(kp.name) + " a chore</h2><p>For today, " + DAYS[d] + ". Tap one to add it.</p></div></div>" +
+      '<div class="pk-box"><div class="pk-list">' + (rows || '<p class="lp-empty">No chores on the Chores tab for ' + esc(kp.name) + " yet.</p>") + "</div></div>";
   } else {
     var nn = p.n, cur = dinnerOn(nn), dt = dateOfDay(t, nn);
     /* Every dinner not made yet, and the one on this night even if it is. */
@@ -2647,7 +2916,7 @@ function renderPick(){
   }
   acts += '<button type="button" class="btn is-ghost" data-act="pk-close">Close</button>';
   html = '<div class="pk-card card">' + html + '<div class="pk-acts">' + acts + "</div></div>";
-  el.setAttribute("aria-label", p.kind === "dinner" ? "Pick a night for " + title : "Pick a dinner for " + title);
+  el.setAttribute("aria-label", p.kind === "dinner" ? "Pick a night for " + title : (p.kind === "give" ? "Give " + title + " a chore" : "Pick a dinner for " + title));
   if (html === pickHTML && !el.hidden) return;
   var list = $(".pk-list", el), top = list ? list.scrollTop : 0;
   pickHTML = html;
@@ -2821,18 +3090,67 @@ function dinnerAct(act, el){
   renderView();
   ui.just = null;
 }
+/* A chore check also carries what it earns (the script keeps it in the
+   Chore log), and a once a month chore the month it was done in. */
 function toggleCheck(kid, b, id){
-  var t = now(), d = t.getDay(), c = dayChecks(d), k = ckey(kid, b, id);
-  var before = progress(kid, d);
+  var t = now(), d = t.getDay(), c = dayChecks(d), k = ckey(kid, b, id), date = isoDay(dateOfDay(t, d));
+  var it = b === "chores" ? choreDay(kid, d).items.filter(function(x){ return x.id === id; })[0] : null;
+  var before = progress(kid, d), helped = !!it && !c[k] && isDone(kid, b, it, c);
   if (c[k]) delete c[k]; else c[k] = 1;
+  var op = { t: "check", date: date, key: k, on: !!c[k] };
+  if (it && it.w.k === "month" && hasF("chores2")){
+    var ym = date.slice(0, 7), mo = state.month[ym] || (state.month[ym] = {});
+    if (c[k]) mo[k] = date; else delete mo[k];
+    op.m = ym;
+  }
+  var v = it ? choreValue(it) : null;
+  if (v && v.amount > 0 && hasF("pay")) op.pay = { name: person(kid).name, chore: it.t, checks: v.checks, amount: v.amount };
   save();
-  push({ t: "check", date: isoDay(dateOfDay(t, d)), key: k, on: !!c[k] });
+  push(op);
   var after = progress(kid, d);
   var finished = !!c[k] && after.blocks[b].complete && !before.blocks[b].complete;
   ui.just = { key: k, lit: finished ? kid + "|" + b : null };
   renderKids();
   ui.just = null;
-  if (finished) celebrate(kid, b, $$("#view-kids .ck").filter(function(x){ return x.getAttribute("data-ck") === k; })[0], after.done === after.total);
+  var tile = $$("#view-kids .ck").filter(function(x){ return x.getAttribute("data-ck") === k; })[0];
+  if (finished) celebrate(kid, b, tile, after.done === after.total);
+  else if (helped) toast(person(kid).name + " helped too. Teamwork!", person(kid).color, tile ? (tile.closest(".kid").querySelector(".kid-items") || tile) : null);
+}
+/* Give a chore (phones): the picker, then one chore on or off today. */
+function giveAct(act, el){
+  var kid = el.getAttribute("data-kid"), id = el.getAttribute("data-id"), t = now(), d = t.getDay();
+  if (act === "give-open"){ if (DATA.people[kid] && DATA.kids.indexOf(kid) >= 0 && hasF("chores2")) openPick({ kind: "give", kid: kid }); return; }
+  closePick();
+  var c = choreDefs().filter(function(x){ return x.id === id && x.who.indexOf(kid) >= 0; })[0];
+  if (!c || !hasF("chores2")) return;
+  var key = giveKey(c, kid), g = givenOn(d), on = act === "give-add";
+  if (on) g[key] = 1; else delete g[key];
+  save();
+  push({ t: "assign", date: isoDay(dateOfDay(t, d)), key: key, on: on });
+  var names = listWords((c.shared ? c.who : [kid]).map(function(k){ return person(k).name; }));
+  toast(on ? c.t + " is on today's chores for " + names + "." : c.t + " is off today's chores.", person(kid).color);
+  ui.just = on ? { key: ckey(kid, "chores", c.id) } : null;
+  renderKids();
+  ui.just = null;
+}
+/* Paid (phones): asks first, then marks everything she has earned as paid. */
+function payAct(act, el){
+  var kid = el.getAttribute("data-kid"), p = DATA.people[kid];
+  clearTimeout(ui.paidTimer); ui.paidTimer = null; ui.paidAsk = null;
+  if (p && hasF("pay")){
+    if (act === "pay-ask"){
+      ui.paidAsk = kid;
+      ui.paidTimer = setTimeout(function(){ ui.paidAsk = null; if (ui.view === "kids") renderKids(); }, 20000);
+    } else if (act === "pay-yes"){
+      var v = payOf(kid);
+      if (v.amount > 0){
+        if (LINK) push({ t: "paid", name: p.name });
+        else { var tv = sampleToday(kid); (state.paid || (state.paid = {}))[kid] = { on: isoDay(now()), amt: tv.amount, n: tv.checks }; save(); }
+        toast(money(v.amount) + " marked as paid to " + p.name + ".", p.color);
+      }
+    }
+  }
+  renderKids();
 }
 
 var toastTimer = null;
@@ -2884,6 +3202,8 @@ stage.addEventListener("click", function(ev){
   if (act === "check"){ toggleCheck(el.getAttribute("data-kid"), el.getAttribute("data-block"), id); }
   else if (act === "kidtab"){ ui.kidBlock[el.getAttribute("data-kid")] = el.getAttribute("data-block"); renderKids(); }
   else if (/^(dinner-|night-pick$|pk-)/.test(act)){ dinnerAct(act, el); }
+  else if (act.indexOf("give-") === 0){ giveAct(act, el); }
+  else if (act.indexOf("pay-") === 0){ payAct(act, el); }
   else if (act === "li-toggle"){
     var it = state.lists[name].filter(function(i){ return i.id === id; })[0];
     if (it){ it.done = !it.done; save(); push({ t: "list-set", list: name, id: id, done: it.done }); ui.just = { key: id }; keepDrafts(); renderLists(); ui.just = null; }
@@ -2971,7 +3291,7 @@ function route(){
   ui.view = v;
   /* A tab a girl picked on Kids lasts for that visit. Next time each panel
      opens on the part of the day it is now. */
-  if (v !== "kids") ui.kidBlock = {};
+  if (v !== "kids"){ ui.kidBlock = {}; ui.paidAsk = null; clearTimeout(ui.paidTimer); }
   if (v === "setup") $("#view-setup").innerHTML = "";
   ui.prevPct = {};
   $$(".view").forEach(function(s){ s.classList.toggle("is-active", s.id === "view-" + v); });
@@ -3187,10 +3507,9 @@ function buildConfig(tabs){
     morning:   { label: "Morning", emoji: "☀️", items: {} },
     afternoon: { label: "After school", weekendLabel: "Afternoon", emoji: "🎒", weekendEmoji: "🌳", items: {} },
     evening:   { label: "Evening", emoji: "🌙", items: {} }
-  }, extras = [], chores = {};
+  }, extras = [], chores = [];
   kids.forEach(function(k){
     routines.morning.items[k] = []; routines.afternoon.items[k] = []; routines.evening.items[k] = [];
-    chores[k] = [[], [], [], [], [], [], []];
   });
 
   (tabs["Routines"] || []).forEach(function(r){
@@ -3205,15 +3524,25 @@ function buildConfig(tabs){
     kidsOf(cell(r, 1)).forEach(function(k){ if (!has(routines[b].items[k], item.id)) routines[b].items[k].push(Object.assign({}, item)); });
   });
 
+  /* Chores: Who | When | Emoji | Chore | Skip on practice days? | Checks.
+     Who Shared (or a chore name starting with "Shared -", "Shared:" or
+     "Shared ") is one job for all the kids named; "Solo -" means each does
+     her own. Checks blank is 1, 0 is no money. */
   (tabs["Chores"] || []).forEach(function(r){
-    var task = plain(cell(r, 3));
+    var task = plain(cell(r, 3)), whoText = cell(r, 0), whenText = cell(r, 1), ct = cell(r, 5);
     if (!task) return;
-    var item = { id: slug(task) || newId(), e: esc(cell(r, 2) || "🧹"), t: task }, days = daysOf(cell(r, 1));
-    if (yes(cell(r, 4))) item.skipOnPractice = true;
-    if (!days.length){ problems.push('Chores tab: "' + plain(cell(r, 1)) + '" is not a day the wall knows.'); return; }
-    kidsOf(cell(r, 0)).forEach(function(k){
-      days.forEach(function(d){ if (!has(chores[k][d], item.id)) chores[k][d].push(Object.assign({}, item)); });
-    });
+    var shared = /^(shared|together|team)/.test(slug(whoText)), who = shared ? kids.slice() : kidsOf(whoText);
+    var pre = /^(shared)\b\s*[-:\u2013\u2014]?\s*(\S.*)$/i.exec(task) || /^(solo)\s*[-:\u2013\u2014]\s*(\S.*)$/i.exec(task);
+    if (pre){ shared = /^shared$/i.test(pre[1]); task = pre[2]; }
+    if (!who.length){ problems.push('Chores tab: "' + plain(whoText) + '" is not one of the kids on the People tab.'); return; }
+    var w = whenOf(whenText);
+    if (!w){ problems.push('Chores tab: "' + plain(whenText) + '" is not a day the wall knows.'); return; }
+    var checks = 1;
+    if (ct){
+      if (/^\d{1,2}(\.0+)?$/.test(ct)) checks = Math.min(50, parseInt(ct, 10));
+      else problems.push('Chores tab: Checks "' + plain(ct) + '" for ' + task + " is not a whole number, so it counts as 1.");
+    }
+    chores.push({ id: slug(task) || newId(), e: esc(cell(r, 2) || "🧹"), t: task, who: who, shared: shared && who.length > 1, when: plain(whenText) || "Every day", w: w, skipOnPractice: yes(cell(r, 4)), checks: checks });
   });
 
   /* This week's dinners, and next week's for the Week screen. A blank Week
@@ -3243,10 +3572,14 @@ function buildConfig(tabs){
   var wx = isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
   if (!wx) problems.push("Settings tab: add Latitude and Longitude to see your own weather.");
   var od = daysOf(S["grocery-order-day"]);
+  /* Pay per check, like 0.50 or $0.25. Blank means 0.50. */
+  var ppText = String(S["pay-per-check"] || "").trim(), pp = /^\$?\s*(\d{0,3}(\.\d{1,2})?)$/.exec(ppText), payPer = 0.5;
+  if (ppText && pp && pp[1] && pp[1] !== ".") payPer = Math.round(parseFloat(pp[1]) * 100) / 100;
+  else if (ppText) problems.push('Settings tab: Pay per check "' + plain(ppText) + '" is not an amount the wall knows, like 0.50. It uses 0.50 for now.');
 
   return {
     problems: problems, family: plain(S["family-name"]), people: people, kids: kids, routines: routines, practiceExtras: extras,
-    chores: chores, dinners: dinners, nextDinners: nextDinners, noPick: plain(S["no-dinner-pick-text"]) || "Eating out or leftovers", rules: rules, whoOf: whoOf,
+    chores: chores, payPer: payPer, dinners: dinners, nextDinners: nextDinners, noPick: plain(S["no-dinner-pick-text"]) || "Eating out or leftovers", rules: rules, whoOf: whoOf,
     lists: { groceryFeeds: plain(S["grocery-note"]) || "Our shared grocery list", orderDay: od.length ? od[0] : 0, quickAdd: quick, grocery: [], todo: [] },
     place: plain(S.town) || "Weather",
     /* Two decimals is about a mile: close enough for a forecast, vague enough for privacy. */
@@ -3307,13 +3640,14 @@ function applyBundle(b, fromSavedCopy){
   var evs = adaptEvents(b.events, cfg);
   if (DATA.kids.join() !== cfg.kids.join()) ui.kidBlock = {};
   DATA.family = cfg.family; DATA.people = cfg.people; DATA.kids = cfg.kids;
-  DATA.routines = cfg.routines; DATA.practiceExtras = cfg.practiceExtras; DATA.chores = cfg.chores;
+  DATA.routines = cfg.routines; DATA.practiceExtras = cfg.practiceExtras; DATA.chores = cfg.chores; DATA.payPer = cfg.payPer;
   DATA.dinners = cfg.dinners; DATA.nextDinners = cfg.nextDinners; DATA.noPick = cfg.noPick; DATA.lists = cfg.lists;
   DATA.events = evs;
   var urlWas = DATA.weather.url;
   DATA.weather.place = cfg.place; DATA.weather.url = cfg.wxUrl;
   LIVE.features = (b.features instanceof Array) ? b.features.map(String) : [];
   takePhotos(hasF("photos") ? b.photos : null);
+  LIVE.pay = (hasF("pay") && b.pay && typeof b.pay === "object") ? b.pay : {};
   LIVE.on = true; LIVE.dirty = true;
   applyFamilyName();
   if (!fromSavedCopy) applyShared(b, true);
@@ -3324,12 +3658,17 @@ function applyBundle(b, fromSavedCopy){
 /* Check-offs, dinner picks and lists as the Sheet has them. Skipped while
    this screen still has taps waiting to be sent, so nothing jumps back. */
 function applyShared(b, force){
+  /* Money first: it is the script's own total, and taps still waiting to
+     be sent are added on top of it (see payOf), so it never jumps back. */
+  if (b && b.pay && typeof b.pay === "object" && hasF("pay") && JSON.stringify(b.pay) !== JSON.stringify(LIVE.pay)){ LIVE.pay = b.pay; LIVE.dirty = true; }
   if (!b || isDemo() || outbox.length) return;
-  var t = new Date(), st = b.state || {};
-  var next = { v: 1, week: weekKey(), checks: {}, dinner: {}, lists: { grocery: [], todo: [] }, seq: 0 };
+  var t = new Date(), st = b.state || {}, obj = function(x){ return (x && typeof x === "object" && !(x instanceof Array)) ? x : null; };
+  var next = { v: 1, week: weekKey(), checks: {}, assign: {}, month: {}, dinner: {}, lists: { grocery: [], todo: [] }, seq: 0 };
   for (var d = 0; d < 7; d++){
-    var c = st["checks:" + isoDay(dateOfDay(t, d))];
-    next.checks[d] = (c && typeof c === "object") ? c : {};
+    var iso = isoDay(dateOfDay(t, d)), ym = iso.slice(0, 7);
+    next.checks[d] = obj(st["checks:" + iso]) || {};
+    next.assign[d] = obj(st["assign:" + iso]) || {};
+    if (obj(st["month:" + ym])) next.month[ym] = st["month:" + ym];
   }
   var din = st["dinner:" + isoDay(sundayOf(t))];
   if (din && typeof din === "object") next.dinner = din;

@@ -29,11 +29,17 @@ Each tab's header cell has a note that explains it. You fill in:
 
 - **Settings**: family name, town, latitude and longitude for the weather, the grocery note and order day, the text for a night with no dinner, **Pay per check** (what one chore check earns, blank means 0.50) and **School mail search**.
 - **People**, **Calendars**, **Event rules**, **Routines**, **Quick add**: who is who, which calendars to show, and the daily routines.
-- **Chores**: Who, When, Emoji, Chore, Skip on practice days?, Checks. Who is a kid's name, Both (each kid does their own) or Shared (one job either kid can do, shown to both). When can be every day, school days, weekends, day names, Once a week, Once a month, a day of the month like 15th, a weekday of the month like Last Friday, or As needed (a parent hands it out from a phone). Checks is what the chore is worth: blank is 1, and 0 means no money.
+- **Chores**: Who, When, Emoji, Chore, Skip on practice days?, Checks. Who is a kid's name, Both (each kid does their own) or Shared (one job either kid can do, shown to both). A chore name that starts with Shared works like Shared, and one that starts with Solo works like Both. When can be every day, school days, weekends, day names, Once a week, Once a month, a day of the month like 15th, a weekday of the month like Last Friday, or As needed (a parent hands it out from a phone). Checks is what the chore is worth: blank is 1, and 0 means no money.
 - **Dinners**: the week's dinners. Day is optional: the night it is planned for.
 - **School senders**: one row per teacher or keyword, the kid it belongs to, and Teacher? yes when everything that teacher posts needs a look.
 
 The hub keeps the rest: **Lists** and **State** (the shared lists, check-offs and dinner picks), **Chore log** (one row per chore check that earns money, marked when a parent taps Paid on a phone), **Photos** (a small round picture for anyone on People, chosen on the Connect screen) and **School** (one row per school post).
+
+## Chores and chore money
+
+Each kid's panel on the wall shows what that kid has earned and not been paid yet, the same way for every kid. A shared chore counts as done for both kids once either one checks it. If the other kid did it, the tile says who, and tapping it adds a check for helping too. Only a kid who taps earns for it.
+
+On a phone, each kid's chores end with Give a chore, which hands out any chore for today (As needed ones are listed first) and can take one back. The Paid button asks before it clears what that kid has earned, and the Chore log keeps the record. With an older script, the page leaves out money and handing out chores.
 
 ## School mail
 
