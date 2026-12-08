@@ -599,16 +599,19 @@ html[data-decor="off"] .lights .glass{animation:none}
 #view-school{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
 .sc-col{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
 .sc-card{display:flex;flex-direction:column;min-height:0;min-width:0;padding:14px 18px 16px;overflow:hidden}
-/* Coming up takes the room it needs, up to a little over half the column.
-   Everything else has the rest, and always room for two rows. */
-.sc-up{flex:0 0 auto;max-height:55%}
-.sc-else{flex:1 1 0;min-height:220px}
+/* Coming up takes the room it needs, up to a little over half the column,
+   and gives some back so Everything else always has room for three rows. */
+.sc-up{flex:0 1 auto;max-height:55%}
+.sc-else{flex:1 1 0;min-height:286px}
 .sc-h{display:flex;align-items:center;gap:12px;flex:none;min-height:40px}
 .sc-h .sc-n{margin-left:auto;font-size:19px;font-weight:800;color:var(--ink-2);white-space:nowrap}
 .sc-box{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:10px}
 .sc-list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-anchor:none;display:flex;flex-direction:column;gap:10px;margin:0 -6px;padding:2px 6px 4px}
 .sc-list > *{flex:none}
-.sc-box.is-more::after,.sd-box.is-more::after{content:"More below";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:2;pointer-events:none;
+/* A box that slides keeps a strip at its foot, and "More below" sits there
+   (half in the card's edge), never on a row. */
+.sc-box.is-slide{padding-bottom:22px}
+.sc-box.is-more::after,.sd-box.is-more::after,.sd-card .pk-box.is-more::after{content:"More below";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);z-index:2;pointer-events:none;
   background:var(--brand);color:var(--on-brand);font-size:18px;font-weight:800;line-height:1;padding:7px 16px 8px;border-radius:16px;white-space:nowrap;box-shadow:var(--shadow)}
 .sc-empty{font-size:20px;font-weight:600;color:var(--ink-2);line-height:1.3;padding:6px 2px}
 .sc-empty b{display:block;color:var(--ink);font-weight:800}
@@ -653,20 +656,28 @@ html[data-decor="off"] .lights .glass{animation:none}
 .eo-t{flex:1 1 0;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eo.is-need{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
 .eo.is-need .eo-d{color:var(--accent)}
-/* The post itself, over the screen like the dinner picker. */
-.pk-card.sd-card{width:820px;grid-template-columns:minmax(0,1fr)}
+/* The post itself, over the screen like the dinner picker. It is never
+   taller than the space between the bars: the words and dates (or the list
+   of posts) slide, and the buttons at the foot always show. */
+.pk-card.sd-card{width:820px;max-height:600px;display:flex;flex-direction:column}
+.sd-card > *{flex:none}
+.sd-card > .pk-box{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+.sd-card > .pk-box > *{flex:0 1 auto;min-height:0}
+.sd-card > .pk-box.is-slide{padding-bottom:30px}
+.sd-card > .pk-box.is-more::after{bottom:-4px}
 .sd-head .av{width:56px;height:56px;font-size:26px;box-shadow:none}
 .sd-head .av .ic{font-size:30px}
 .sd-tag{display:inline-block;margin-top:6px;font-size:18px;font-weight:800;border-radius:8px;padding:1px 9px;background:var(--label-bg);color:var(--label-ink)}
 .sd-tag.is-need{background:var(--accent);color:var(--on-accent)}
 .sd-box{position:relative;min-height:0}
-.sd-text{max-height:236px;overflow-y:auto;overflow-anchor:none;padding:12px 16px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);
+.sd-scroll{overflow-y:auto;overflow-anchor:none;display:grid;gap:12px;align-content:start;margin:0 -4px;padding:2px 4px}
+.sd-text{padding:12px 16px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);
   font-size:21px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
 .sd-dates{display:grid;gap:8px}
 .sd-dates .cu{min-height:58px;background:var(--surface)}
 .sd-dates .cu.is-past{opacity:.6}
 .sd-dates .cu-t b,.sd-dates .cu-t small{white-space:normal;overflow-wrap:anywhere}
-.pk-list.sd-list{grid-template-columns:minmax(0,1fr);max-height:470px}
+.pk-list.sd-list{grid-template-columns:minmax(0,1fr);max-height:none}
 .sd-link{text-decoration:none}
 .sd-card .pk-acts .btn{flex:1 1 auto}
 
@@ -1057,7 +1068,9 @@ button.nt:active{transform:scale(.96)}
   .sd-head .av{width:46px;height:46px;font-size:21px}
   .sd-head .av .ic{font-size:24px}
   .sd-tag{font-size:13px}
-  .sd-text{max-height:none;overflow:visible;font-size:16px;padding:10px 12px}
+  .pk-card.sd-card{max-height:none}
+  .sd-scroll{overflow:visible;gap:10px}
+  .sd-text{font-size:16px;padding:10px 12px}
   .sd-dates .cu{min-height:52px}
   .pk-list.sd-list{max-height:none}
 
@@ -1230,7 +1243,13 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .dn-grid.is-compact .dc-name{font-size:22px}
   .dn-grid.is-compact .dc-note{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dn-grid.is-compact .dc-act,.dn-grid.is-compact .dc-easy{display:none}
-  .dn-grid.is-many{overflow-y:auto}
+  /* Ten dinners or more slide, with a strip at the foot for "More below". */
+  .dn-grid.is-many{overflow-y:auto;margin-bottom:38px}
+  /* School: See older moves up beside the Everything else heading, so the
+     box below it has room for three whole rows. */
+  .sc-else{position:relative}
+  .sc-else.has-older .sc-h{min-height:48px;padding-right:124px}
+  .sc-else .sc-older{position:absolute;top:14px;right:18px;margin:0}
   .dn-right{position:relative}
   .dn-right.is-more::after{content:"More below";position:absolute;left:50%;bottom:var(--nh,118px);transform:translateX(-50%);z-index:2;pointer-events:none;
     background:var(--brand);color:var(--on-brand);font-size:18px;font-weight:800;line-height:1;padding:7px 16px 8px;border-radius:16px;white-space:nowrap;box-shadow:var(--shadow)}
@@ -1255,7 +1274,7 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   /* Little hands on the glass: no pinching the wall bigger and no dragging
      it about. Only the boxes that slide still slide, up and down. */
   .stage{touch-action:none}
-  .lp-items,.kid-body,.dn-grid.is-many,#view-setup,.pk-list,.sc-list,.sd-text{touch-action:pan-y}
+  .lp-items,.kid-body,.dn-grid.is-many,#view-setup,.pk-list,.sc-list,.sd-scroll{touch-action:pan-y}
   /* The wall never leaves the page: a post's own link is for the phones. */
   .sd-link{display:none}
   /* The keyboard is up and has made the window shorter: the wall keeps its
@@ -1300,8 +1319,12 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .pk-d{min-height:54px;padding:6px 8px 6px 6px;gap:6px;border-radius:14px}
   .pk-d .em{width:28px;font-size:22px}
   .pk-d b{font-size:15px}
-  .pk-d small{font-size:12px}
+  /* A note gets two lines before it is cut, so "For both, as needed" reads whole. */
+  .pk-d small{font-size:12px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  /* The buttons at the foot take the width their words need, and go to a
+     second row before a word is cut. */
   .pk-acts{gap:8px}
+  .pk-acts .btn{flex:1 1 auto}
 }
 /* A phone on its side is short: Today / School stays in the title row. */
 @media (max-width:960px) and (max-height:500px) and (min-width:600px){
@@ -1309,9 +1332,11 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .ks{order:0;flex:none}
   .ks-b{flex:none;padding:0 16px}
 }
-/* Narrow phones: the title stays clear of the Demo pill. */
+/* Narrow phones: the title stays clear of the Demo pill, and the chores to
+   give out take one to a row, so their names and notes read whole. */
 @media (max-width:380px){
   .top h1{font-size:24px}
+  .pk-list.pk-give{grid-template-columns:minmax(0,1fr)}
 }
 /* Narrow phones: a Kids tile gives its words more of the row, so a word
    like Homework stays in one piece. */
@@ -2107,24 +2132,37 @@ function setDinner(id, x){
   if (x) state.dinner[id] = x; else delete state.dinner[id];
   pushDinner(id);
 }
+/* A night whose dinner is made is taken: nothing else can go on it, and
+   nothing takes the made one off it, until someone taps Not made yet. */
+function madeBy(d, m){ return madeOn(d).filter(function(o){ return o !== m; })[0] || null; }
 /* Planning a dinner for night d first takes whatever is on that night off it. */
 function planNight(id, d){
   var m = dinnerById(id);
-  if (!m || !isNight(d)) return;
-  var others = DATA.dinners.filter(function(o){ return o !== m && nightOf(o) === d; });
+  if (!m || !isNight(d) || madeBy(d, m)) return false;
+  var others = DATA.dinners.filter(function(o){ return o !== m && !isMade(o) && nightOf(o) === d; });
   state.dinner[id] = { s: "tonight", d: d };
   others.forEach(function(o){ setDinner(o.id, offNight(o, d)); });
   pushDinner(id);
   save();
+  return true;
 }
 function clearNight(d){
-  DATA.dinners.filter(function(m){ return nightOf(m) === d; }).forEach(function(m){ setDinner(m.id, offNight(m, d)); });
+  DATA.dinners.filter(function(m){ return !isMade(m) && nightOf(m) === d; }).forEach(function(m){ setDinner(m.id, offNight(m, d)); });
   save();
 }
 function unplanDinner(id){
   var m = dinnerById(id), n = m ? nightOf(m) : null;
-  if (n == null) return;
+  if (n == null || isMade(m)) return;
   setDinner(id, offNight(m, n));
+  save();
+}
+/* "No night" in the picker means no night at all, even when the Sheet gave
+   it one ("none" keeps the Sheet's Day from putting it back). An older
+   script cannot keep "none", so there the pick is only taken away. */
+function noNight(id){
+  var m = dinnerById(id);
+  if (!m || isMade(m) || nightOf(m) == null) return;
+  setDinner(id, sheetNight(m) == null ? null : { s: "none" });
   save();
 }
 /* Made on the night it was planned for, or tonight. */
@@ -2138,7 +2176,8 @@ function markMade(id){
 function unmakeDinner(id){
   var m = dinnerById(id), x = m && pickOf(m);
   if (!x || x.s !== "made") return;
-  planNight(id, x.d);
+  /* Another dinner made that same night keeps it: this one has no night. */
+  if (!planNight(id, x.d)){ setDinner(id, sheetNight(m) == null ? null : { s: "none" }); save(); }
 }
 
 /* =====================================================================
@@ -2917,7 +2956,20 @@ function kidOf(name){
   }
   return "";
 }
-/* The script's school posts, checked one by one: a damaged row is left out. */
+/* What a date in a post is about, without the post's own "next Friday",
+   "this week" or "tomorrow": the date beside it says when, and those words
+   are wrong once the day has passed. */
+function whatOf(s){
+  s = String(s || "")
+    .replace(/\b(?:on\s+)?(?:next|this|coming)\s+(?:sun|mon|tues|wednes|thurs|fri|satur)day\b/gi, " ")
+    .replace(/\b(?:on\s+)?(?:next|this|coming)\s+(?:week(?:end)?|month)\b/gi, " ")
+    .replace(/\b(?:this\s+(?:morning|afternoon|evening)|today(?:'s)?|tonight(?:'s)?|tomorrow(?:'s)?(?:\s+(?:morning|afternoon|evening|night))?)(?![\w'])/gi, " ")
+    .replace(/\(\s*\)/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/([,;:])+(?=[,.;:!?])/g, "")
+    .replace(/\s+/g, " ").replace(/^[\s,;:.!?-]+|[\s,;:-]+$/g, "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+/* The script's school posts, checked one by one: a damaged row is left out.
+   A post keeps up to 4 dates, as many as the script finds. */
 function takeSchool(src){
   var out = [], ids = {};
   if (src instanceof Array) src.forEach(function(x){
@@ -2928,7 +2980,7 @@ function takeSchool(src){
     if (typeof ds === "string"){ try { ds = JSON.parse(ds); } catch (e) { ds = []; } }
     (ds instanceof Array ? ds : []).forEach(function(d){
       var dt = d && typeof d === "object" ? stampOf(d.date) : null;
-      if (dt && dates.length < 6) dates.push({ d: dt, time: plain(d.time).slice(0, 40), what: plain(d.what).slice(0, 90) });
+      if (dt && dates.length < 4) dates.push({ d: dt, time: plain(d.time).slice(0, 40), what: whatOf(plain(d.what)).slice(0, 90) });
     });
     /* Never the sign-in part of a link, even if a hand-typed row has one. */
     var link = String(x.link || "").trim().split("?")[0].split("#")[0];
@@ -2938,13 +2990,14 @@ function takeSchool(src){
   });
   LIVE.school = out;
 }
-/* Every post, newest first, with Got it taps that have not reached the
-   Sheet yet laid over them. */
+/* Every post, newest first, with Got it taps that the script's answers do
+   not show yet laid over them (see seenHold), the newest tap last. */
 function schoolPosts(){
   var marks = {}, list;
   if (!LINK){ list = samplePosts(); marks = state.seen || {}; }
   else {
     list = LIVE.school;
+    Object.keys(seenHold).forEach(function(id){ marks[id] = seenHold[id].on; });
     outbox.forEach(function(op){ if (op && op.t === "school-seen" && op.id) marks[op.id] = !!op.on; });
   }
   return list.map(function(p){ return Object.assign({}, p, { seen: Object.prototype.hasOwnProperty.call(marks, p.id) ? !!marks[p.id] : p.seen }); })
@@ -3010,12 +3063,17 @@ function postCardHTML(p){
     '<b class="sp-t">' + esc(p.title) + "</b>" + (p.text ? '<span class="sp-x">' + esc(p.text) + "</span>" : "") + "</span></button>" +
     '<div class="sp-foot"><span class="sp-dates">' + chips + '</span><button type="button" class="btn sp-ok" data-act="sch-seen" data-id="' + esc(p.id) + '" data-on="1" aria-label="Got it: ' + esc(p.title) + '">' + icon("check") + "Got it</button></div></article>";
 }
-/* A row in Coming up, and a date inside an open post. */
+/* True when the words already say the time ("from 8:30 to 9:15", "6 p.m."). */
+function saysTime(what, time){
+  var m = /^(\d{1,2})(?::(\d{2}))?/.exec(time || "");
+  return !!m && new RegExp("\\b" + m[1] + (m[2] ? ":" + m[2] : "(?::00)?\\s*(?:[ap]\\.?\\s?m\\b|o.clock\\b|-|to\\b|until\\b)"), "i").test(what || "");
+}
+/* A row in Coming up, and a date inside an open post. The time shows once. */
 function upRowHTML(r){
-  var d = r.d, when = r.n === 0 ? "Today" : (r.n === 1 ? "Tomorrow" : "");
+  var d = r.d, when = r.n === 0 ? "Today" : (r.n === 1 ? "Tomorrow" : ""), time = saysTime(r.what, r.time) ? "" : r.time;
   return '<button type="button" class="cu' + (r.n === 0 ? " is-today" : "") + '" data-act="sch-open" data-id="' + esc(r.p.id) + '" aria-label="' + esc(dateWords(d, r.time, true) + ". " + r.p.title + (r.what ? ". " + r.what : "")) + '">' +
     '<span class="cu-d"><b>' + DAY3[d.getDay()] + "</b><span>" + d.getDate() + "</span></span>" +
-    '<span class="cu-t"><b>' + esc(r.p.title) + "</b><small>" + esc([when, r.time, r.what].filter(Boolean).join(", ")) + "</small></span>" +
+    '<span class="cu-t"><b>' + esc(r.p.title) + "</b><small>" + esc([when, time, r.what].filter(Boolean).join(", ")) + "</small></span>" +
     (r.kids.length ? '<span class="avs">' + r.kids.map(avatar).join("") + "</span>" : postAv(r.p)) + "</button>";
 }
 /* One line per post: Everything else, and the full list. */
@@ -3037,11 +3095,18 @@ function renderSchool(){
     '<div class="sc-col">' +
       '<section class="sc-card card sc-up" aria-label="Coming up"><div class="sc-h"><h2 class="h2">Coming up</h2><span class="sc-n">Next 3 weeks</span></div>' +
         box("up", up.length ? up.map(upRowHTML).join("") : '<p class="sc-empty">No school dates in the next three weeks.</p>') + "</section>" +
-      '<section class="sc-card card sc-else" aria-label="Everything else"><div class="sc-h"><h2 class="h2">Everything else</h2><span class="sc-n">Last 2 weeks</span></div>' +
+      /* On the wall See older sits up beside the heading, so the rows have the room. */
+      '<section class="sc-card card sc-else' + (posts.length ? " has-older" : "") + '" aria-label="Everything else"><div class="sc-h"><h2 class="h2">Everything else</h2><span class="sc-n">Last 2 weeks</span></div>' +
         box("else", rest.length ? rest.map(function(p){ return rowHTML(p, false); }).join("") : '<p class="sc-empty">Nothing else from school in the last two weeks.</p>') +
         (posts.length ? '<button type="button" class="dbtn sc-older" data-act="sch-older">See older</button>' : "") + "</section>" +
     "</div>";
-  $$(".sc-list", v).forEach(function(b){ var top = slid[b.getAttribute("data-k")]; if (top) b.scrollTop = top; kidMore(b); });
+  /* A box that slides keeps a strip at its foot for "More below", so the
+     tag never sits on a row (the same as the kids' panels). */
+  $$(".sc-list", v).forEach(function(b){
+    b.parentNode.classList.toggle("is-slide", over(b));
+    var top = slid[b.getAttribute("data-k")]; if (top) b.scrollTop = top;
+    kidMore(b);
+  });
 }
 
 /* ----- one post, or the whole list, over the screen -----
@@ -3070,8 +3135,10 @@ function renderPost(){
     html = '<div class="pk-head sd-head">' + postAv(p) + '<div><h2 class="h2">' + esc(p.title) + "</h2><p>" +
       esc("From " + p.from + (p.kid ? ", for " + person(p.kid).name : "") + ". Sent " + (came <= 0 ? "today" : (came === 1 ? "yesterday" : DAYS[p.at.getDay()] + ", " + MONTHS[p.at.getMonth()] + " " + p.at.getDate())) + " at " + fmtMin(minsOf(p.at)) + ".") + "</p>" +
       '<span class="sd-tag' + (need ? " is-need" : "") + '">' + (need ? "Needs a look" : (p.kind === "newsletter" ? "Newsletter" : (p.kind === "action" ? "Looked at" : "School news"))) + "</span></div></div>" +
-      (p.text ? '<div class="pk-box sd-box"><div class="sd-text">' + esc(p.text) + "</div></div>" : "") +
-      (dates ? '<ul class="sd-dates" aria-label="Dates">' + dates + "</ul>" : "");
+      /* The words and the dates slide together, so the card never grows past
+         the screen and Got it and Close always show. */
+      ((p.text || dates) ? '<div class="pk-box sd-box"><div class="sd-scroll">' + (p.text ? '<div class="sd-text">' + esc(p.text) + "</div>" : "") +
+        (dates ? '<ul class="sd-dates" aria-label="Dates">' + dates + "</ul>" : "") + "</div></div>" : "");
     if (p.kind === "action") acts += '<button type="button" class="btn' + (p.seen ? " is-ghost" : "") + '" data-act="sch-seen" data-id="' + esc(p.id) + '" data-on="' + (p.seen ? "0" : "1") + '">' + (p.seen ? "Put back" : icon("check") + "Got it") + "</button>";
     if (p.link && phoneMQ.matches) acts += '<a class="btn is-ghost sd-link" href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer">' + (/parentsquare\.com/i.test(p.link) ? "Open in ParentSquare" : "Open the post") + "</a>";
     if (q.back) acts += '<button type="button" class="btn is-ghost" data-act="sch-back">All posts</button>';
@@ -3081,11 +3148,12 @@ function renderPost(){
   el.setAttribute("aria-label", label);
   var key = q.older ? "older" : "post:" + q.id, same = key === postKey && !el.hidden;
   if (html === postHTML && same) return;
-  var keep = same ? $$(".pk-list, .sd-text", el).map(function(b){ return b.scrollTop; }) : [];
+  var keep = same ? $$(".pk-list, .sd-scroll", el).map(function(b){ return b.scrollTop; }) : [];
   postHTML = html; postKey = key;
   el.innerHTML = html;
   el.hidden = false;
-  $$(".pk-list, .sd-text", el).forEach(function(b, i){
+  $$(".pk-list, .sd-scroll", el).forEach(function(b, i){
+    b.parentNode.classList.toggle("is-slide", over(b));
     if (keep[i]) b.scrollTop = keep[i];
     else if (!same && q.older && q.keep && ui.olderTop) b.scrollTop = ui.olderTop;
     kidMore(b);
@@ -3230,8 +3298,8 @@ function renderDinner(){
     '<div class="dn-right"><div class="dn-grid' + (cols3 ? " is-3" : "") + (total > 6 ? " is-compact" : "") + (total > 9 ? " is-many" : "") + '">' + (total ? cards : '<p class="dn-empty">The dinners for this week will show up here.</p>') + '</div><div class="nights" aria-label="Dinner by night">' + nights + "</div></div>";
   grid = $("#view-dinner .dn-grid");
   if (slid) grid.scrollTop = slid;
-  /* A grid that slides says so, just above the nights. */
-  if (grid.classList.contains("is-many")){ grid.parentNode.style.setProperty("--nh", ($(".nights", grid.parentNode).offsetHeight + 22) + "px"); kidMore(grid); }
+  /* A grid that slides says so, in the strip between it and the nights. */
+  if (grid.classList.contains("is-many")){ grid.parentNode.style.setProperty("--nh", ($(".nights", grid.parentNode).offsetHeight + 17) + "px"); kidMore(grid); }
   /* Still too tall (a long name, note and hint at once): a smaller plate
      and a one-line note, so the buttons, the tally and the hint are never cut. */
   var card = $("#view-dinner .tn"), th = $(".tn-hint", card);
@@ -3268,19 +3336,22 @@ function renderPick(){
     var m = dinnerById(p.id);
     if (!m){ closePick(); return; }
     var n = nightOf(m), mk = isMade(m), nights = "";
+    /* A made dinner stays on its night until Not made yet, and a night
+       with a made dinner is taken: both show, neither can be tapped. */
     for (i = 0; i < 7; i++){
-      var on = dinnerOn(i), me = n === i, past = i < d && !me, date = dateOfDay(t, i);
-      var note = me ? (mk ? "Made" : "Planned") : (on ? esc(on.short) : "");
+      var on = dinnerOn(i), me = n === i, date = dateOfDay(t, i), taken = !me && !!on && isMade(on);
+      var off = !me && (i < d || mk || taken);
+      var note = me ? (mk ? "Made" : "Planned") : (taken ? "Made" : (on ? esc(on.short) : ""));
       nights += '<button type="button" class="pk-n' + (me ? " is-on" : "") + (i === d ? " is-today" : "") + '" data-act="' + (me ? "pk-close" : "pk-plan") + '" data-id="' + esc(m.id) + '" data-n="' + i + '"' +
-        (past ? " disabled" : "") + ' aria-label="' + esc(DAYS[i] + (on && !me ? ", now " + on.short : "")) + '"' + (me ? ' aria-pressed="true"' : "") + ">" +
+        (off ? " disabled" : "") + ' aria-label="' + esc(DAYS[i] + (taken ? ", " + on.short + " is made" : (on && !me ? ", now " + on.short : ""))) + '"' + (me ? ' aria-pressed="true"' : "") + ">" +
         "<b>" + (i === d ? "Tonight" : DAY3[i]) + "</b><span>" + date.getDate() + "</span><small>" + note + "</small></button>";
     }
     title = m.name;
-    if (n != null) acts += '<button type="button" class="btn is-ghost" data-act="pk-none" data-id="' + esc(m.id) + '">No night</button>';
+    if (n != null && !mk) acts += '<button type="button" class="btn is-ghost" data-act="pk-none" data-id="' + esc(m.id) + '">No night</button>';
     if (!mk && n != null && n <= d) acts += '<button type="button" class="btn is-cran" data-act="dinner-made" data-id="' + esc(m.id) + '">' + icon("check") + "Mark made</button>";
     if (mk) acts += '<button type="button" class="btn is-ghost" data-act="dinner-unmade" data-id="' + esc(m.id) + '">Not made yet</button>';
     html = '<div class="pk-head"><span class="plate" aria-hidden="true">' + m.emoji + '</span><div><h2 class="h2">' + esc(m.name) + "</h2><p>" +
-      esc(n == null ? "No night yet. Pick a night for it." : (mk ? nightWords(m, d) + "." : "Planned for " + (n === d ? "tonight" : DAYS[n]) + ".")) + "</p></div></div>" +
+      esc(n == null ? "No night yet. Pick a night for it." : (mk ? nightWords(m, d) + ". To move it, tap Not made yet first." : "Planned for " + (n === d ? "tonight" : DAYS[n]) + ".")) + "</p></div></div>" +
       '<div class="pk-nights">' + nights + "</div>";
   } else if (p.kind === "give"){
     /* Handing out a chore for today: As needed chores first, then the rest.
@@ -3322,19 +3393,22 @@ function renderPick(){
     }).join("");
     title = kp.name;
     html = '<div class="pk-head">' + avatar(kid) + '<div><h2 class="h2">Give ' + esc(kp.name) + " a chore</h2><p>For today, " + DAYS[d] + ". Tap one to add it.</p></div></div>" +
-      '<div class="pk-box"><div class="pk-list">' + (rows || '<p class="lp-empty">No chores on the Chores tab for ' + esc(kp.name) + " yet.</p>") + "</div></div>";
+      '<div class="pk-box"><div class="pk-list pk-give">' + (rows || '<p class="lp-empty">No chores on the Chores tab for ' + esc(kp.name) + " yet.</p>") + "</div></div>";
   } else {
-    var nn = p.n, cur = dinnerOn(nn), dt = dateOfDay(t, nn);
-    /* Every dinner not made yet, and the one on this night even if it is. */
-    var items = DATA.dinners.filter(function(x){ return x === cur || !isMade(x); }).map(function(x){
+    var nn = p.n, cur = dinnerOn(nn), dt = dateOfDay(t, nn), done = !!cur && isMade(cur);
+    /* Every dinner not made yet, and the one on this night even if it is.
+       A night whose dinner is made shows only that one, and Not made yet. */
+    var items = DATA.dinners.filter(function(x){ return x === cur || (!done && !isMade(x)); }).map(function(x){
       var mine = x === cur;
       return '<button type="button" class="pk-d' + (mine ? " is-on" : "") + '" data-act="' + (mine ? "pk-close" : "pk-plan") + '" data-id="' + esc(x.id) + '" data-n="' + nn + '"' + (mine ? ' aria-pressed="true"' : "") + ">" +
         '<span class="em" aria-hidden="true">' + x.emoji + "</span><span><b>" + esc(x.short) + "</b><small>" + esc(nightWords(x, d)) + "</small></span></button>";
     }).join("");
-    items += '<button type="button" class="pk-d' + (cur ? "" : " is-on") + '" data-act="' + (cur ? "pk-clear" : "pk-close") + '" data-n="' + nn + '"' + (cur ? "" : ' aria-pressed="true"') + ">" +
+    if (!done) items += '<button type="button" class="pk-d' + (cur ? "" : " is-on") + '" data-act="' + (cur ? "pk-clear" : "pk-close") + '" data-n="' + nn + '"' + (cur ? "" : ' aria-pressed="true"') + ">" +
       '<span class="em" aria-hidden="true">🥡</span><span><b>' + esc(DATA.noPick) + "</b><small>Nothing planned</small></span></button>";
+    else acts += '<button type="button" class="btn is-ghost" data-act="dinner-unmade" data-id="' + esc(cur.id) + '">Not made yet</button>';
     title = nn === d ? "Tonight" : DAYS[nn];
-    html = '<div class="pk-head"><div><h2 class="h2">' + title + "</h2><p>" + (nn === d ? DAYS[nn] + ", " : "") + MONTHS[dt.getMonth()] + " " + dt.getDate() + ". Pick a dinner for this night.</p></div></div>" +
+    html = '<div class="pk-head"><div><h2 class="h2">' + title + "</h2><p>" + (nn === d ? DAYS[nn] + ", " : "") + MONTHS[dt.getMonth()] + " " + dt.getDate() + "." +
+      (done ? " Dinner is made for this night." : " Pick a dinner for this night.") + "</p></div></div>" +
       '<div class="pk-box"><div class="pk-list">' + items + "</div></div>";
   }
   acts += '<button type="button" class="btn is-ghost" data-act="pk-close">Close</button>';
@@ -3444,41 +3518,59 @@ function addItem(name, text){
   push({ t: "list-add", list: name, id: (hit || it).id, text: (hit || it).t });
   return hit || it;
 }
-/* Clear can be taken back for a few seconds. The rows it removed wait in
-   ui.undo; "Put back" adds them again, checked, at the end of the list. It
-   uses the same two ops as a normal add and tick, so the Sheet follows. */
+/* A Clear, or a tap in Edit mode, can be taken back for 10 seconds. Every
+   removal in those seconds joins the same "Put back" and starts the 10
+   seconds again, so one tap brings them all back, each to the place it
+   had. A step is what one tap took off: [{it, at}], at = its place then.
+   Put back uses the same ops as a normal add and tick, so the Sheet follows. */
 function dropUndo(name){ if (ui.undo[name]){ clearTimeout(ui.undo[name].timer); delete ui.undo[name]; } }
-function holdUndo(name, rows){
-  dropUndo(name);
-  ui.undo[name] = { rows: rows, timer: setTimeout(function(){ dropUndo(name); if (ui.view === "lists"){ keepDrafts(); renderLists(); } }, 10000) };
+function holdUndo(name, step){
+  var u = ui.undo[name] || (ui.undo[name] = { steps: [], rows: [] });
+  clearTimeout(u.timer);
+  u.steps.push(step);
+  u.rows = u.rows.concat(step.map(function(x){ return x.it; }));
+  u.timer = setTimeout(function(){ dropUndo(name); if (ui.view === "lists"){ keepDrafts(); renderLists(); } }, 10000);
 }
 function clearDone(name){
-  var rows = state.lists[name].filter(function(i){ return i.done; });
-  dropUndo(name);
-  if (!rows.length) return;
+  var step = [];
+  state.lists[name].forEach(function(i, k){ if (i.done) step.push({ it: i, at: k }); });
+  if (!step.length) return;
   state.lists[name] = state.lists[name].filter(function(i){ return !i.done; });
   save();
   push({ t: "list-clear", list: name });
-  holdUndo(name, rows);
+  holdUndo(name, step);
 }
 /* Edit mode: one tap takes one item off. "Put back" in the Clear spot
-   brings it back for 10 seconds, the same as after a Clear. */
+   brings it back, the same as after a Clear. */
 function removeItem(name, id){
-  var it = state.lists[name].filter(function(i){ return i.id === id; })[0];
-  if (!it) return;
-  state.lists[name] = state.lists[name].filter(function(i){ return i !== it; });
+  var list = state.lists[name], at = -1;
+  list.forEach(function(i, k){ if (i.id === id) at = k; });
+  if (at < 0) return;
+  var it = list[at];
+  state.lists[name] = list.filter(function(i){ return i !== it; });
   save();
   push({ t: "list-del", list: name, id: id });
-  holdUndo(name, [it]);
+  holdUndo(name, [{ it: it, at: at }]);
 }
 function undoClear(name){
-  var u = ui.undo[name], list = state.lists[name];
+  var u = ui.undo[name], list = state.lists[name], back = [];
   if (!u) return;
   dropUndo(name);
-  u.rows.forEach(function(r){
-    if (list.some(function(i){ return i.id === r.id || i.t.toLowerCase() === r.t.toLowerCase(); })) return;
-    list.push(r);
-    push({ t: "list-add", list: name, id: r.id, text: r.t });
+  /* The last tap first: each step goes back into the list as it was
+     just before that tap. One added again since then is left alone. */
+  for (var s = u.steps.length - 1; s >= 0; s--){
+    u.steps[s].forEach(function(x){
+      var r = x.it;
+      if (list.some(function(i){ return i.id === r.id || i.t.toLowerCase() === r.t.toLowerCase(); })) return;
+      list.splice(Math.min(x.at, list.length), 0, r);
+      back.push(r);
+    });
+  }
+  /* The Sheet puts each one in front of the item that follows it here.
+     Sent from the bottom up, so that item is always on the Sheet already. */
+  back.sort(function(a, b){ return list.indexOf(b) - list.indexOf(a); }).forEach(function(r){
+    var next = list[list.indexOf(r) + 1];
+    push({ t: "list-add", list: name, id: r.id, text: r.t, before: next ? next.id : "" });
     if (r.done) push({ t: "list-set", list: name, id: r.id, done: true });
   });
   save();
@@ -3499,21 +3591,22 @@ function dinnerAct(act, el){
   closePick();
   if (act === "pk-close") return;
   if (act === "pk-clear"){
-    if (!isNight(n)) return;
+    /* A night whose dinner is made keeps it (the picker does not offer this). */
+    if (!isNight(n) || madeOn(n).length) return;
     clearNight(n);
     toast("Nothing planned for " + when(n) + ".", "var(--brand)");
   } else {
     if (!m) return;
     if (act === "dinner-pin" || act === "pk-plan"){
       if (act === "dinner-pin") n = d;
-      if (!isNight(n) || n < d) return;
-      planNight(id, n);
+      if (!isNight(n) || n < d || isMade(m)) return;
+      if (!planNight(id, n)) return;
       toast(m.short + " is planned for " + when(n) + ".", "var(--accent)");
     }
     else if (act === "dinner-made"){ markMade(id); toast("Dinner is made. Nice work, chef.", "var(--brand)"); }
     else if (act === "dinner-unmade"){ unmakeDinner(id); }
     else if (act === "dinner-unpin"){ unplanDinner(id); }
-    else if (act === "pk-none"){ unplanDinner(id); toast(m.short + " has no night yet.", "var(--brand)"); }
+    else if (act === "pk-none"){ if (isMade(m)) return; noNight(id); toast(m.short + " has no night yet.", "var(--brand)"); }
     ui.just = { key: id };
   }
   renderView();
@@ -3588,6 +3681,9 @@ function setSeen(id, on){
   if (!p || p.kind !== "action" || p.seen === on) return false;
   if (!LINK){ (state.seen || (state.seen = {}))[id] = on; save(); return true; }
   LIVE.school.forEach(function(x){ if (x.id === id) x.seen = on; });
+  /* Held until the script has it for sure, so a full answer read just
+     before this tap reached it cannot bring the post back. */
+  seenHold[id] = { on: on, at: Date.now() };
   push({ t: "school-seen", id: id, on: on });
   /* The saved copy follows, so a reload shows it the same way. */
   try {
@@ -3714,7 +3810,7 @@ function keepDrafts(){
 }
 stage.addEventListener("scroll", function(ev){
   var b = ev.target;
-  if (b && b.classList && (b.classList.contains("kid-body") || b.classList.contains("pk-list") || b.classList.contains("is-many") || b.classList.contains("sc-list") || b.classList.contains("sd-text"))) kidMore(b);
+  if (b && b.classList && (b.classList.contains("kid-body") || b.classList.contains("pk-list") || b.classList.contains("is-many") || b.classList.contains("sc-list") || b.classList.contains("sd-scroll"))) kidMore(b);
 }, true);
 /* A setup link pasted into the first Connect box connects straight away. */
 stage.addEventListener("paste", function(ev){
@@ -3903,7 +3999,10 @@ stage.addEventListener("focusout", function(ev){ if (ev.target.tagName === "INPU
    the background.
    ===================================================================== */
 var BUNDLE_KEY = "familyHub.bundle.v1", OUT_KEY = "familyHub.outbox.v1";
-var outbox = [], flushTimer = null, demoOK = true;
+var outbox = [], outboxSaved = true, flushTimer = null, demoOK = true;
+/* Got it and Put back taps on school posts, by post id: {on, at}. Kept
+   until a full answer asked for after the script had the tap comes back. */
+var seenHold = {};
 var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7";
 
 function pad2(n){ return (n < 10 ? "0" : "") + n; }
@@ -4188,13 +4287,28 @@ function refresh(){
   if (head) head.innerHTML = setupHead();
   renderPhotosCard();
 }
+/* A full answer and the Got it taps held on this screen. A tap made before
+   the answer was asked for, and no longer waiting to be sent then, is in
+   the answer: its hold can go. Any other tap is laid over the answer
+   (and so over the saved copy too) until a later full answer. */
+function keepSeen(b, asked, waiting){
+  Object.keys(seenHold).forEach(function(id){
+    var h = seenHold[id];
+    if (h.at < asked && !waiting[id]){ delete seenHold[id]; return; }
+    if (b && b.school instanceof Array) b.school.forEach(function(x){ if (x && String(x.id) === id) x.seen = h.on ? "yes" : ""; });
+  });
+}
 function syncAll(){
   if (!LINK || LIVE.busy) return;
   LIVE.busy = true;
+  readOutbox();
+  var asked = Date.now(), waiting = {};
+  outbox.forEach(function(op){ if (op && op.t === "school-seen" && op.id) waiting[op.id] = 1; });
   /* From this Sunday through a week from today, for the rolling Week screen. */
   api({ action: "all", from: isoDay(sundayOf(new Date())), days: Math.max(new Date().getDay(), demo.day || 0) + 8 }, 40000)
     .then(function(b){
       LIVE.lastFull = Date.now(); good();
+      keepSeen(b, asked, waiting);
       try { window.localStorage.setItem(BUNDLE_KEY, JSON.stringify(b)); } catch (e) { /* no saved copy, still fine */ }
       if (!applyBundle(b)) LIVE.err = "setup";
     })
@@ -4209,21 +4323,51 @@ function syncShared(){
     .catch(bad)
     .then(function(){ LIVE.busy = false; refresh(); });
 }
-function saveOutbox(){ try { window.localStorage.setItem(OUT_KEY, JSON.stringify(outbox)); } catch (e) { /* kept in memory */ } }
+/* The outbox is saved on this device, and every tab of this page on it
+   shares that one copy: each reads it again before it adds or sends, so a
+   tap is sent once, by whichever tab gets there first. A copy sent twice
+   much later could undo a newer change made on another screen. */
+function saveOutbox(){ try { window.localStorage.setItem(OUT_KEY, JSON.stringify(outbox)); outboxSaved = true; } catch (e) { outboxSaved = false; /* kept in memory */ } }
+function readOutbox(){
+  if (!outboxSaved) return;
+  try {
+    var o = JSON.parse(window.localStorage.getItem(OUT_KEY) || "[]");
+    if (o instanceof Array) outbox = o;
+  } catch (e) { /* this tab's own copy stands */ }
+  /* A Got it tap from another tab is held here too, until the script has it. */
+  outbox.forEach(function(op){
+    if (op && op.t === "school-seen" && op.id && !(seenHold[op.id] && seenHold[op.id].on === !!op.on)) seenHold[op.id] = { on: !!op.on, at: Date.now() };
+  });
+}
+/* The ops that were sent come out of the outbox one for one (each carries
+   its own tag), whatever another tab has done to it meanwhile. */
+function dropSent(sent){
+  var keys = sent.map(function(op){ return JSON.stringify(op); });
+  outbox = outbox.filter(function(op){
+    var i = keys.indexOf(JSON.stringify(op));
+    if (i < 0) return true;
+    keys.splice(i, 1);
+    return false;
+  });
+}
 function flush(){
   clearTimeout(flushTimer); flushTimer = null;
-  if (!LINK || !outbox.length) return;
-  if (LIVE.busy){ flushTimer = setTimeout(flush, 1500); return; }
+  if (!LINK) return;
+  if (LIVE.busy){ if (outbox.length) flushTimer = setTimeout(flush, 1500); return; }
+  readOutbox();
+  if (!outbox.length) return;
   LIVE.busy = true;
-  var n = outbox.length;
-  api({ action: "op", ops: outbox.slice(0, n) })
-    .then(function(b){ outbox = outbox.slice(n); saveOutbox(); good(); applyShared(b); })
+  var sent = outbox.slice(0, 200);
+  api({ action: "op", ops: sent })
+    .then(function(b){ readOutbox(); dropSent(sent); saveOutbox(); good(); applyShared(b); })
     .catch(bad)
     .then(function(){ LIVE.busy = false; refresh(); if (outbox.length && !LIVE.err) flush(); });
 }
 /* Every tap that changes something shared goes through here. */
 function push(op){
   if (!LINK || isDemo()) return;
+  readOutbox();
+  op.q = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   outbox.push(op);
   if (outbox.length > 200) outbox.shift();
   saveOutbox();
@@ -4236,13 +4380,16 @@ function pushDinner(id){
 }
 function poll(full){
   if (!LINK) return;
+  readOutbox();
   if (outbox.length){ flush(); return; }
   if (full || Date.now() - LIVE.lastFull > 5 * 60000) syncAll(); else syncShared();
 }
 function startLive(){
   if (!LINK) return;
-  try { outbox = JSON.parse(window.localStorage.getItem(OUT_KEY) || "[]"); } catch (e) { outbox = []; }
-  if (!(outbox instanceof Array)) outbox = [];
+  outbox = [];
+  readOutbox();
+  /* Another tab on this device added or sent something: this one follows. */
+  window.addEventListener("storage", function(e){ if (e.key === OUT_KEY && LINK) readOutbox(); });
   DATA.weather.url = ""; DATA.weather.place = "";
   try {
     var b = JSON.parse(window.localStorage.getItem(BUNDLE_KEY) || "null");

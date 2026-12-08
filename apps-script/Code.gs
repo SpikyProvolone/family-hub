@@ -227,7 +227,13 @@ function appendText_(sh, row) {
 }
 
 function clean_(text, max) {
-  return String(text == null ? "" : text).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").replace(/^[=+@\s]+/, "").trim().slice(0, max);
+  return noFormula_(String(text == null ? "" : text).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ")).trim().slice(0, max);
+}
+
+/* Text that starts with = + or @ loses those marks, so the Sheet can never
+   take it for a formula. */
+function noFormula_(text) {
+  return String(text == null ? "" : text).replace(/^[=+@\s]+/, "");
 }
 
 /* Names typed by people: case and extra spaces do not matter. */
@@ -464,7 +470,19 @@ function listOp_(ss, op) {
     }
     var id = clean_(op.id, 40).replace(/[^A-Za-z0-9]/g, "");
     if (!/^[A-Za-z]/.test(id)) id = newId_();
-    appendText_(sh, [list === "grocery" ? "Grocery" : "To-do", text, "", id, fmt_(new Date(), "MM/dd/yyyy HH:mm")]);
+    var row = [list === "grocery" ? "Grocery" : "To-do", text, "", id, fmt_(new Date(), "MM/dd/yyyy HH:mm")];
+    /* Put back after a removal: in front of the item that followed it, so
+       it keeps its old place. Without one, it goes at the end. */
+    var before = String(op.before || "");
+    for (i = 0; before && i < vals.length; i++) {
+      if (vals[i][3] === before && listName_(vals[i][0]) === list) {
+        sh.insertRowBefore(i + 2);
+        sh.getRange(i + 3, 1, 1, 5).copyTo(sh.getRange(i + 2, 1, 1, 5), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+        sh.getRange(i + 2, 1, 1, 5).setNumberFormat("@").setValues([row]);
+        return;
+      }
+    }
+    appendText_(sh, row);
   } else if (op.t === "list-set") {
     for (i = 0; i < vals.length; i++) {
       if (vals[i][3] && vals[i][3] === String(op.id)) {
@@ -563,7 +581,9 @@ function choreLog_(ss) {
     },
     done: function () {
       if (added) pruneLog_(sh);
-      if (changed) { try { CacheService.getScriptCache().remove("pay"); } catch (ignore) { /* it runs out in 5 minutes anyway */ } }
+      /* The rows are written first, then the totals get a new version, so
+         a copy worked out from the old rows is never read again. */
+      if (changed) { SpreadsheetApp.flush(); payVersionUp_(); }
     }
   };
 }
@@ -584,13 +604,27 @@ function pruneLog_(sh) {
   cache.put("logPruned", today, 21600);
 }
 
+/* The saved totals carry a version number that goes up with every change
+   to the Chore log made through the hub. A quick read that raced a change
+   can only save its copy under the old number, which nobody asks for again. */
+function payVersion_() {
+  try { return PropertiesService.getScriptProperties().getProperty("PAY_VERSION") || "0"; }
+  catch (err) { return "x" + Date.now(); }   /* cannot tell: work it out fresh */
+}
+
+function payVersionUp_() {
+  try { PropertiesService.getScriptProperties().setProperty("PAY_VERSION", String(Date.now())); }
+  catch (err) { console.error(err); }
+}
+
 /* What each kid has earned and not been paid yet:
    {"<name>": {amount: 3.5, checks: 7}}. A name that has only paid rows
-   shows 0, so the wall can say so. */
+   shows 0, so the wall can say so. Saved for a minute between reads; a
+   change typed into the Chore log by hand shows within that minute. */
 function payTotals_(ss, fresh) {
-  var cache = CacheService.getScriptCache();
+  var cache = CacheService.getScriptCache(), key = "pay|" + payVersion_();
   if (!fresh) {
-    var hit = cache.get("pay");
+    var hit = cache.get(key);
     if (hit) { try { return JSON.parse(hit); } catch (ignore) { /* work it out again below */ } }
   }
   var out = {};
@@ -606,7 +640,7 @@ function payTotals_(ss, fresh) {
     out[k].amount = Math.round(out[k].amount * 100) / 100;
     out[k].checks = Math.round(out[k].checks * 100) / 100;
   });
-  try { cache.put("pay", JSON.stringify(out), 300); } catch (ignore2) { /* fine without it */ }
+  try { cache.put(key, JSON.stringify(out), 60); } catch (ignore2) { /* fine without it */ }
   return out;
 }
 
@@ -727,7 +761,9 @@ function schoolSync() {
     posts.forEach(function (p) {
       if (p.link && links[p.link]) return;
       if (p.link) links[p.link] = 1;
-      rows.push([p.id, fmt_(p.at, "MM/dd/yyyy HH:mm"), p.from, p["for"], p.title, p.text, p.kind, JSON.stringify(p.dates), p.link, ""]);
+      /* Words from outside mail never start with = + or @, so the Sheet can
+         never read one as a formula (the same guard as every op). */
+      rows.push([p.id, fmt_(p.at, "MM/dd/yyyy HH:mm"), noFormula_(p.from), noFormula_(p["for"]), noFormula_(p.title), noFormula_(p.text), p.kind, JSON.stringify(p.dates), p.link, ""]);
     });
   });
   rows.sort(function (a, b) { return stampDate_(a[1]) - stampDate_(b[1]); });
@@ -800,7 +836,7 @@ function bodyText_(data) {
    direct message ("New message from <Author> in <School>").
    =================================================================== */
 var PS_LINK = /https?:\/\/(?:www\.)?parentsquare\.com\/(?:feeds|posts)\/\d+/i;
-var PS_END = /^(to see the (post|message|full)|to (reply|respond)\b|you received this (email|message)|view (this|the) (post|message) (in|on) parentsquare|-{5,}$|_{5,}$)/i;
+var PS_END = /^(to see the (post|message|full)|to (reply|respond)\b|you received this (email|message)|view (?:(?:this|the) )?(?:full )?(?:post|message)\b|(?:open|view) (?:it )?(?:in|on) parentsquare|-{5,}$|_{5,}$)/i;
 var PS_ACTION = /\b(sign[\s-]?ups?|volunteer\w*|rsvp|regist(er|ers|ered|ering|ration)|permission|forms?|conferences?|meetings?|field trips?|party|parties|picture day|early release|no school|deadlines?|due)\b/i;
 var PS_MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
 var PS_WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -865,7 +901,16 @@ function psSingle_(lines, subject, sender, when) {
     if (!lines[k] || (!body.length && psSame_(lines[k], subject))) continue;
     body.push(lines[k]);
   }
-  return { author: m ? m[1] : sender, group: m ? m[2] : "", title: title || subject, body: body, at: when, region: lines };
+  return { author: m ? psAuthor_(m[1], sender) : sender, group: m ? m[2] : "", title: title || subject, body: body, at: when, region: lines };
+}
+
+/* Some mail puts the school's name in front of "<Author> posted in" on
+   the same line. The sender's own name ("<Author> via ParentSquare") says
+   where the author starts. */
+function psAuthor_(author, sender) {
+  var a = String(author || "").trim(), s = String(sender || "").trim();
+  if (!s || a.length <= s.length || psSame_(a, s)) return a;
+  return a.toLowerCase().slice(-s.length - 1) === " " + s.toLowerCase() ? a.slice(-s.length) : a;
 }
 
 function psDigest_(lines, when) {
@@ -959,17 +1004,41 @@ function psEntities_(s) {
    entities are decoded. A link to the post keeps its address, so the post's
    own link can still be found. */
 function psHtmlText_(html) {
-  var s = String(html || "")
+  var s = psHidden_(String(html || "")
     .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(head|style|script|title)\b[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<(head|style|script|title)\b[\s\S]*?<\/\1\s*>/gi, " "))
     .replace(/<a\b[^>]*?\bhref\s*=\s*["']?([^"'\s>]+)["']?[^>]*>([\s\S]*?)<\/a\s*>/gi, function (all, href, inner) {
-      var url = psEntities_(href);
-      return inner + (PS_LINK.test(url) ? " " + url + " " : "");
+      var url = psEntities_(href), words = inner.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+      /* A button like "View Post" gets a line of its own, where the end of
+         the post is found. The address goes first, so a period after the
+         linked words stays with them. */
+      var cta = /^(view|open|see|read|reply|respond)\b/i.test(words) && words.length <= 40;
+      return (PS_LINK.test(url) ? " " + url + " " : "") + (cta ? "\n" + inner + "\n" : inner);
     })
-    .replace(/<\s*\/?\s*(br|p|div|tr|li|h[1-6]|ul|ol|table|blockquote|hr)\b[^>]*>/gi, "\n")
+    .replace(/<\s*\/?\s*(br|p|div|tr|td|th|li|h[1-6]|ul|ol|table|blockquote|hr)\b[^>]*>/gi, "\n")
     .replace(/<[^>]*>/g, " ");
   return psEntities_(s).split("\n").map(function (l) { return l.replace(/[ \t\u00a0]+/g, " ").replace(/ ([!?.,;:])/g, "$1").trim(); })
     .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* Parts of an HTML mail that are never shown (a hidden preview line that
+   repeats the start of the mail, most often) are left out entirely. */
+function psHidden_(s) {
+  var open = /<([a-z][a-z0-9]*)\b[^>]*?\bstyle\s*=\s*("[^"]*"|'[^']*')[^>]*>/gi, out = "", from = 0, m;
+  while ((m = open.exec(s))) {
+    if (!/display\s*:\s*none|visibility\s*:\s*hidden|mso-hide\s*:\s*all/i.test(m[2])) continue;
+    var tag = m[1].toLowerCase(), end = open.lastIndex;
+    if (!/^(br|img|hr|input|meta|link|wbr)$/.test(tag) && !/\/\s*>$/.test(m[0])) {
+      var depth = 1, near = new RegExp("<(/?)" + tag + "\\b[^>]*>", "gi"), t;
+      near.lastIndex = end;
+      while (depth && (t = near.exec(s))) { if (t[1]) depth--; else if (!/\/\s*>$/.test(t[0])) depth++; }
+      if (!depth) end = near.lastIndex;   /* no closing tag: only the opening one goes */
+    }
+    out += s.slice(from, m.index) + " ";
+    from = end;
+    open.lastIndex = end;
+  }
+  return out + s.slice(from);
 }
 
 /* One line of post text, cleaned: no pictures, no addresses, sentences
@@ -978,9 +1047,10 @@ function psClean_(line) {
   return psEntities_(line)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
     .replace(/\[([^\]]*)\]\([^)\s]*\)/g, "$1")
-    .replace(/https?:\/\/[^\s)>\]]+/gi, " ")
-    .replace(/\bwww\.[^\s)>\]]+/gi, " ")
+    .replace(/https?:\/\/[^\s)>\]]*[^\s)>\].,;:!?'"]/gi, " ")
+    .replace(/\bwww\.[^\s)>\]]*[^\s)>\].,;:!?'"]/gi, " ")
     .replace(/\[\s*\]|\(\s*\)/g, " ")
+    .replace(/\s+([.,;:!?])(?=\s|$)/g, "$1")
     .replace(/\*\*|__/g, "")
     .replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, "$1-$2")
     .replace(/\s*(?:[\u2013\u2014]|-{2,})\s*/g, " - ")
@@ -1001,6 +1071,19 @@ function psSender_(from) {
 function psSame_(a, b) {
   var x = String(a || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   return x !== "" && x === String(b || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/* A sentence for a date's "what", without its own "next Friday", "this
+   week" or "tomorrow": the stored date says when, and those words are
+   wrong once the day has passed. (The page does the same to older rows.) */
+function psWhat_(s) {
+  s = String(s || "")
+    .replace(/\b(?:on\s+)?(?:next|this|coming)\s+(?:sun|mon|tues|wednes|thurs|fri|satur)day\b/gi, " ")
+    .replace(/\b(?:on\s+)?(?:next|this|coming)\s+(?:week(?:end)?|month)\b/gi, " ")
+    .replace(/\b(?:this\s+(?:morning|afternoon|evening)|today(?:'s)?|tonight(?:'s)?|tomorrow(?:'s)?(?:\s+(?:morning|afternoon|evening|night))?)(?![\w'])/gi, " ")
+    .replace(/\(\s*\)/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/([,;:])+(?=[,.;:!?])/g, "")
+    .replace(/\s+/g, " ").replace(/^[\s,;:.!?-]+|[\s,;:-]+$/g, "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /* Cut on a word, with "..." when something was left out. */
@@ -1130,7 +1213,7 @@ function psDates_(parts, when) {
 
       var blank = sen.split("");
       spans.forEach(function (sp) { for (var i = sp[0]; i < sp[1]; i++) blank[i] = " "; });
-      var time = psTime_(blank.join("")), what = psCut_(sen, 60);
+      var time = psTime_(blank.join("")), what = psCut_(psWhat_(sen), 60);
       found.sort(function (a, b) { return a.at - b.at; });
       found.forEach(function (f) {
         if (Math.abs(f.d.getTime() - base.getTime()) > 120 * 86400000) return;

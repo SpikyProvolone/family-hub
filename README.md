@@ -13,8 +13,8 @@ A wall-mounted family organizer that runs as one web page: today's schedule, the
 - **Home**: the time, the weather, what is next today (or tomorrow, in the evening), tonight's dinner, the lists, and how each kid is doing.
 - **Week**: today first, then the next six days, with events, weather and each night's dinner.
 - **The kids' tab** shows the kids' first initials (R & W in the sample). It has a **Today / School** switch at the top. Today is each kid's routines and chores, with what that kid has earned and not been paid yet. School is the school news (see School mail below). When school posts need a look, the tab shows how many.
-- **Lists**: the grocery list and the family to-do list. Tap an item to check it off. **Edit** (it reads Done while it is on) lets you tap an item to take it off the list. Clear and Edit both give you a few seconds to tap Put back.
-- **Dinner**: the week's dinners and the night each one is planned for. Tap a dinner to pick its night or mark it made. Tap a night at the bottom to pick its dinner.
+- **Lists**: the grocery list and the family to-do list. Tap an item to check it off. **Edit** (it reads Done while it is on) lets you tap an item to take it off the list. Clear and Edit both give you a few seconds to tap Put back, which brings back everything taken off in those seconds, each in its old place.
+- **Dinner**: the week's dinners and the night each one is planned for. Tap a dinner to pick its night or mark it made. Tap a night at the bottom to pick its dinner. A dinner marked made keeps its night until someone taps Not made yet.
 - **Connect** (tap the Updated stamp): connects the screen to your Sheet, and once it is connected, a **Photos** card where you choose a photo for anyone on the People tab. The photo shows inside that person's circle everywhere.
 
 Phones get two things the wall does not: **Give a chore** at the end of each kid's chores, and the **Paid** button for chore money. A phone can also open a school post in ParentSquare. The wall never leaves the page.
