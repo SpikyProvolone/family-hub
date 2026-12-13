@@ -715,6 +715,11 @@ html[data-decor="off"] .lights .glass{animation:none}
 .ck-x{position:absolute;right:-8px;bottom:-6px;min-width:30px;height:23px;padding:0 6px;border-radius:12px;display:grid;place-items:center;
   font-size:17px;font-weight:800;line-height:1;font-variant-numeric:lining-nums;letter-spacing:-.01em;white-space:nowrap;
   background:var(--gold-soft);color:var(--gold-ink);box-shadow:inset 0 0 0 1.5px var(--gold),0 0 0 2px var(--surface)}
+/* An Every N days item whose day went by: a soft ring and a small bell in
+   her color, with Tonight for sure. Calm, never a warning (see checkHTML). */
+.ck.is-bell{box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--c) 62%,var(--surface))}
+.ck-t .ck-sure{color:color-mix(in srgb,var(--c) 82%,var(--ink))}
+.ck-sure .ic{display:inline-block;vertical-align:-.13em;margin-right:4px}
 
 /* =====================================================================
    SCHOOL (the other side of the kids' screen)
@@ -1835,6 +1840,14 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .kid.is-small .ck-e{width:38px;height:38px;font-size:24px}
   .kid.is-small .ck-t{font-size:18px;line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .kid.is-small .ck-t small{display:none}
+  /* The bell's words fit every tile size: one line under a name of at
+     most two (one on the smallest tiles), two lines on the big ones. */
+  .ck-tn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .ck-t .ck-sure{font-size:16px}
+  .kid-items.rows-1 .ck-sure,.kid-items.rows-2 .ck-sure{font-size:18px}
+  .kid.is-small .ck.is-bell .ck-t{display:block}
+  .kid.is-small .ck-tn{display:block;white-space:nowrap;text-overflow:ellipsis}
+  .kid.is-small .ck-t .ck-sure{display:block;font-size:15px}
   .kid.is-small .ck-b{width:34px;height:34px;font-size:22px}
   .kid.is-small .ck-x{right:-8px;bottom:-4px;min-width:26px;height:19px;padding:0 5px;border-radius:10px;font-size:15px}
   .kid.is-slide .kid-body{margin-bottom:28px}
@@ -2207,7 +2220,8 @@ var DATA = {
   lastDinners: [],
   noPick: "Eating out or leftovers",
 
-  /* school: weekdays only. weekend: Saturday and Sunday only. */
+  /* school: weekdays only. weekend: Saturday and Sunday only. every: every
+     N days, done or not by the sample's made-up past (see sampleDid). */
   routines: {
     morning: {
       label: "Morning", emoji: "☀️",
@@ -2255,7 +2269,7 @@ var DATA = {
           { id: "clothes", e: "👚", t: "Clothes out for tomorrow", jacket: true }
         ],
         wren: [
-          { id: "wash", e: "🛁", t: "Bath" },
+          { id: "wash", e: "🛁", t: "Bath", every: 2 },
           { id: "teeth", e: "🦷", t: "Brush teeth" },
           { id: "clothes", e: "👚", t: "Clothes out for tomorrow", jacket: true }
         ]
@@ -2382,6 +2396,7 @@ var ICON = {
   bowl: '<path d="M3.2 12h17.6a8.8 8.8 0 0 1-17.6 0z"></path><path d="M8.5 21h7"></path>',
   x: '<path d="M6.8 6.8l10.4 10.4M17.2 6.8 6.8 17.2"></path>',
   plus: '<path d="M12 5v14M5 12h14"></path>',
+  bell: '<path d="M6.2 16.8h11.6l-1.3-2.1v-4.1a4.5 4.5 0 0 0-9 0v4.1z"></path><path d="M10.3 19.6a1.9 1.9 0 0 0 3.4 0"></path><path d="M12 4.2v1.8"></path>',
   school: '<path d="M3 10.6 12 5l9 5.6"></path><path d="M5.5 9.2v10.3h13V9.2"></path><path d="M10 19.5v-4.3h4v4.3"></path><path d="M12 5V2.6h3.4"></path>'
 };
 function icon(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
@@ -2527,7 +2542,7 @@ var LINK = readLink();
    features below are the script's own and not a saved copy's (see route). */
 var LIVE = { on: false, okAt: 0, savedAt: 0, stateAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false, features: [], pay: {}, school: [], cfg: null, version: "", heard: false };
 /* This page's own version, for the line in Settings. */
-var PAGE_VERSION = "1.2.1";
+var PAGE_VERSION = "1.2.2";
 /* What the family's Google script can do, from its last good answer (or
    the saved copy of it). An older script lists nothing, and every feature
    that needs the newer script stays out of sight. The sample has them all. */
@@ -2892,9 +2907,109 @@ function blockItems(kid, b, d){
   var p = practiceOn(d, kid);
   if (p){
     var pm = toMin(p.start) - 60, pb = pm < 720 ? "morning" : (pm < 1020 ? "afternoon" : "evening");
-    if (b === pb) items = DATA.practiceExtras.filter(function(x){ return !has(items, x.id); }).map(function(x){ return { id: x.id, e: x.e, t: x.t, extra: true, beforeMin: toMin(p.start) }; }).concat(items);
+    if (b === pb) items = DATA.practiceExtras.filter(function(x){ return !has(items, x.id); }).map(function(x){ return { id: x.id, e: x.e, t: x.t, extra: true, beforeMin: toMin(p.start), every: x.every }; }).concat(items);
   }
-  return items;
+  return everyToday(kid, b, d, items);
+}
+/* ----- Every N days -----
+   A routine whose Days is Every 2 days (Every other day, up to Every 7
+   days) counts the days since the kid last checked it off, each kid on her
+   own: fewer than N and it is not on today's list, N and it is on it as
+   usual, more and it is on it with a bell, first in its part of the day,
+   until she does it. Checked off today it stays on her list, done, and a
+   check taken back counts from the days before today again. Only today's
+   list works this way. out.rest is how many are left off today, so a part
+   of the day with nothing else on it is All done (see progress). */
+function everyToday(kid, b, d, items){
+  if (d !== now().getDay() || !items.some(function(it){ return it.every; })) return items;
+  var c = state.checks[d] || {}, bells = [], out = [], rest = 0;
+  items.forEach(function(it){
+    var s = it.every ? everyNow(kid, b, it) : "";
+    if (s === "rest" && !c[ckey(kid, b, it.id)]) rest++;
+    else if (s === "bell") bells.push(Object.assign({}, it, { bell: true }));
+    else out.push(it);
+  });
+  out = bells.concat(out);
+  out.rest = rest;
+  return out;
+}
+/* Where an Every N days item stands today: "rest" (checked off fewer than
+   N days ago), "bell" (more than N days ago, and every day since is known
+   to have no check), or "" (on her list as usual: due today, or nothing
+   found to go on). Linked, it needs the script's history: with none on
+   this screen yet, or an older script, the item is on the list every day,
+   as before, so a missing answer never hides it. */
+function everyNow(kid, b, it){
+  if (LINK && (!hasF("history") || !EV.to)) return "";
+  var t0 = today0(), sure = true;
+  for (var back = 1; back <= 8; back++){
+    var did = everyDid(kid, b, it, new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - back));
+    if (did) return back < it.every ? "rest" : (back > it.every && sure ? "bell" : "");
+    if (did == null) sure = false;
+  }
+  return "";
+}
+/* Did kid check it off on day dt, before today? null when nothing says.
+   A Practice night item moves with practice, so for it any part of the
+   day counts. This week's days as this screen has them, then the days the
+   script's history brought, or the sample's made-up past. */
+function everyDid(kid, b, it, dt){
+  var keys = (it.extra ? ["morning", "afternoon", "evening"] : [b]).map(function(x){ return ckey(kid, x, it.id); });
+  var a = dayDiff(sundayOf(now()), dt), iso = isoDay(dt);
+  if (a >= 0 && anyKey(state.checks[a], keys)) return true;
+  if (!LINK) return sampleDid(kid, it, dt);
+  if (anyKey(EV.days[iso], keys)) return true;
+  return iso >= EV.from && iso <= EV.to ? false : null;
+}
+/* The sample's made-up past for an Every N days item: done every N days,
+   now and then a day later, so the sample shows it resting, due, and with
+   its bell on different days. */
+function sampleDid(kid, it, dt){
+  var len = 2 * it.every + 1, p = ((dayDiff(new Date(2026, 0, 4), dt) + seedOf(kid + "|" + it.id)) % len + len) % len;
+  return p === 0 || p === it.every;
+}
+/* The 8 days before today from the script's history (the check-offs Look
+   back uses), kept on this device with the script they came from (u).
+   from and to: the days the answer covered. days: their routine
+   check-offs, {date: {key: 1}}. asked: the day they were asked for. */
+var EVERY_KEY = "familyHub.every.v1";
+var EV = { from: "", to: "", days: {}, asked: "", busy: false, fail: 0 };
+function everyUsed(){
+  var any = function(list){ return (list || []).some(function(it){ return it && it.every; }); };
+  return any(DATA.practiceExtras) || Object.keys(DATA.routines).some(function(b){
+    return Object.keys(DATA.routines[b].items).some(function(k){ return any(DATA.routines[b].items[k]); });
+  });
+}
+/* Asked when the screen opens and again after midnight, once any taps
+   still waiting are sent (so they are in it). After a miss it waits like
+   loadMonth, and the saved copy stands meanwhile. */
+function loadEvery(){
+  if (!LINK || !LIVE.on || !hasF("history") || EV.busy || outbox.length || !everyUsed()) return;
+  var t0 = today0(), day = isoDay(t0), t = Date.now();
+  if (EV.asked === day) return;
+  if (EV.fail && (t - EV.fail < 60000 || (LIVE.okAt <= EV.fail && t - EV.fail < 5 * 60000))) return;
+  var from = isoDay(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - 8)), to = isoDay(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - 1));
+  EV.busy = true;
+  api({ action: "history", from: from, to: to }, 40000)
+    .then(function(j){
+      var days = {}, got = lbObj(j.days) || {};
+      good();
+      Object.keys(got).forEach(function(iso){
+        var c = lbObj(got[iso]) && lbObj(got[iso].checks), keep = {};
+        if (!c || iso < from || iso > to) return;
+        Object.keys(c).forEach(function(k){ if (c[k] && /^[^|]+\|(morning|afternoon|evening)\|/.test(k)) keep[k] = 1; });
+        days[iso] = keep;
+      });
+      EV.from = from; EV.to = to; EV.days = days; EV.asked = day; EV.fail = 0;
+      try { window.localStorage.setItem(EVERY_KEY, JSON.stringify({ u: LINK.url, from: from, to: to, days: days })); } catch (e) { /* kept in memory only */ }
+    }, function(){ EV.fail = Date.now(); })
+    .then(function(){ EV.busy = false; if (ui.view === "kids" || ui.view === "home") renderView(); });
+}
+function readEvery(){
+  try {
+    var o = JSON.parse(window.localStorage.getItem(EVERY_KEY) || "null"), day = /^\d{4}-\d{2}-\d{2}$/;
+    if (o && typeof o === "object" && LINK && o.u === LINK.url && day.test(o.from) && day.test(o.to) && lbObj(o.days)){ EV.from = o.from; EV.to = o.to; EV.days = o.days; }
+  } catch (e) { /* nothing saved yet */ }
 }
 function skippedChores(kid, d){ return choreDay(kid, d).skipped; }
 var BLOCKS = ["morning", "afternoon", "evening", "chores"];
@@ -2906,7 +3021,9 @@ function seedDay(d, t){
   var c = {}, cur = blockNow(t), order = ["morning", "afternoon", "evening"], m = minsOf(t);
   DATA.kids.forEach(function(kid){
     order.forEach(function(b, i){
-      var items = blockItems(kid, b, d);
+      /* An Every N days item keeps its own made-up past (see sampleDid),
+         and today it waits for a tap. */
+      var items = blockItems(kid, b, d).filter(function(it){ return !it.every; });
       if (i < order.indexOf(cur)) items.forEach(function(it){ c[ckey(kid, b, it.id)] = 1; });
       else if (b === cur){
         var first = items.filter(function(it){ return !it.extra; })[0];
@@ -3002,7 +3119,8 @@ function progress(kid, d){
   var c = dayChecks(d), out = { done: 0, total: 0, blocks: {} };
   BLOCKS.forEach(function(b){
     var its = blockItems(kid, b, d), dn = its.filter(function(it){ return isDone(kid, b, it, c); }).length;
-    out.blocks[b] = { done: dn, total: its.length, complete: its.length > 0 && dn === its.length };
+    /* A part of the day left with nothing but Every N days items resting today is All done. */
+    out.blocks[b] = { done: dn, total: its.length, complete: its.length > 0 ? dn === its.length : !!its.rest };
     out.done += dn; out.total += its.length;
   });
   return out;
@@ -4110,8 +4228,13 @@ function checkHTML(kid, b, it, c, jacket){
      her own check because she helped too. */
   var by = (b === "chores" && it.shared) ? it.who.filter(function(o){ return o !== kid && c[ckey(o, b, it.id)]; }) : [];
   var done = mine || by.length > 0, byOnly = !mine && by.length > 0, byNames = listWords(by.map(function(o){ return person(o).name; }));
+  /* An Every N days item whose day went by rings a small bell until it is
+     done (see everyToday). Evening and Practice night say Tonight, unless
+     practice is in the morning. */
+  var bell = !!it.bell && !mine;
   var small = "", label = "";
-  if (it.extra) small = "<small>For practice</small>";
+  if (bell) small = '<small class="ck-sure">' + icon("bell") + (b === "evening" || (it.extra && b !== "morning") ? "Tonight for sure" : "Today for sure") + "</small>";
+  else if (it.extra) small = "<small>For practice</small>";
   else if (it.jacket && jacket) small = "<small>Add a jacket</small>";
   else if (by.length) small = "<small>" + (mine ? "Done together" : "Done by " + esc(byNames)) + "</small>";
   else if (it.shared) small = "<small>Team job</small>";
@@ -4121,8 +4244,8 @@ function checkHTML(kid, b, it, c, jacket){
   var x = b === "chores" && it.n > 1 && hasF("checks-n") ? it.n : 0;
   if (byOnly) label = ' aria-label="' + esc(it.t + ". Done by " + byNames + ". Tap if you helped too." + (x ? " Worth " + x + " checks." : "")) + '"';
   else if (x) label = ' aria-label="' + esc(it.t + ", worth " + x + " checks" + (small ? ". " + plain(small.replace(/<[^>]*>/g, "")) : "")) + '"';
-  return '<button type="button" class="ck' + (done ? " is-done" : "") + (byOnly ? " is-by" : "") + (just ? " just" : "") + '" data-act="check" data-kid="' + kid + '" data-block="' + b + '" data-id="' + esc(it.id) + '" data-ck="' + esc(k) + '" aria-pressed="' + (mine ? "true" : "false") + '"' + label + ">" +
-    '<span class="ck-e" aria-hidden="true">' + it.e + (x ? '<span class="ck-x">×' + x + "</span>" : "") + '</span><span class="ck-t">' + esc(it.t) + small + '</span><span class="ck-b">' + (byOnly ? avatar(by[0]) : icon("check")) + "</span></button>";
+  return '<button type="button" class="ck' + (done ? " is-done" : "") + (bell ? " is-bell" : "") + (byOnly ? " is-by" : "") + (just ? " just" : "") + '" data-act="check" data-kid="' + kid + '" data-block="' + b + '" data-id="' + esc(it.id) + '" data-ck="' + esc(k) + '" aria-pressed="' + (mine ? "true" : "false") + '"' + label + ">" +
+    '<span class="ck-e" aria-hidden="true">' + it.e + (x ? '<span class="ck-x">×' + x + "</span>" : "") + '</span><span class="ck-t">' + (bell ? '<span class="ck-tn">' + esc(it.t) + "</span>" : esc(it.t)) + small + '</span><span class="ck-b">' + (byOnly ? avatar(by[0]) : icon("check")) + "</span></button>";
 }
 /* ----- Chore money -----
    Linked: what the script says each kid has earned and not been paid yet,
@@ -6900,7 +7023,7 @@ function heal(){
     var last = +window.sessionStorage.getItem(HEAL_KEY) || 0;
     if (Math.abs(Date.now() - last) < 86400000) return;
     window.sessionStorage.setItem(HEAL_KEY, String(Date.now()));
-    window.localStorage.removeItem(KEY); window.localStorage.removeItem(BUNDLE_KEY); window.localStorage.removeItem(MONTH_KEY); window.localStorage.removeItem(PLAN_KEY); window.localStorage.removeItem(FOOD_KEY);
+    window.localStorage.removeItem(KEY); window.localStorage.removeItem(BUNDLE_KEY); window.localStorage.removeItem(MONTH_KEY); window.localStorage.removeItem(PLAN_KEY); window.localStorage.removeItem(FOOD_KEY); window.localStorage.removeItem(EVERY_KEY);
   } catch (e) { return; }
   location.reload();
 }
@@ -7067,10 +7190,12 @@ function buildConfig(tabs){
   (tabs["Routines"] || []).forEach(function(r){
     var when = slug(cell(r, 0)), task = plain(cell(r, 3));
     if (!task) return;
-    var item = { id: slug(task) || newId(), e: esc(cell(r, 2) || "⭐"), t: task }, days = slug(cell(r, 4));
+    var item = { id: slug(task) || newId(), e: esc(cell(r, 2) || "⭐"), t: task }, days = slug(cell(r, 4)), every;
     if (/^(school|weekday)/.test(days)) item.school = true; else if (/^weekend/.test(days)) item.weekend = true;
+    /* Every 2 days, Every other day, up to Every 7 days (see everyToday). */
+    else if ((every = /^every-(other|[2-7])-days?$/.exec(days))) item.every = every[1] === "other" ? 2 : +every[1];
     if (yes(cell(r, 5))) item.jacket = true;
-    if (/^practice/.test(when)){ if (!has(extras, item.id)) extras.push({ id: item.id, e: item.e, t: item.t }); return; }
+    if (/^practice/.test(when)){ if (!has(extras, item.id)) extras.push({ id: item.id, e: item.e, t: item.t, every: item.every }); return; }
     var b = /^morning/.test(when) ? "morning" : (/^after/.test(when) ? "afternoon" : (/^(evening|night|bed)/.test(when) ? "evening" : null));
     if (!b){ problems.push('Routines tab: "' + plain(cell(r, 0)) + '" is not a time of day the wall knows.'); return; }
     kidsOf(cell(r, 1)).forEach(function(k){ if (!has(routines[b].items[k], item.id)) routines[b].items[k].push(Object.assign({}, item)); });
@@ -7280,6 +7405,8 @@ function refresh(){
   if (ui.view === "month" && hasF("month")) loadMonth(monthGrid(MON.off));
   if (ui.view === "lookback" && hasF("history")) lbLoad(lbRange());
   if ((ui.view === "pastweeks" || ui.view === "favorites") && hasF("food")) loadFood();
+  /* Every N days routines: the days before today, once a day (see loadEvery). */
+  loadEvery();
   var head = $("#suHead"), ver = $("#suVer");
   if (head) head.innerHTML = setupHead();
   if (ver) ver.textContent = verLine();
@@ -7449,6 +7576,7 @@ function startLive(){
   } catch (e2) { /* no saved copy yet */ }
   readMonths();
   readFood();
+  readEvery();
 }
 stage.addEventListener("focusout", function(){ if (LIVE.dirty) setTimeout(refresh, 80); });
 
@@ -7503,7 +7631,7 @@ function renderSetup(){
   v.innerHTML = html;
   renderPhotosCard();
 }
-/* "Page 1.2.1 · Google script 1.2.0": the script's version from its last
+/* "Page 1.2.2 · Google script 1.2.0": the script's version from its last
    answer (a full sync or Check the connection). */
 function verLine(){
   return "Page " + PAGE_VERSION + " · " + (LIVE.version ? "Google script " + LIVE.version : "Google script not reached yet");
@@ -7640,7 +7768,7 @@ function setupAct(act, el){
     oo.innerHTML = "";
   } else if (act === "setup-off-yes"){
     writeLink(null);
-    try { window.localStorage.removeItem(BUNDLE_KEY); window.localStorage.removeItem(OUT_KEY); window.localStorage.removeItem("familyHub.live.v1"); window.localStorage.removeItem(MONTH_KEY); window.localStorage.removeItem(PLAN_KEY); window.localStorage.removeItem(FOOD_KEY); } catch (e3) { /* nothing saved */ }
+    try { window.localStorage.removeItem(BUNDLE_KEY); window.localStorage.removeItem(OUT_KEY); window.localStorage.removeItem("familyHub.live.v1"); window.localStorage.removeItem(MONTH_KEY); window.localStorage.removeItem(PLAN_KEY); window.localStorage.removeItem(FOOD_KEY); window.localStorage.removeItem(EVERY_KEY); } catch (e3) { /* nothing saved */ }
     location.hash = "#home"; location.reload();
   }
 }

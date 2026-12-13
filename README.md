@@ -43,7 +43,7 @@ Tap the cog to open Settings. On a connected screen it shows, in this order:
 
 - **Check the connection**: asks the script for this week and next and says how many calendar events it found, or what is wrong.
 - **Reload this screen**: loads the page fresh. This is how to pick up a new version on the wall, which has no address bar. It is new in page 1.2, so the update from 1.1 to 1.2 needs another way once (see Updating the Google script).
-- A small version line, like "Page 1.2.1 · Google script 1.2.0".
+- A small version line, like "Page 1.2.2 · Google script 1.2.0".
 - **Family photos**: choose a photo for anyone on the People tab. It shows inside that person's circle everywhere.
 - **Set up another screen**: a link that connects another screen by itself. It carries the passphrase, so send it only to yourself. For a Home Screen icon on an iPhone, open the icon, tap the cog at the top, and paste the link there.
 - **Disconnect this screen**: asks to make sure, then forgets the script address, the passphrase and everything this screen saved, and goes back to the sample.
@@ -72,7 +72,7 @@ Coming from 1.0.0, do these steps once instead:
 4. Publish the new version as above. Do this after step 2, never before: until the new permissions are accepted, every screen says it cannot reach Google.
 5. Reload every screen, as in step 3 above.
 
-The page also works with an older script. It just hides what that script cannot do yet. With 1.1.0 it hides Month, Look back, Past weeks and Favorites (the Grocery & Meals switch shows only This week), Take off for school dates (the dates still show), the ×2 and ×3 marks, Other chores, and the choices in Give a chore (who gets it, how many checks, and Who did it); Give a chore still hands out and takes back chores as before. A 1.1.0 script also still shows the events of a calendar with a blank Belongs to under Everyone. With 1.0.0 it also hides Edit on the lists, photos, chore money, handing out chores, and the School switch.
+The page also works with an older script. It just hides what that script cannot do yet. With 1.1.0 it hides Month, Look back, Past weeks and Favorites (the Grocery & Meals switch shows only This week), Take off for school dates (the dates still show), the ×2 and ×3 marks, Other chores, and the choices in Give a chore (who gets it, how many checks, and Who did it); Give a chore still hands out and takes back chores as before. A routine set to Every 2 days shows every day with a script older than 1.2.0. A 1.1.0 script also still shows the events of a calendar with a blank Belongs to under Everyone. With 1.0.0 it also hides Edit on the lists, photos, chore money, handing out chores, and the School switch.
 
 ## The Sheet's tabs
 
@@ -81,6 +81,7 @@ Each tab's header cell has a note that explains it. You fill in:
 - **Settings**: one setting per row. Family name, Town, Latitude and Longitude (for the weather), Grocery note, Grocery order day, No dinner pick text (what a night with no dinner says), **Pay per check** (what one chore check earns, like 0.50; blank means 0.50) and **School mail search** (the Gmail search that finds school mail; blank means mail from ParentSquare in the last 21 days).
 - **People**: Name, Short (the letters in their circle), Color, Kid? (yes for each child) and Also called (other names used in calendar titles).
 - **Calendars**, **Event rules**, **Routines**, **Quick add**: which calendars to show, short names and packing lists for events, the daily routines, and the grocery quick-add buttons. On Calendars, Belongs to is a name from the People tab, or Everyone, or House. Leave it blank to show that calendar's events without a name. An event that names a kid in its title, or that an Event rules row gives a Who, still shows that kid.
+  - On Routines, Days can be blank (every day), School days, Weekends, or Every 2 days (also Every other day, and Every 3 days up to Every 7 days). After a kid checks one off, it skips her list on the days in between and is back the day it is due, for each kid on her own. If that day goes by without a check, it comes back first with a small bell and "Tonight for sure" ("Today for sure" on a Morning or After school routine) until she does it.
 - **Chores**: Who, When, Emoji, Chore, Skip on practice days?, Checks.
   - Who is a kid's name, Both (each kid does their own) or Shared (one job either kid can do, shown to both). A chore name that starts with Shared works like Shared, and one that starts with Solo works like Both.
   - When can be blank (every day), School days, Weekends, day names like Mon, Thu, Once a week, Once a month, a day of the month like 15th, a weekday of the month like 1st Saturday or Last Friday, or As needed (a parent hands it out from a phone). This column used to be called Day, and old tabs still work.
