@@ -4056,29 +4056,37 @@ function renderDay(){
     '<div class="pk-acts">' + acts + "</div></div>";
   el.setAttribute("aria-label", head);
   if (html === dayHTML && !el.hidden) return;
-  var was = $(".sd-scroll", el), top = was ? was.scrollTop : 0;
+  /* had: the focus is in a day of the Week that is drawn again (new data, or
+     an event now over). Its Close has it back, so a keyboard or a screen
+     reader keeps its place in the card. */
+  var was = $(".sd-scroll", el), top = was ? was.scrollTop : 0, had = wk && el.contains(document.activeElement);
   dayHTML = html;
   el.innerHTML = html;
   el.hidden = false;
-  var b = $(".sd-scroll", el);
+  var b = $(".sd-scroll", el), c = had ? $(".pk-acts .btn:last-child", el) : null;
   if (b){ b.parentNode.classList.toggle("is-slide", over(b)); if (top) b.scrollTop = top; kidMore(b); }
+  if (c){ try { c.focus({ preventScroll: true }); } catch (e) { /* a tap still works */ } }
 }
-/* back: what opened a day of the Week, to have the focus again after. */
+/* back: what opened a day of the Week, to have the focus again after. at:
+   when it opened (see the click handler). */
 function openDay(iso, back){
   closeDay();
-  ui.day = { date: iso, view: ui.view, back: back || null };
+  ui.day = { date: iso, view: ui.view, back: back || null, at: Date.now() };
   renderDay();
   var b = ui.day ? $("#daySheet .pk-acts .btn:last-child") : null;
   if (b){ try { b.focus({ preventScroll: true }); } catch (e) { /* a tap still works */ } }
 }
-function closeDay(){
-  var el = $("#daySheet"), back = ui.day && ui.day.back;
+/* stay: a screen is opening (see route), so the focus stays where it is. */
+function closeDay(stay){
+  var el = $("#daySheet"), q = ui.day, back = q && !stay ? q.back : null;
   ui.day = null; dayHTML = "";
   if (el && !el.hidden){ el.hidden = true; el.innerHTML = ""; }
-  /* A day of the Week gives the focus back to what opened it, if that is
-     still there (the Week is drawn new every minute); if not, it stays on
-     the page. Either way the week does not move. */
-  if (back && back.isConnected){ try { back.focus({ preventScroll: true }); } catch (e) { /* it stays on the page */ } }
+  /* A day of the Week gives the focus back to what opened it. The Week is
+     drawn new every minute: then the same day's Plus N more, or the day
+     itself, in the week drawn now has it, and if that day is gone too it
+     stays on the page. Either way the week does not move. */
+  if (back && !back.isConnected){ var at = '[data-date="' + q.date + '"]'; back = (back.classList.contains("wk-more") && $("#view-week .wk-more" + at)) || $("#view-week .wk-open" + at); }
+  if (back){ try { back.focus({ preventScroll: true }); } catch (e) { /* it stays on the page */ } }
 }
 
 /* =====================================================================
@@ -6628,6 +6636,10 @@ function celebrate(kid, b, el, all){
 }
 
 stage.addEventListener("click", function(ev){
+  /* A day of the Week has only just opened: the second tap of a quick
+     double tap lands on it, and must not close it again or open what is
+     under the finger. The Month's day sheet is left as it was. */
+  if (ui.day && ui.day.view !== "month" && Date.now() - ui.day.at < 400 && ev.target.closest("#daySheet")) return;
   var el = ev.target.closest("[data-act]");
   /* A tap anywhere else on a day of the Week opens it, as its head does
      (see renderWeek). A button there keeps its own job, and while the demo
@@ -6757,7 +6769,7 @@ function route(){
   if (v !== "setup") closeCrop();
   closePick();
   closePost();
-  closeDay();
+  closeDay(true);
   var came = ui.view !== v;
   ui.view = v;
   /* A tab a girl picked on Kids lasts for that visit. Next time each panel
@@ -6907,6 +6919,10 @@ function fit(){
   if (XMAS) drawLights();
 }
 window.addEventListener("resize", fit);
+/* A window that crosses between phone and wall size (a tablet turned, a
+   window made wider) draws the Week again at once, as each size has its
+   own lanes, Plus N more and day buttons (see renderWeek). */
+phoneMQ.addListener(function(){ if (ui.view === "week" || ui.view === "nextweek"){ renderWeek(); if (ui.day) renderDay(); } });
 /* Typing is over: once the keyboard has had time to close, size the wall
    again in case a real resize was held back. */
 stage.addEventListener("focusout", function(ev){ if (ev.target.tagName === "INPUT") setTimeout(fit, 700); });
@@ -7455,7 +7471,7 @@ function renderSetup(){
   v.innerHTML = html;
   renderPhotosCard();
 }
-/* "Page 1.2 · Google script 1.2.0": the script's version from its last
+/* "Page 1.2.1 · Google script 1.2.0": the script's version from its last
    answer (a full sync or Check the connection). */
 function verLine(){
   return "Page " + PAGE_VERSION + " · " + (LIVE.version ? "Google script " + LIVE.version : "Google script not reached yet");
