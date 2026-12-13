@@ -720,6 +720,8 @@ html[data-decor="off"] .lights .glass{animation:none}
 .ck.is-bell{box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--c) 62%,var(--surface))}
 .ck-t .ck-sure{color:color-mix(in srgb,var(--c) 82%,var(--ink))}
 .ck-sure .ic{display:inline-block;vertical-align:-.13em;margin-right:4px}
+/* A part of the day whose Every N days items all rest today says so. */
+.ck-rest{grid-column:1 / -1;align-self:center;padding:0 6px;font-size:21px;font-weight:800;color:color-mix(in srgb,var(--c) 82%,var(--ink))}
 
 /* =====================================================================
    SCHOOL (the other side of the kids' screen)
@@ -1430,6 +1432,7 @@ button.nt:active{transform:scale(.96)}
   .ck-t small{font-size:12px}
   .ck-b{width:30px;height:30px;font-size:20px}
   .ck-x{right:-5px;bottom:-4px;min-width:22px;height:17px;padding:0 4px;border-radius:9px;font-size:12px}
+  .ck-rest{font-size:16px}
   .kid-ch h3{font-size:19px}
   .kid-ch span{font-size:13px}
   /* Money gets a row of its own under the name, with the Paid button. */
@@ -1841,13 +1844,16 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .kid.is-small .ck-t{font-size:18px;line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .kid.is-small .ck-t small{display:none}
   /* The bell's words fit every tile size: one line under a name of at
-     most two (one on the smallest tiles), two lines on the big ones. */
+     most two (one on the smallest tiles), two lines on the big ones. The
+     two columns stay half each, so a long name ends in an ellipsis in its
+     own tile and never makes its column wider than her sister's. */
+  .kid-items{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .ck-tn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .ck-t .ck-sure{font-size:16px}
   .kid-items.rows-1 .ck-sure,.kid-items.rows-2 .ck-sure{font-size:18px}
   .kid.is-small .ck.is-bell .ck-t{display:block}
   .kid.is-small .ck-tn{display:block;white-space:nowrap;text-overflow:ellipsis}
-  .kid.is-small .ck-t .ck-sure{display:block;font-size:15px}
+  .kid.is-small .ck-t .ck-sure{display:block}
   .kid.is-small .ck-b{width:34px;height:34px;font-size:22px}
   .kid.is-small .ck-x{right:-8px;bottom:-4px;min-width:26px;height:19px;padding:0 5px;border-radius:10px;font-size:15px}
   .kid.is-slide .kid-body{margin-bottom:28px}
@@ -2934,20 +2940,31 @@ function everyToday(kid, b, d, items){
   return out;
 }
 /* Where an Every N days item stands today: "rest" (checked off fewer than
-   N days ago), "bell" (more than N days ago, and every day since is known
-   to have no check), or "" (on her list as usual: due today, or nothing
-   found to go on). Linked, it needs the script's history: with none on
-   this screen yet, or an older script, the item is on the list every day,
-   as before, so a missing answer never hides it. */
+   N days ago), "bell" (more than N days ago, every day since is known to
+   have no check, and it was on her list on one of the days since it was
+   due), or "" (on her list as usual: due today, or nothing found to go
+   on). Linked, it needs the script's history: with none on this screen
+   yet, or an older script, the item is on the list every day, as before,
+   so a missing answer never hides it. */
 function everyNow(kid, b, it){
   if (LINK && (!hasF("history") || !EV.to)) return "";
   var t0 = today0(), sure = true;
   for (var back = 1; back <= 8; back++){
     var did = everyDid(kid, b, it, new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() - back));
-    if (did) return back < it.every ? "rest" : (back > it.every && sure ? "bell" : "");
+    if (did) return back < it.every ? "rest" : (back > it.every && sure && everyWent(kid, it, back - it.every) ? "bell" : "");
     if (did == null) sure = false;
   }
   return "";
+}
+/* Was it on her list on one of the last n days, the days since it was
+   due? A routine was. A Practice night item only on a practice day, so a
+   day without practice is neither done nor missed: only a practice night
+   that went by rings its bell. The page knows this week's practices, so
+   an earlier one never rings it. */
+function everyWent(kid, it, n){
+  if (!it.extra) return true;
+  for (var i = 1, d = now().getDay(); i <= n; i++) if (d - i >= 0 && practiceOn(d - i, kid)) return true;
+  return false;
 }
 /* Did kid check it off on day dt, before today? null when nothing says.
    A Practice night item moves with practice, so for it any part of the
@@ -4341,7 +4358,9 @@ function renderKids(){
       return '<button type="button" class="ktab' + (b === sel ? " is-sel" : "") + (bp.complete ? " is-full" : "") + '" data-act="kidtab" data-kid="' + kid + '" data-block="' + b + '" aria-pressed="' + (b === sel ? "true" : "false") + '">' +
         '<span class="em" aria-hidden="true">' + ((!isSchoolDay(d) && DATA.routines[b].weekendEmoji) || DATA.routines[b].emoji) + "</span><span><b>" + esc(blockLabel(b, d)) + "</b><small>" + (bp.complete ? "All done" : bp.done + " of " + bp.total) + "</small></span></button>";
     }).join("");
-    var items = blockItems(kid, sel, d).map(function(it){ return checkHTML(kid, sel, it, c, sel === "morning" ? jacketNow : jacket); }).join("");
+    var its = blockItems(kid, sel, d), items = its.map(function(it){ return checkHTML(kid, sel, it, c, sel === "morning" ? jacketNow : jacket); }).join("");
+    /* Only Every N days items here, all resting today: a calm line, not a blank space (see everyToday). */
+    if (!its.length && its.rest) items = '<p class="ck-rest">All set here today.</p>';
     var chores = blockItems(kid, "chores", d).map(function(it){ return checkHTML(kid, "chores", it, c, false); }).join("") +
       skipped.map(function(it){ return '<div class="ck is-skip"><span class="ck-e" aria-hidden="true">' + it.e + '</span><span class="ck-t">' + esc(it.t) + "<small>Skipped for practice</small></span></div>"; }).join("") +
       /* Phones only (the wall hides it): a parent hands out an extra chore for today. */
@@ -7194,6 +7213,8 @@ function buildConfig(tabs){
     if (/^(school|weekday)/.test(days)) item.school = true; else if (/^weekend/.test(days)) item.weekend = true;
     /* Every 2 days, Every other day, up to Every 7 days (see everyToday). */
     else if ((every = /^every-(other|[2-7])-days?$/.exec(days))) item.every = every[1] === "other" ? 2 : +every[1];
+    /* Every 10 days, Every two days and the like: said in Settings, since they quietly mean every day. */
+    else if (/^every-/.test(days) && !/^every-(1-)?days?$/.test(days)) problems.push('Routines tab: Days "' + plain(cell(r, 4)) + '" for ' + task + " is not one the wall knows (Every 2 days up to Every 7 days), so it shows every day.");
     if (yes(cell(r, 5))) item.jacket = true;
     if (/^practice/.test(when)){ if (!has(extras, item.id)) extras.push({ id: item.id, e: item.e, t: item.t, every: item.every }); return; }
     var b = /^morning/.test(when) ? "morning" : (/^after/.test(when) ? "afternoon" : (/^(evening|night|bed)/.test(when) ? "evening" : null));
