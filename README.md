@@ -102,7 +102,7 @@ Each kid's panel on the wall shows what that kid has earned and not been paid ye
 
 On a phone, each kid's chores end with **Give a chore**. It lists her own chores first (As needed ones at the top), then her sister's under Other chores. Tap any of them to choose, for today only:
 
-- **Who today**: either kid by name, **Each does her own** (both get their own copy, like Both in the Sheet) or **Team job** (one job either kid can do, like Shared in the Sheet).
+- **Who today**: either kid by name, **Each does her own** (both get their own copy, like Both in the Sheet) or **Team job** (one job either kid can do, like Shared in the Sheet). A Both chore starts on Each does her own, a Shared chore on Team job, and any other chore on her name. A chore already on her list today starts on who has it. A line under the choice says what it means, like "Each girl gets her own and earns for hers."
 - **How many checks?**: 1 to 5, and + for up to 10. For a chore already on her list today this reads **Worth today**.
 
 The button says what it gives, like "Give it, 3 checks, $1.50". When it moves a chore from one kid to the other for the day, the note after it says so, like "Tidy toys moved to Riley today". **Take it back** undoes a chore handed out for today. A chore that practice skips can still be given. The Chores tab stays the plan for every other day.

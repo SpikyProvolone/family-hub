@@ -1196,6 +1196,10 @@ button.nt:active{transform:scale(.96)}
 .gv-n.is-more{font-family:inherit;font-weight:800;color:var(--brand-deep)}
 .gv-b:not(:disabled):active,.gv-n:active{transform:scale(.96)}
 .gv-note{padding:8px 12px;border-radius:12px;background:var(--gold-soft);color:var(--gold-ink);font-size:15px;font-weight:700;line-height:1.3}
+/* What the Who today choice means: the size of the step's notes without
+   their gold box, so it stays quieter than the buttons and gold still means
+   take note. */
+.gv-hint{padding:0 4px 4px;font-size:15px;font-weight:600;line-height:1.3;color:var(--ink-2)}
 
 /* =====================================================================
    DEMO PANEL, TOAST, CELEBRATION
@@ -5971,7 +5975,11 @@ function giveStepHTML(p){
     var other = cn.kids.filter(function(k){ return k !== kid; })[0];
     s.mode = mode; s.logFor = "";
     s.did = many && doers.length === DATA.kids.length ? "both" : (doers[0] || kid);
-    s.pick = mode === "worth" ? whoPick(cn) : (c.shared && many ? "team" : kid);
+    /* Given today, it starts the way the Sheet's Who has it: Shared on Team
+       job, Both (every row of it names every kid) on Each does her own, so
+       a sister who has it today keeps hers, and anything else on her. */
+    var both = choreDefs().every(function(x){ return x.id !== c.id || (!x.shared && DATA.kids.every(function(k){ return x.who.indexOf(k) >= 0; })); });
+    s.pick = mode === "worth" ? whoPick(cn) : (c.shared && many ? "team" : (both && many ? "each" : kid));
     s.n = Math.max(0, Math.min(20, mine ? mine.n : (other ? cn.items[other].n : dc)));
     s.more = s.n > 5;
   }
@@ -5981,8 +5989,10 @@ function giveStepHTML(p){
   var cash = moneyOn() && (DATA.payPer || 0) > 0;
   var worth = function(n){ return n ? plural(n, "check", "checks") + (cash ? ", " + money(n * DATA.payPer) : "") : "no checks"; };
   var names = function(list){ return listWords(list.map(function(k){ return person(k).name; })); };
+  /* The Who today choice that is on reads out the line under the buttons. */
   var btn = function(act, v, on, off, inner){
-    return '<button type="button" class="gv-b' + (on ? " is-on" : "") + '" data-act="' + act + '" data-v="' + esc(v) + '"' + (off ? " disabled" : "") + ' aria-pressed="' + (on ? "true" : "false") + '">' + inner + "</button>";
+    return '<button type="button" class="gv-b' + (on ? " is-on" : "") + '" data-act="' + act + '" data-v="' + esc(v) + '"' + (off ? " disabled" : "") + ' aria-pressed="' + (on ? "true" : "false") + '"' +
+      (on && act === "give-who" ? ' aria-describedby="gvHint"' : "") + ">" + inner + "</button>";
   };
   var kidBtn = function(act, k, on, off){ return btn(act, k, on, off, avatar(k) + "<span>" + esc(person(k).name) + "</span>"); };
   var body = "", sub, acts;
@@ -6002,6 +6012,11 @@ function giveStepHTML(p){
     var teamOK = whoOK(cn, "team");
     if (many) body += '<p class="gv-l">Who today</p><div class="gv-who">' + DATA.kids.map(function(k){ return kidBtn("give-who", k, s.pick === k, !whoOK(cn, k)); }).join("") +
       btn("give-who", "each", s.pick === "each", false, "<span>Each does her own</span>") + btn("give-who", "team", s.pick === "team", !teamOK, "<span>Team job</span>") + "</div>";
+    /* What the choice means, right under it, so a grown-up can tell Each
+       does her own from Team job without having to ask. */
+    var all = DATA.kids.length > 2;
+    if (many) body += '<p class="gv-hint" id="gvHint">' + esc(s.pick === "team" ? (all ? "One job for all of them. Whoever does it earns. Did it together? Everyone who helped taps it and earns." :
+      "One job for both. Whoever does it earns. Did it together? Both tap it and both earn.") : (s.pick === "each" ? "Each girl gets her own and earns for hers." : "Only " + person(s.pick).name + " does this one today.")) + "</p>";
     /* A sister's copy that is checked off stays hers, worth what it was. */
     if (many && !teamOK) body += '<p class="gv-note">' + esc(names(doers) + " checked " + (doers.length > 1 ? "theirs" : "hers") + " off already, so it cannot be a team job today.") + "</p>";
     if (dc > 0){
@@ -6366,7 +6381,14 @@ function giveAct(act, el){
   }
   if (act === "give-list"){ var top = s ? s.top : 0; p.step = null; renderPick(); box.scrollTop = top || 0; return; }
   if (!s) return;
-  if (act === "give-who"){ s.pick = v; renderPick(); return; }
+  if (act === "give-who"){
+    s.pick = v; renderPick();
+    /* The sheet is drawn anew, so focus goes back to the choice that is on,
+       and a screen reader reads it with the line under it (gvHint). */
+    var sel = $('#pick .gv-b.is-on[data-act="give-who"]');
+    if (sel && sel !== document.activeElement){ try { sel.focus({ preventScroll: true }); } catch (e) { /* a tap still works */ } }
+    return;
+  }
   if (act === "give-did"){ s.did = v; renderPick(); return; }
   if (act === "give-n"){ s.n = Math.max(1, Math.min(20, Math.floor(+v) || 1)); renderPick(); return; }
   if (act === "give-more"){ s.more = !s.more; renderPick(); return; }
