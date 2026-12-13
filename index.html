@@ -1915,6 +1915,9 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .top.has-ks{flex-wrap:nowrap}
   .ks{order:0;flex:none}
   .ks-b{flex:none;padding:0 16px}
+  /* Give a chore: the Who today choices go four to a row, so with the line
+     under them Give it still shows without sliding the card. */
+  .gv-who.gv-today{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* Narrow phones: the title stays clear of the Demo pill, and the chores to
    give out take one to a row, so their names and notes read whole. */
@@ -1948,6 +1951,10 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .lb-nw{grid-column:1 / -1;margin:0 6px}
   .lb-foot{height:auto;row-gap:2px;padding-top:5px}
   .lb-fl{grid-column:1 / -1;text-align:left;padding:0 0 0 8px}
+  /* Give a chore: the line under Who today keeps room for two lines (line
+     height 1.3, and the padding under it), so the card does not jump when a
+     tap swaps a one-line meaning for the two-line Team job one. */
+  .gv-hint{min-height:calc(2.6em + 4px)}
 }
 /* Narrow phones: a Kids tile gives its words more of the row, so a word
    like Homework stays in one piece. */
@@ -5975,9 +5982,9 @@ function giveStepHTML(p){
     var other = cn.kids.filter(function(k){ return k !== kid; })[0];
     s.mode = mode; s.logFor = "";
     s.did = many && doers.length === DATA.kids.length ? "both" : (doers[0] || kid);
-    /* Given today, it starts the way the Sheet's Who has it: Shared on Team
-       job, Both (every row of it names every kid) on Each does her own, so
-       a sister who has it today keeps hers, and anything else on her. */
+    /* Not on her list yet, it starts the way the Sheet's Who has it: Shared
+       on Team job, Both (every row of it names every kid) on Each does her
+       own, so a sister who has it today keeps hers, and anything else on her. */
     var both = choreDefs().every(function(x){ return x.id !== c.id || (!x.shared && DATA.kids.every(function(k){ return x.who.indexOf(k) >= 0; })); });
     s.pick = mode === "worth" ? whoPick(cn) : (c.shared && many ? "team" : (both && many ? "each" : kid));
     s.n = Math.max(0, Math.min(20, mine ? mine.n : (other ? cn.items[other].n : dc)));
@@ -6010,13 +6017,16 @@ function giveStepHTML(p){
     else if (cn.kids.length) sub = names(cn.kids) + (cn.kids.length > 1 ? " have" : " has") + " it today.";
     else sub = cn.skipped.indexOf(kid) >= 0 ? "Skipped for practice today." : "For today, " + DAYS[d] + ".";
     var teamOK = whoOK(cn, "team");
-    if (many) body += '<p class="gv-l">Who today</p><div class="gv-who">' + DATA.kids.map(function(k){ return kidBtn("give-who", k, s.pick === k, !whoOK(cn, k)); }).join("") +
+    if (many) body += '<p class="gv-l">Who today</p><div class="gv-who gv-today">' + DATA.kids.map(function(k){ return kidBtn("give-who", k, s.pick === k, !whoOK(cn, k)); }).join("") +
       btn("give-who", "each", s.pick === "each", false, "<span>Each does her own</span>") + btn("give-who", "team", s.pick === "team", !teamOK, "<span>Team job</span>") + "</div>";
     /* What the choice means, right under it, so a grown-up can tell Each
-       does her own from Team job without having to ask. */
-    var all = DATA.kids.length > 2;
-    if (many) body += '<p class="gv-hint" id="gvHint">' + esc(s.pick === "team" ? (all ? "One job for all of them. Whoever does it earns. Did it together? Everyone who helped taps it and earns." :
-      "One job for both. Whoever does it earns. Did it together? Both tap it and both earn.") : (s.pick === "each" ? "Each girl gets her own and earns for hers." : "Only " + person(s.pick).name + " does this one today.")) + "</p>";
+       does her own from Team job without having to ask. A chore worth no
+       checks earns nothing, so then the line leaves the earning out. */
+    var all = DATA.kids.length > 2, team = dc > 0 ?
+      (all ? "One job for all of them. Whoever does it earns. Did it together? Everyone who helped taps it and earns." : "One job for both. Whoever does it earns. Did it together? Both tap it and both earn.") :
+      (all ? "One job for all of them. Anyone can do it, or all together." : "One job for both. Either one can do it, or both together.");
+    if (many) body += '<p class="gv-hint" id="gvHint">' + esc(s.pick === "team" ? team : (s.pick === "each" ? (dc > 0 ? "Each girl gets her own and earns for hers." : "Each girl gets her own.") :
+      "Only " + person(s.pick).name + " does this one today.")) + "</p>";
     /* A sister's copy that is checked off stays hers, worth what it was. */
     if (many && !teamOK) body += '<p class="gv-note">' + esc(names(doers) + " checked " + (doers.length > 1 ? "theirs" : "hers") + " off already, so it cannot be a team job today.") + "</p>";
     if (dc > 0){
