@@ -515,8 +515,11 @@ html[data-decor="off"] .lights .glass{animation:none}
 .wk-col.is-past .wk-din{border-top-color:var(--line-strong)}
 .wk-col.is-past .wk-num{color:var(--ink-2)}
 .wk-col.is-today{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand),var(--shadow)}
-.wk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4px;min-height:98px;border-radius:13px;padding:6px 8px 4px 8px;margin:-4px -4px 0}
+.wk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4px;min-height:98px;border-radius:13px;padding:6px 8px 4px 8px;margin:-4px -4px 0;position:relative}
 .is-today .wk-head{background:var(--brand);color:var(--on-brand)}
+/* On the wall a clear button lies over the head and opens the whole day
+   (see renderWeek). The head itself is drawn exactly as before. */
+.wk-open{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit}
 .wk-day{display:flex;flex-direction:column;gap:2px}
 .wk-dow{font-size:18px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
 .is-today .wk-dow{color:var(--on-brand)}
@@ -1749,7 +1752,10 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
 .tl-fold a{color:var(--brand);display:inline-flex;align-items:center;gap:6px}
 .tl-fold .ic{width:18px;height:18px}
 .wk-events{overflow:hidden}
-.wk-more{font-size:18px;font-weight:700;color:var(--ink-2);padding:0 4px}
+.wk-more{font-size:18px;font-weight:700;color:var(--ink-2);padding:0 4px;text-align:left}
+/* On the wall Plus N more is a button. Its focus ring goes inside it,
+   as the events box cuts off anything outside. */
+.wk-more:focus-visible{outline-offset:-3px;border-radius:8px}
 
 /* ===== room for whatever a family's own data holds =====
    Long names, long titles and long lists wrap, clamp or give way in a
@@ -2510,7 +2516,7 @@ var LINK = readLink();
    features below are the script's own and not a saved copy's (see route). */
 var LIVE = { on: false, okAt: 0, savedAt: 0, stateAt: 0, err: "", problems: [], busy: false, lastFull: 0, dirty: false, features: [], pay: {}, school: [], cfg: null, version: "", heard: false };
 /* This page's own version, for the line in Settings. */
-var PAGE_VERSION = "1.2";
+var PAGE_VERSION = "1.2.1";
 /* What the family's Google script can do, from its last good answer (or
    the saved copy of it). An older script lists nothing, and every feature
    that needs the newer script stays out of sight. The sample has them all. */
@@ -3751,7 +3757,7 @@ function renderWeek(){
       allday += '<div class="bar' + cls + noWho(e) + '" style="--c:' + person(e.who[0]).color + '" aria-label="' + esc(evSay(e, "all day")) + '">' + e.who.map(avatar).join("") + "<span>" + esc(e.title) + "</span></div>";
     }
     var extra = extras[i];
-    if (extra.length) allday += '<div class="wk-more" data-n="' + extra.length + '">Plus ' + extra.length + " more</div>";
+    if (extra.length) allday += '<button type="button" class="wk-more" data-n="' + extra.length + '">Plus ' + extra.length + " more</button>";
     /* Two full cards fit a column. A fuller day, or one that is over, gets
        slim cards, today drops what is already over first, and fitRows()
        counts whatever is left. Only a fuller day keeps its titles to two
@@ -3768,9 +3774,13 @@ function renderWeek(){
       if (slim) return '<div class="ev' + (crowded ? " is-slim" : "") + noWho(e) + '"' + done + ' style="' + evVars(e) + '" aria-label="' + esc(evSay(e, when)) + '"><div class="ev-time">' + esc(when) + '</div><div class="ev-t">' + esc(e.title) + "</div></div>";
       return '<div class="ev' + noWho(e) + '"' + done + ' style="' + evVars(e) + '"><div class="ev-time">' + esc(when) + '</div><div class="ev-t">' + esc(e.title) + "</div>" + who(e) + "</div>";
     }).join("");
+    /* On the wall the head carries a clear button that opens all of the
+       day, and a tap anywhere else on the column does the same (see the
+       click handler). A phone already shows every event, so not there. */
     html += '<div class="wk-col' + (isT ? " is-today" : (past ? " is-past" : "")) + '"' + (isT ? ' aria-current="date"' : "") + ">" +
       '<div class="wk-head"><div class="wk-day"><span class="wk-dow">' + ((isT && (!w || (String(w.hi) + w.lo).length < 5)) ? "Today" : DAY3[a % 7]) + '</span><span class="wk-num">' + date.getDate() + "</span></div>" +
-      (w ? '<div class="wk-wx" aria-label="' + esc(wxText(w.code) + ", high " + w.hi + ", low " + w.lo) + '">' + wxIcon(w.code, 1, 40) + "<b>" + w.hi + "°<i>" + w.lo + "°</i></b>" + (w.rain != null && w.rain >= 15 ? "<small>" + icon("drop") + w.rain + "%</small>" : "") + "</div>" : "") + "</div>" +
+      (w ? '<div class="wk-wx" aria-label="' + esc(wxText(w.code) + ", high " + w.hi + ", low " + w.lo) + '">' + wxIcon(w.code, 1, 40) + "<b>" + w.hi + "°<i>" + w.lo + "°</i></b>" + (w.rain != null && w.rain >= 15 ? "<small>" + icon("drop") + w.rain + "%</small>" : "") + "</div>" : "") +
+      (phoneMQ.matches ? "" : '<button type="button" class="wk-open" data-act="wk-day" data-date="' + isoDay(date) + '" aria-label="' + esc("See all of " + (isT ? "today, " : "") + dayWords(date)) + '"></button>') + "</div>" +
       '<div class="wk-allday">' + allday + '</div><div class="wk-events">' + timed + '</div><div class="wk-din">' + weekDinnerHTML(a, today, minsOf(t)) + "</div></div>";
   }
   $("#view-week").innerHTML = html;
@@ -3789,7 +3799,16 @@ function renderWeek(){
       lm.setAttribute("data-more", "1");
       box.appendChild(lm);
     }
-    fitRows(box, ".ev", "div", "wk-more", function(n){ return "Plus " + (n + n0) + " more"; }, [".ev:not([data-over])"]);
+    fitRows(box, ".ev", phoneMQ.matches ? "div" : "button", "wk-more", function(n){ return "Plus " + (n + n0) + " more"; }, [".ev:not([data-over])"]);
+  });
+  /* On the wall every Plus N more is a button that opens its day too, the
+     same as the day's head, whichever step above made it. */
+  if (!phoneMQ.matches) $$("#view-week .wk-more").forEach(function(m){
+    var o = $(".wk-open", m.closest(".wk-col"));
+    m.type = "button";
+    m.setAttribute("data-act", "wk-day");
+    m.setAttribute("data-date", o.getAttribute("data-date"));
+    m.setAttribute("aria-label", m.textContent + ". " + o.getAttribute("aria-label"));
   });
   /* A phone that has just opened This week starts at today, not at the
      days that are over. */
@@ -3816,7 +3835,7 @@ function schoolGiveWay(extras){
       lane.removeChild(b); gone++;
       for (var t = lastBar(); t && t.classList.contains("is-gap"); t = lastBar()) lane.removeChild(t);
       var more = $(".wk-more", lane), count = extras[ci].length + gone;
-      if (!more){ more = document.createElement("div"); more.className = "wk-more"; lane.appendChild(more); }
+      if (!more){ more = document.createElement("button"); more.className = "wk-more"; lane.appendChild(more); }
       more.textContent = "Plus " + count + " more";
       more.setAttribute("data-n", count);
     }
@@ -3922,10 +3941,11 @@ function dayCountWords(evs, date, sch){
 }
 /* One date's events in time order, like Up next on Home, with its school
    dates among them (after the events of the same time), and that night's
-   dinner when the date is in this week or next. */
-function dayListHTML(date, g){
+   dinner when the date is in this week or next. evs: the events, when the
+   caller has them already (a day of the Week lists what its column has). */
+function dayListHTML(date, g, evs){
   var t = now(), isT = isoDay(date) === isoDay(t), m = minsOf(t), today = t.getDay(), a = dayDiff(sundayOf(new Date()), date);
-  var list = dateEvents(date, g).map(function(e){ return { e: e, at: e.allDay ? -1 : toMin(e.start), k: 0 }; })
+  var list = (evs || dateEvents(date, g)).map(function(e){ return { e: e, at: e.allDay ? -1 : toMin(e.start), k: 0 }; })
     .concat(schoolOn(schoolCal(), date).map(function(r){ var c = clockOf(r.time); return { r: r, at: c < 0 ? -1 : c, k: 1 }; }))
     .sort(function(x, y){ return x.at - y.at || x.k - y.k; });
   var rows = list.map(function(x){
@@ -4013,16 +4033,23 @@ function monthAct(act, el){
 }
 
 /* ----- the day sheet (the wall): one date over the screen -----
-   It closes on Close, a tap outside it, Escape, and leaving the Month. */
+   The Month opens it for a day of its grid, This week and Next week for
+   one of their days (see renderWeek). It closes on Close, a tap outside
+   it, Escape, and leaving the screen it was opened on. */
 var dayHTML = "";
 function renderDay(){
   var q = ui.day, el = $("#daySheet");
   if (!q) return;
-  var date = parseDay(q.date);
-  if (ui.view !== "month" || !date){ closeDay(); return; }
-  var g = monthGrid(MON.off), evs = dateEvents(date, g), a = dayDiff(sundayOf(new Date()), date), nsch = schoolOn(schoolCal(), date).length;
-  var head = (q.date === isoDay(now()) ? "Today, " : "") + dayWords(date), list = dayListHTML(date, g);
-  var acts = (a >= 0 && a <= 13 ? '<a class="btn is-ghost" href="#' + (a <= 6 ? "week" : "nextweek") + '">' + (a <= 6 ? "See this week" : "See next week") + "</a>" : "") +
+  /* wk: opened on the Week, where d counts the day from this Sunday as the
+     Week does. It closes once the week on screen has moved on past it. */
+  var date = parseDay(q.date), wk = q.view !== "month", d = date ? dayDiff(sundayOf(now()), date) : -1, base = q.view === "nextweek" ? 7 : 0;
+  if (ui.view !== q.view || !date || (wk && (d < base || d > base + 6))){ closeDay(); return; }
+  /* A day of the Week lists exactly what its column has, from the same
+     events (a saved copy, or the sample before the first answer, too). */
+  var g = wk ? null : monthGrid(MON.off), evs = wk ? eventsOn(d) : dateEvents(date, g), a = dayDiff(sundayOf(new Date()), date), nsch = schoolOn(schoolCal(), date).length;
+  var head = (q.date === isoDay(now()) ? "Today, " : "") + dayWords(date), list = dayListHTML(date, g, evs);
+  /* Only the Month links to the week a day is on: the Week is there already. */
+  var acts = (!wk && a >= 0 && a <= 13 ? '<a class="btn is-ghost" href="#' + (a <= 6 ? "week" : "nextweek") + '">' + (a <= 6 ? "See this week" : "See next week") + "</a>" : "") +
     '<button type="button" class="btn is-ghost" data-act="day-close">Close</button>';
   var html = '<div class="pk-card card sd-card day-card"><div class="pk-head"><div><h2 class="h2">' + esc(head) + "</h2><p>" + dayCountWords(evs, date, nsch) + "</p></div></div>" +
     (list ? '<div class="pk-box sd-box"><div class="sd-scroll">' + list + "</div></div>" : "") +
@@ -4036,17 +4063,22 @@ function renderDay(){
   var b = $(".sd-scroll", el);
   if (b){ b.parentNode.classList.toggle("is-slide", over(b)); if (top) b.scrollTop = top; kidMore(b); }
 }
-function openDay(iso){
+/* back: what opened a day of the Week, to have the focus again after. */
+function openDay(iso, back){
   closeDay();
-  ui.day = { date: iso };
+  ui.day = { date: iso, view: ui.view, back: back || null };
   renderDay();
   var b = ui.day ? $("#daySheet .pk-acts .btn:last-child") : null;
   if (b){ try { b.focus({ preventScroll: true }); } catch (e) { /* a tap still works */ } }
 }
 function closeDay(){
-  var el = $("#daySheet");
+  var el = $("#daySheet"), back = ui.day && ui.day.back;
   ui.day = null; dayHTML = "";
   if (el && !el.hidden){ el.hidden = true; el.innerHTML = ""; }
+  /* A day of the Week gives the focus back to what opened it, if that is
+     still there (the Week is drawn new every minute); if not, it stays on
+     the page. Either way the week does not move. */
+  if (back && back.isConnected){ try { back.focus({ preventScroll: true }); } catch (e) { /* it stays on the page */ } }
 }
 
 /* =====================================================================
@@ -6520,7 +6552,7 @@ function schoolAct(act, el){
     if (fromDay) closeDay();
     openPost({ id: id, date: iso, day: fromDay });
   }
-  else if (act === "sch-day"){ var dd = ui.post && ui.post.day; closePost(); if (dd && ui.view === "month") openDay(dd); }
+  else if (act === "sch-day"){ var dd = ui.post && ui.post.day; closePost(); if (dd && isWeekView(ui.view)) openDay(dd); }
   else if (act === "sch-hide" || act === "sch-show"){
     if (!hasF("school-dates")) return;
     hideDate(id, iso, act === "sch-hide", el.closest(".cu-row") || el, el.getAttribute("data-undo") === "1");
@@ -6597,6 +6629,11 @@ function celebrate(kid, b, el, all){
 
 stage.addEventListener("click", function(ev){
   var el = ev.target.closest("[data-act]");
+  /* A tap anywhere else on a day of the Week opens it, as its head does
+     (see renderWeek). A button there keeps its own job, and while the demo
+     panel is open a tap only closes it, as anywhere else. */
+  var col = !el && !ui.demoOpen ? ev.target.closest("#view-week .wk-col") : null;
+  if (col) el = $(".wk-open", col);
   if (!el){
     if (ui.pick && !ev.target.closest(".pk-card")) closePick();
     if (ui.post && !ev.target.closest(".sd-card")) closePost();
@@ -6617,6 +6654,7 @@ stage.addEventListener("click", function(ev){
   else if (act.indexOf("lb-") === 0){ lbAct(act, el); }
   else if (act.indexOf("pw-") === 0){ pwAct(act, el); }
   else if (act === "day-close"){ closeDay(); }
+  else if (act === "wk-day"){ if (!phoneMQ.matches) openDay(el.getAttribute("data-date"), el); }
   else if (act === "li-toggle"){
     var it = state.lists[name].filter(function(i){ return i.id === id; })[0];
     if (it){ it.done = !it.done; save(); push({ t: "list-set", list: name, id: id, done: it.done }); ui.just = { key: id }; keepDrafts(); renderLists(); ui.just = null; }
@@ -6787,7 +6825,9 @@ function tick(){
     if (turned) ui.kidBlock = {};
     renderTop();
     if (ui.view === "home") renderHome();
-    else if (ui.view === "week" || ui.view === "nextweek") renderWeek();
+    /* A day of the Week that is open goes along, and closes once the week
+       has moved on past it (Saturday at midnight). */
+    else if (ui.view === "week" || ui.view === "nextweek"){ renderWeek(); if (ui.day) renderDay(); }
     /* The Month is drawn again for a new part of the day and every 10
        minutes. In between it only asks whether its events are due a
        refresh (loadMonth draws it again when they come). */

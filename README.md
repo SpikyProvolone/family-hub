@@ -11,7 +11,7 @@ A wall-mounted family organizer that runs as one web page: today's schedule, the
 ## The screens
 
 - **Home**: the time, the weather, what is next today (or tomorrow, in the evening), tonight's dinner, the lists, and how each kid is doing.
-- **Week**: Sunday to Saturday, with events, weather for the days ahead and each night's dinner. Days already gone this week are faded. A switch at the top picks **This week**, **Next week** or **Month**. On a phone, Week opens at today. Dates found in school posts show after the calendar's own events (see School mail below).
+- **Week**: Sunday to Saturday, with events, weather for the days ahead and each night's dinner. Days already gone this week are faded. A switch at the top picks **This week**, **Next week** or **Month**. On the wall, tapping a day opens everything on it, like the Month. On a phone, Week opens at today. Dates found in school posts show after the calendar's own events (see School mail below).
 - **Month** (in the Week switch): a calendar of the whole month with every event, and the school dates after them. The arrows go up to 12 months either way, and Today comes back to this month. On the wall each day shows its first events and how many more there are; tap a day to see all of it. On a phone each day shows colored dots, and tapping a day lists its events under the calendar. The last few months you looked at are kept on the device, so they still show after a reload with no internet.
 - **The kids' tab** shows the kids' first initials (R & W in the sample). It has a **Today / School / Look back** switch at the top. Today is each kid's routines and chores, with what that kid has earned and not been paid yet. School is the school news (see School mail below). Look back is how the chores went in past weeks (see Look back below). When school posts need a look, the tab shows how many.
 - **Lists**: the grocery list and the family to-do list. Tap an item to check it off. **Edit** (it reads Done while it is on) lets you tap an item to take it off the list. Clear and Edit both give you a few seconds to tap Put back, which brings back everything taken off in those seconds, each in its old place.
@@ -43,7 +43,7 @@ Tap the cog to open Settings. On a connected screen it shows, in this order:
 
 - **Check the connection**: asks the script for this week and next and says how many calendar events it found, or what is wrong.
 - **Reload this screen**: loads the page fresh. This is how to pick up a new version on the wall, which has no address bar. It is new in page 1.2, so the update from 1.1 to 1.2 needs another way once (see Updating the Google script).
-- A small version line, like "Page 1.2 · Google script 1.2.0".
+- A small version line, like "Page 1.2.1 · Google script 1.2.0".
 - **Family photos**: choose a photo for anyone on the People tab. It shows inside that person's circle everywhere.
 - **Set up another screen**: a link that connects another screen by itself. It carries the passphrase, so send it only to yourself. For a Home Screen icon on an iPhone, open the icon, tap the cog at the top, and paste the link there.
 - **Disconnect this screen**: asks to make sure, then forgets the script address, the passphrase and everything this screen saved, and goes back to the sample.
