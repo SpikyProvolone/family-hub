@@ -1851,6 +1851,9 @@ button.stamp{font-family:inherit;min-height:48px;padding:0 4px}
   .ck-tn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .ck-t .ck-sure{font-size:16px}
   .kid-items.rows-1 .ck-sure,.kid-items.rows-2 .ck-sure{font-size:18px}
+  /* No tile here has room for a third line under a two-line name, so a
+     ringing tile's Add a jacket shows on phones only. */
+  .ck-t .ck-also{display:none}
   .kid.is-small .ck.is-bell .ck-t{display:block}
   .kid.is-small .ck-tn{display:block;white-space:nowrap;text-overflow:ellipsis}
   .kid.is-small .ck-t .ck-sure{display:block}
@@ -4247,10 +4250,12 @@ function checkHTML(kid, b, it, c, jacket){
   var done = mine || by.length > 0, byOnly = !mine && by.length > 0, byNames = listWords(by.map(function(o){ return person(o).name; }));
   /* An Every N days item whose day went by rings a small bell until it is
      done (see everyToday). Evening and Practice night say Tonight, unless
-     practice is in the morning. */
+     practice is in the morning. On a cold day a phone keeps Add a jacket
+     under the words. The wall's tiles have no room for that third line (see
+     .ck-also); in the evening its Jackets tomorrow label still says it. */
   var bell = !!it.bell && !mine;
   var small = "", label = "";
-  if (bell) small = '<small class="ck-sure">' + icon("bell") + (b === "evening" || (it.extra && b !== "morning") ? "Tonight for sure" : "Today for sure") + "</small>";
+  if (bell) small = '<small class="ck-sure">' + icon("bell") + (b === "evening" || (it.extra && b !== "morning") ? "Tonight for sure" : "Today for sure") + "</small>" + (it.jacket && jacket ? '<small class="ck-also">Add a jacket</small>' : "");
   else if (it.extra) small = "<small>For practice</small>";
   else if (it.jacket && jacket) small = "<small>Add a jacket</small>";
   else if (by.length) small = "<small>" + (mine ? "Done together" : "Done by " + esc(byNames)) + "</small>";
@@ -7213,8 +7218,11 @@ function buildConfig(tabs){
     if (/^(school|weekday)/.test(days)) item.school = true; else if (/^weekend/.test(days)) item.weekend = true;
     /* Every 2 days, Every other day, up to Every 7 days (see everyToday). */
     else if ((every = /^every-(other|[2-7])-days?$/.exec(days))) item.every = every[1] === "other" ? 2 : +every[1];
-    /* Every 10 days, Every two days and the like: said in Settings, since they quietly mean every day. */
-    else if (/^every-/.test(days) && !/^every-(1-)?days?$/.test(days)) problems.push('Routines tab: Days "' + plain(cell(r, 4)) + '" for ' + task + " is not one the wall knows (Every 2 days up to Every 7 days), so it shows every day.");
+    /* Every 10 days, Every two days and the like: said in Settings, since
+       they quietly mean every day. Every night or Every single day means
+       just that, so it stays quiet, and Every weekday or Every weekend is
+       pointed to School days and Weekends. */
+    else if (/^every-/.test(days) && !/^every-(1-|single-)?(day|night|morning|afternoon|evening)s?(-of-the-week)?$/.test(days)) problems.push('Routines tab: Days "' + plain(cell(r, 4)) + '" for ' + task + " is not one the wall knows (" + (/school|week-?(day|end)/.test(days) ? "School days or Weekends" : "Every 2 days up to Every 7 days") + "), so it shows every day.");
     if (yes(cell(r, 5))) item.jacket = true;
     if (/^practice/.test(when)){ if (!has(extras, item.id)) extras.push({ id: item.id, e: item.e, t: item.t, every: item.every }); return; }
     var b = /^morning/.test(when) ? "morning" : (/^after/.test(when) ? "afternoon" : (/^(evening|night|bed)/.test(when) ? "evening" : null));
